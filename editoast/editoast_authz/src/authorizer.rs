@@ -126,9 +126,21 @@ impl<S: StorageDriver> Authorizer<S> {
             tracing::debug!("role checking skipped for superuser");
             return Ok(true);
         }
-
         Ok(required_roles.is_subset(&self.user_roles))
     }
+
+     /// Check that the user has one of the required builting roles
+     #[tracing::instrument(skip_all, fields(user = %self.user, user_roles = ?self.user_roles, ?roles), ret(level = Level::DEBUG), err)]
+     pub async fn check_oneof_roles(
+         &self,
+         roles: HashSet<S::BuiltinRole>,
+     ) -> Result<bool, S::Error> {
+         if self.is_superuser() {
+             tracing::debug!("role checking skipped for superuser");
+             return Ok(true);
+         }
+         Ok(!roles.is_disjoint(&self.user_roles))
+     }
 
     #[tracing::instrument(skip_all, fields(user_id, auth_user = %self.user, user_roles = ?self.user_roles), ret(level = Level::DEBUG), err)]
     pub async fn user_builtin_roles(

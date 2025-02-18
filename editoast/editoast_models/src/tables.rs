@@ -14,6 +14,17 @@ diesel::table! {
     use diesel::sql_types::*;
     use postgis_diesel::sql_types::*;
 
+    assertion (store, authorization_model_id) {
+        store -> Text,
+        authorization_model_id -> Text,
+        assertions -> Nullable<Bytea>,
+    }
+}
+
+diesel::table! {
+    use diesel::sql_types::*;
+    use postgis_diesel::sql_types::*;
+
     authn_group (id) {
         id -> Int8,
         name -> Text,
@@ -56,11 +67,44 @@ diesel::table! {
     use diesel::sql_types::*;
     use postgis_diesel::sql_types::*;
 
+    authorization_model (store, authorization_model_id, type_) {
+        store -> Text,
+        authorization_model_id -> Text,
+        #[sql_name = "type"]
+        type_ -> Text,
+        type_definition -> Nullable<Bytea>,
+        schema_version -> Text,
+        serialized_protobuf -> Nullable<Bytea>,
+    }
+}
+
+diesel::table! {
+    use diesel::sql_types::*;
+    use postgis_diesel::sql_types::*;
+
     authz_role (id) {
         id -> Int8,
         subject -> Int8,
         #[max_length = 255]
         role -> Varchar,
+    }
+}
+
+diesel::table! {
+    use diesel::sql_types::*;
+    use postgis_diesel::sql_types::*;
+
+    changelog (store, ulid, object_type) {
+        store -> Text,
+        object_type -> Text,
+        object_id -> Text,
+        relation -> Text,
+        _user -> Text,
+        operation -> Int4,
+        ulid -> Text,
+        inserted_at -> Timestamptz,
+        condition_name -> Nullable<Text>,
+        condition_context -> Nullable<Bytea>,
     }
 }
 
@@ -85,6 +129,18 @@ diesel::table! {
         #[max_length = 128]
         name -> Varchar,
         data -> Jsonb,
+    }
+}
+
+diesel::table! {
+    use diesel::sql_types::*;
+    use postgis_diesel::sql_types::*;
+
+    goose_db_version (id) {
+        id -> Int4,
+        version_id -> Int8,
+        is_applied -> Bool,
+        tstamp -> Timestamp,
     }
 }
 
@@ -678,6 +734,19 @@ diesel::table! {
     use diesel::sql_types::*;
     use postgis_diesel::sql_types::*;
 
+    store (id) {
+        id -> Text,
+        name -> Text,
+        created_at -> Timestamptz,
+        updated_at -> Nullable<Timestamptz>,
+        deleted_at -> Nullable<Timestamptz>,
+    }
+}
+
+diesel::table! {
+    use diesel::sql_types::*;
+    use postgis_diesel::sql_types::*;
+
     study (id) {
         id -> Int8,
         #[max_length = 128]
@@ -795,6 +864,24 @@ diesel::table! {
     use diesel::sql_types::*;
     use postgis_diesel::sql_types::*;
 
+    tuple (store, object_type, object_id, relation, _user) {
+        store -> Text,
+        object_type -> Text,
+        object_id -> Text,
+        relation -> Text,
+        _user -> Text,
+        user_type -> Text,
+        ulid -> Text,
+        inserted_at -> Timestamptz,
+        condition_name -> Nullable<Text>,
+        condition_context -> Nullable<Bytea>,
+    }
+}
+
+diesel::table! {
+    use diesel::sql_types::*;
+    use postgis_diesel::sql_types::*;
+
     work_schedule (id) {
         id -> Int8,
         start_date_time -> Timestamptz,
@@ -874,13 +961,17 @@ diesel::joinable!(train_schedule -> timetable (timetable_id));
 diesel::joinable!(work_schedule -> work_schedule_group (work_schedule_group_id));
 
 diesel::allow_tables_to_appear_in_same_query!(
+    assertion,
     authn_group,
     authn_group_membership,
     authn_subject,
     authn_user,
+    authorization_model,
     authz_role,
+    changelog,
     document,
     electrical_profile_set,
+    goose_db_version,
     infra,
     infra_layer_buffer_stop,
     infra_layer_detector,
@@ -919,12 +1010,14 @@ diesel::allow_tables_to_appear_in_same_query!(
     search_track,
     stdcm_logs,
     stdcm_search_environment,
+    store,
     study,
     temporary_speed_limit,
     temporary_speed_limit_group,
     timetable,
     towed_rolling_stock,
     train_schedule,
+    tuple,
     work_schedule,
     work_schedule_group,
 );

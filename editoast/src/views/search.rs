@@ -351,9 +351,10 @@ async fn search(
     Json(SearchPayload { object, query, dry }): Json<SearchPayload>,
 ) -> Result<Json<serde_json::Value>> {
     let roles: HashSet<BuiltinRole> = match object.as_str() {
-        "track" | "operationalpoint" | "signal" => HashSet::from([BuiltinRole::InfraRead]),
-        "trainschedule" => HashSet::from([BuiltinRole::TimetableRead]),
-        "project" | "study" | "scenario" => HashSet::from([BuiltinRole::OpsRead]),
+
+        "track" | "operationalpoint" | "signal" => HashSet::from([BuiltinRole::EEx, BuiltinRole::EEx, ]),
+        "trainschedule" => HashSet::from([BuiltinRole::EEx, BuiltinRole::LMR]),
+        "project" | "study" | "scenario" => HashSet::from([BuiltinRole::EEx]),
         _ => {
             return Err(SearchApiError::ObjectType {
                 object_type: object.to_owned(),
@@ -363,7 +364,7 @@ async fn search(
     };
 
     let authorized = auth
-        .check_roles(roles)
+        .check_oneof_roles(roles)
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {

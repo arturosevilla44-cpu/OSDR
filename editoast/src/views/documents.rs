@@ -62,7 +62,7 @@ async fn get(
     Path(document_id): Path<i64>,
 ) -> Result<impl IntoResponse> {
     let authorized = auth
-        .check_roles([BuiltinRole::DocumentRead].into())
+        .check_oneof_roles([BuiltinRole::EEx, BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -107,7 +107,7 @@ async fn post(
     bytes: Bytes,
 ) -> Result<impl IntoResponse> {
     let authorized = auth
-        .check_roles([BuiltinRole::DocumentWrite].into())
+        .check_roles([BuiltinRole::EEx].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -150,7 +150,7 @@ async fn delete(
     Path(document_id): Path<i64>,
 ) -> Result<impl IntoResponse> {
     let authorized = auth
-        .check_roles([BuiltinRole::DocumentWrite].into())
+        .check_roles([BuiltinRole::EEx].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {

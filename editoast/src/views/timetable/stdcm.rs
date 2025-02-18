@@ -152,7 +152,7 @@ async fn stdcm(
     Json(stdcm_request): Json<Request>,
 ) -> Result<Json<StdcmResponse>> {
     let authorized = auth
-        .check_roles([BuiltinRole::Stdcm].into())
+        .check_roles([BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {

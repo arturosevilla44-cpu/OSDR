@@ -20,39 +20,18 @@ export type RequiredUserRolesFor = {
 
 export const REQUIRED_USER_ROLES_FOR: RequiredUserRolesFor = {
   VIEWS: {
-    STDCM: ['Stdcm'],
-    OPERATIONAL_STUDIES: ['OpsRead', 'OpsWrite'],
-    INFRA_EDITOR: ['InfraWrite'],
-    MAP: ['InfraRead', 'InfraWrite'],
-    ROLLING_STOCK_EDITOR: ['RollingStockCollectionWrite'],
+    STDCM: ['LMR'],
+    OPERATIONAL_STUDIES: ['EEx'],
+    INFRA_EDITOR: ['EEx'],
+    MAP: ['EEx', 'LMR'],
+    ROLLING_STOCK_EDITOR: ['EEx'],
   },
   USER_PROFILE: {
-    STDCM: [
-      'Stdcm',
-      'RollingStockCollectionRead',
-      'WorkScheduleRead',
-      'MapRead',
-      'InfraRead',
-      'DocumentRead',
-      'TimetableRead',
-    ],
-    OPERATIONAL_STUDIES: [
-      'OpsRead',
-      'OpsWrite',
-      'InfraRead',
-      'InfraWrite',
-      'MapRead',
-      'RollingStockCollectionRead',
-      'RollingStockCollectionWrite',
-      'WorkScheduleRead',
-      'TimetableRead',
-      'TimetableWrite',
-      'DocumentRead',
-      'DocumentWrite',
-    ],
+    STDCM: ['LMR'],
+    OPERATIONAL_STUDIES: ['EEx'],
   },
   FEATURES: {
-    ACCESS_STDCM_DEBUG: ['Superuser'],
-    CREATE_NEW_PROJECT_STUDY_SCENARIO: ['OpsWrite'],
+    ACCESS_STDCM_DEBUG: ['Admin'],
+    CREATE_NEW_PROJECT_STUDY_SCENARIO: ['EEx'],
   },
 };

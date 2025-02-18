@@ -181,7 +181,7 @@ async fn get(
     }): Path<TrainScheduleIdParam>,
 ) -> Result<Json<TrainScheduleResult>> {
     let authorized = auth
-        .check_roles([BuiltinRole::InfraRead, BuiltinRole::TimetableRead].into())
+        .check_oneof_roles([BuiltinRole::EEx, BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -216,7 +216,7 @@ async fn delete(
     Json(BatchRequest { ids: train_ids }): Json<BatchRequest>,
 ) -> Result<impl IntoResponse> {
     let authorized = auth
-        .check_roles([BuiltinRole::InfraRead, BuiltinRole::TimetableWrite].into())
+        .check_roles([BuiltinRole::EEx].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -252,7 +252,7 @@ async fn put(
     Json(train_schedule_form): Json<TrainScheduleForm>,
 ) -> Result<Json<TrainScheduleResult>> {
     let authorized = auth
-        .check_roles([BuiltinRole::InfraRead, BuiltinRole::TimetableWrite].into())
+        .check_roles([BuiltinRole::EEx].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -308,7 +308,7 @@ async fn simulation(
     }): Query<ElectricalProfileSetIdQueryParam>,
 ) -> Result<Json<SimulationResponse>> {
     let authorized = auth
-        .check_roles([BuiltinRole::InfraRead, BuiltinRole::TimetableRead].into())
+        .check_oneof_roles([BuiltinRole::EEx, BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -696,7 +696,7 @@ async fn simulation_summary(
     }): Json<SimulationBatchForm>,
 ) -> Result<Json<HashMap<i64, SimulationSummaryResult>>> {
     let authorized = auth
-        .check_roles([BuiltinRole::InfraRead, BuiltinRole::TimetableRead].into())
+        .check_oneof_roles([BuiltinRole::EEx, BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -799,7 +799,7 @@ async fn get_path(
     Query(InfraIdQueryParam { infra_id }): Query<InfraIdQueryParam>,
 ) -> Result<Json<PathfindingResult>> {
     let authorized = auth
-        .check_roles([BuiltinRole::InfraRead, BuiltinRole::TimetableRead].into())
+        .check_oneof_roles([BuiltinRole::EEx, BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {

@@ -114,7 +114,7 @@ async fn list(
     Query(page_settings): Query<PaginationQueryParams>,
 ) -> Result<Json<LightRollingStockWithLiveriesCountList>> {
     let authorized = auth
-        .check_roles([BuiltinRole::RollingStockCollectionRead].into())
+        .check_oneof_roles([BuiltinRole::EEx, BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -157,7 +157,7 @@ async fn get(
     Path(light_rolling_stock_id): Path<i64>,
 ) -> Result<Json<LightRollingStockWithLiveries>> {
     let authorized = auth
-        .check_roles([BuiltinRole::RollingStockCollectionRead].into())
+        .check_oneof_roles([BuiltinRole::EEx, BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -191,7 +191,7 @@ async fn get_by_name(
     Path(light_rolling_stock_name): Path<String>,
 ) -> Result<Json<LightRollingStockWithLiveries>> {
     let authorized = auth
-        .check_roles([BuiltinRole::RollingStockCollectionRead].into())
+        .check_oneof_roles([BuiltinRole::EEx, BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {

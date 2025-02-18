@@ -66,11 +66,11 @@ describe('userReducer', () => {
 
   it('should handle setUserRoles', () => {
     const store = createStore(userInitialState);
-    store.dispatch(setUserRoles(['Stdcm']));
+    store.dispatch(setUserRoles(['LMR']));
     const userState = store.getState().user;
     expect(userState).toEqual({
       ...userInitialState,
-      userRoles: ['Stdcm'],
+      userRoles: ['LMR'],
     });
   });
 

@@ -177,6 +177,22 @@ impl Authentication {
         }
     }
 
+    /// Checks if the issuer of the request has one of the required roles. Always returns `false` if the
+    /// request is unauthenticated.
+    pub async fn check_oneof_roles(
+        &self,
+        roles: HashSet<BuiltinRole>,
+    ) -> Result<bool, <PgAuthDriver<BuiltinRole> as editoast_authz::authorizer::StorageDriver>::Error>
+    {
+        match self {
+            Authentication::SkipAuthorization => Ok(true),
+            Authentication::Unauthenticated => Ok(false),
+            Authentication::Authenticated(authorizer) => {
+                authorizer.check_oneof_roles(roles).await
+            }
+        }
+    }
+
     /// Returns the underlying authorizer if the request is authenticated, otherwise returns an
     /// error. If the request comes from Core, this returns false as well as it makes no sense to
     /// have an Authorizer without an authenticated user.

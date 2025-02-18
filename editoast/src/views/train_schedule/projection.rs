@@ -142,14 +142,7 @@ async fn project_path(
     }): Json<ProjectPathForm>,
 ) -> Result<Json<HashMap<i64, ProjectPathTrainResult>>> {
     let authorized = auth
-        .check_roles(
-            [
-                BuiltinRole::InfraRead,
-                BuiltinRole::TimetableRead,
-                BuiltinRole::RollingStockCollectionRead,
-            ]
-            .into(),
-        )
+        .check_oneof_roles([BuiltinRole::EEx, BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {

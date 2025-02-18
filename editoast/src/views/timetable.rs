@@ -142,7 +142,7 @@ async fn get(
     Query(pagination_params): Query<PaginationQueryParams>,
 ) -> Result<Json<ListTrainSchedulesResponse>> {
     let authorized = auth
-        .check_roles([BuiltinRole::TimetableRead].into())
+        .check_oneof_roles([BuiltinRole::EEx, BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -180,7 +180,7 @@ async fn post(
     Extension(auth): AuthenticationExt,
 ) -> Result<Json<TimetableResult>> {
     let authorized = auth
-        .check_roles([BuiltinRole::TimetableWrite].into())
+        .check_oneof_roles([BuiltinRole::EEx, BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -210,7 +210,7 @@ async fn delete(
     Path(TimetableIdParam { id: timetable_id }): Path<TimetableIdParam>,
 ) -> Result<impl IntoResponse> {
     let authorized = auth
-        .check_roles([BuiltinRole::TimetableWrite].into())
+        .check_roles([BuiltinRole::EEx].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -242,7 +242,7 @@ async fn train_schedule(
     Json(train_schedules): Json<Vec<TrainScheduleBase>>,
 ) -> Result<Json<Vec<TrainScheduleResult>>> {
     let authorized = auth
-        .check_roles([BuiltinRole::TimetableWrite].into())
+        .check_roles([BuiltinRole::EEx].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -305,7 +305,7 @@ async fn conflicts(
     }): Query<ElectricalProfileSetIdQueryParam>,
 ) -> Result<Json<Vec<Conflict>>> {
     let authorized = auth
-        .check_roles([BuiltinRole::InfraRead, BuiltinRole::TimetableRead].into())
+        .check_oneof_roles([BuiltinRole::EEx, BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {

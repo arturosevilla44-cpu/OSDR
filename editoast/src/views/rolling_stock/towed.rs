@@ -164,7 +164,7 @@ async fn post(
     Json(towed_rolling_stock_form): Json<TowedRollingStockForm>,
 ) -> Result<Json<TowedRollingStock>> {
     let authorized = auth
-        .check_roles([BuiltinRole::RollingStockCollectionWrite].into())
+        .check_roles([BuiltinRole::EEx].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -202,7 +202,7 @@ async fn get_list(
     Query(page_settings): Query<PaginationQueryParams>,
 ) -> Result<Json<TowedRollingStockCountList>> {
     let authorized = auth
-        .check_roles([BuiltinRole::RollingStockCollectionRead].into())
+        .check_oneof_roles([BuiltinRole::EEx, BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -245,7 +245,7 @@ async fn get_by_id(
     }): Path<TowedRollingStockIdParam>,
 ) -> Result<Json<TowedRollingStock>> {
     let authorized = auth
-        .check_roles([BuiltinRole::RollingStockCollectionRead].into())
+        .check_oneof_roles([BuiltinRole::EEx, BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -281,7 +281,7 @@ async fn patch_by_id(
     Json(towed_rolling_stock_form): Json<TowedRollingStockForm>,
 ) -> Result<Json<TowedRollingStock>> {
     let authorized = auth
-        .check_roles([BuiltinRole::RollingStockCollectionWrite].into())
+        .check_roles([BuiltinRole::EEx].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -353,7 +353,7 @@ async fn patch_by_id_locked(
     Json(TowedRollingStockLockedForm { locked }): Json<TowedRollingStockLockedForm>,
 ) -> Result<StatusCode> {
     let authorized = auth
-        .check_roles([BuiltinRole::RollingStockCollectionWrite].into())
+        .check_roles([BuiltinRole::EEx].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {

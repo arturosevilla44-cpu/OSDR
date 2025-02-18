@@ -112,7 +112,7 @@ async fn overwrite(
     Json(form): Json<StdcmSearchEnvironmentCreateForm>,
 ) -> Result<impl IntoResponse> {
     let authorized = auth
-        .check_roles([BuiltinRole::StdcmAdmin].into())
+        .check_roles([BuiltinRole::Admin].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {
@@ -137,7 +137,7 @@ async fn retrieve_latest(
     Extension(auth): AuthenticationExt,
 ) -> Result<Response> {
     let authorized = auth
-        .check_roles([BuiltinRole::Stdcm].into())
+        .check_roles([BuiltinRole::LMR].into())
         .await
         .map_err(AuthorizationError::AuthError)?;
     if !authorized {

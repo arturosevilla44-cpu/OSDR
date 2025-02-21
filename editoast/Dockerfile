@@ -81,6 +81,16 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 FROM alpine:3.20 AS running_env
 RUN apk add --no-cache jemalloc curl ca-certificates geos libpq openssl postgresql16-client
 
+# install `fga` binary used to compile the authorization model at runtime
+RUN mkdir install \
+    && cd install \
+    && wget https://github.com/openfga/cli/releases/download/v0.6.4/fga_0.6.4_linux_amd64.tar.gz \
+    && tar xf fga_0.6.4_linux_amd64.tar.gz \
+    && mv fga /usr/local/bin \
+    && cd .. \
+    && rm -rf install
+
+
 COPY --from=run_builder /usr/local/cargo/bin/editoast /usr/local/bin/editoast
 COPY --from=run_builder /usr/local/cargo/bin/diesel /usr/local/bin/diesel
 COPY --from=run_builder /editoast/migrations /migrations

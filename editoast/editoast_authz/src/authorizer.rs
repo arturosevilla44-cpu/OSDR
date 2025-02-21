@@ -99,6 +99,10 @@ impl<S: StorageDriver> Authorizer<S> {
         self.user_id
     }
 
+    pub fn user_name(&self) -> String {
+        self.user.name.clone()
+    }
+
     pub fn is_superuser(&self) -> bool {
         self.user_roles.contains(&S::BuiltinRole::superuser())
     }

@@ -2,7 +2,12 @@ pub mod authorizer;
 pub mod builtin_role;
 pub mod roles;
 
+pub use builtin_role::BuiltinGrant;
+pub use builtin_role::BuiltinPrivilege;
+pub use builtin_role::BuiltinResourceType;
 pub use builtin_role::BuiltinRole;
+pub use builtin_role::SubjectType;
+
 use futures::TryStreamExt;
 
 pub const AUTHORIZATION_MODEL: &'static str = include_str!("../authorization_model.fga");

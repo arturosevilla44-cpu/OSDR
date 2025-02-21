@@ -7,106 +7,161 @@ info:
     url: https://www.gnu.org/licenses/lgpl-3.0.html
   version: 0.1.0
 paths:
-  /authz/roles/me:
-    get:
+  /authz/grants:
+    post:
       tags:
       - authz
+      requestBody:
+        description: List of new authorization to add (ie grants a resouce to a person)
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/GrantWithSubjectAndResource'
+        required: true
+      responses:
+        '201':
+          description: Grants updated
+    delete:
+      tags:
+      - authz
+      requestBody:
+        description: List of authorizations to remove
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/SubjectAndResource'
+        required: true
       responses:
         '200':
-          description: List the roles of the issuer of the request
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - builtin
-                properties:
-                  builtin:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/BuiltinRole'
-                    uniqueItems: true
-  /authz/roles/{user_id}:
+          description: Grants removed
+  /authz/grants/{resource_type}:
     get:
       tags:
       - authz
       parameters:
-      - name: user_id
-        in: path
-        description: A user ID (not to be mistaken for its identity, cf. editoast user model documentation)
+      - name: resource_type
+        in: query
         required: true
         schema:
-          type: integer
-          format: int64
+          type: string
       responses:
         '200':
-          description: List the roles of a user
+          description: Get privileges for each grant associated to the resource type
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                    - can_read
+                    - can_share_read
+                    - can_write
+                    - can_share_write
+                    - can_delete
+                    - can_share_ownership
+  /authz/me:
+    get:
+      tags:
+      - authz
+      responses:
+        '200':
+          description: Get the info of the current user
           content:
             application/json:
               schema:
                 type: object
                 required:
-                - builtin
+                - id
+                - name
+                - roles
                 properties:
-                  builtin:
+                  id:
+                    type: integer
+                    format: int64
+                  name:
+                    type: string
+                  roles:
                     type: array
                     items:
                       $ref: '#/components/schemas/BuiltinRole'
-                    uniqueItems: true
+  /authz/me/grants:
+    post:
+      tags:
+      - authz
+      responses:
+        '200':
+          description: Get grants info of the current user for the given resources in body
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                    - id
+                    - grant
+                    properties:
+                      grant:
+                        $ref: '#/components/schemas/BuiltinGrant'
+                      id:
+                        type: integer
+                        format: int64
+  /authz/{resource_type}/{resource_id}:
     post:
       tags:
       - authz
       parameters:
-      - name: user_id
-        in: path
-        description: A user ID (not to be mistaken for its identity, cf. editoast user model documentation)
+      - name: resource_type
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: resource_id
+        in: query
         required: true
         schema:
           type: integer
           format: int64
       requestBody:
+        description: List of user's ID
         content:
           application/json:
             schema:
-              type: object
-              required:
-              - roles
-              properties:
-                roles:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/BuiltinRole'
+              type: array
+              items:
+                type: integer
+                format: int64
         required: true
       responses:
-        '204':
-          description: The roles have been granted sucessfully
-    delete:
-      tags:
-      - authz
-      parameters:
-      - name: user_id
-        in: path
-        description: A user ID (not to be mistaken for its identity, cf. editoast user model documentation)
-        required: true
-        schema:
-          type: integer
-          format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - roles
-              properties:
-                roles:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/BuiltinRole'
-        required: true
-      responses:
-        '204':
-          description: The roles have been removed sucessfully
+        '200':
+          description: Get grant of the specified resource for the given users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required:
+                  - type
+                  - id
+                  - grant
+                  properties:
+                    grant:
+                      $ref: '#/components/schemas/BuiltinGrant'
+                    id:
+                      type: integer
+                      format: int64
+                    type:
+                      $ref: '#/components/schemas/SubjectType'
   /documents:
     post:
       tags:
@@ -2672,6 +2727,31 @@ paths:
                       type: array
                       items:
                         $ref: '#/components/schemas/StdcmLogListItem'
+  /subject:
+    get:
+      tags:
+      - authz
+      responses:
+        '200':
+          description: Get list of users and groups that the connected user has access. Generally itself and the member of its groups.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required:
+                  - type
+                  - id
+                  - name
+                  properties:
+                    id:
+                      type: integer
+                      format: int64
+                    name:
+                      type: string
+                    type:
+                      $ref: '#/components/schemas/SubjectType'
   /temporary_speed_limit_group:
     post:
       tags:
@@ -3778,6 +3858,26 @@ components:
           maxLength: 255
           minLength: 1
       additionalProperties: false
+    BuiltinGrant:
+      type: string
+      enum:
+      - READER
+      - WRITER
+      - OWNER
+      - ADMIN
+    BuiltinPrivilege:
+      type: string
+      enum:
+      - can_read
+      - can_share_read
+      - can_write
+      - can_share_write
+      - can_delete
+      - can_share_ownership
+    BuiltinResourceType:
+      type: string
+      enum:
+      - infra
     BuiltinRole:
       type: string
       enum:
@@ -4831,7 +4931,6 @@ components:
       - $ref: '#/components/schemas/EditoastMqClientErrorResponseTimeout'
       - $ref: '#/components/schemas/EditoastMqClientErrorSerialization'
       - $ref: '#/components/schemas/EditoastMqClientErrorStatusParsing'
-      - $ref: '#/components/schemas/EditoastNoSuchUserErrorNoSuchUser'
       - $ref: '#/components/schemas/EditoastOperationErrorEmptyId'
       - $ref: '#/components/schemas/EditoastOperationErrorInvalidPatch'
       - $ref: '#/components/schemas/EditoastOperationErrorModifyId'
@@ -5331,30 +5430,6 @@ components:
           type: string
           enum:
           - editoast:coreclient:StatusParsing
-    EditoastNoSuchUserErrorNoSuchUser:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          required:
-          - user_id
-          properties:
-            user_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:authz:NoSuchUser
     EditoastOperationErrorEmptyId:
       type: object
       required:
@@ -11577,6 +11652,11 @@ components:
             type: integer
             format: int64
             minimum: 0
+    SubjectType:
+      type: string
+      enum:
+      - User
+      - Group
     Switch:
       type: object
       required:

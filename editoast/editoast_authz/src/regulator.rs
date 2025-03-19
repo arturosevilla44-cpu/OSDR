@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 use std::future::Future;
 
+use fga::client::UserList;
 use fga::fga;
 use fga::model::Relation;
 use futures::stream;
@@ -126,6 +127,30 @@ impl<S: StorageDriver> Regulator<S> {
             .map_err(Error::Storage)
     }
 
+    /// Returns the IDs of the groups which has the provided user as a member
+    #[tracing::instrument(skip_all, fields(user_id = %user_id), ret(level = Level::DEBUG), err)]
+    pub async fn user_groups(&self, user_id: i64) -> Result<HashSet<i64>, Error<S::Error>> {
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+        let user = fga!(User:user_id);
+        let groups = self
+            .openfga
+            .list_objects(Group::member().query_objects(&user))
+            .await?;
+
+        Ok(groups
+            .into_iter()
+            .filter_map(|Group(group)| match group.parse() {
+                Ok(id) => Some(id),
+                Err(_) => {
+                    tracing::error!(group, "unparsable group id — skipping it");
+                    None
+                }
+            })
+            .collect())
+    }
+
     /// Returns the IDs of the users which are members of the provided group
     #[tracing::instrument(skip_all, fields(user_id, group_id), ret(level = Level::DEBUG), err)]
     pub async fn group_members(&self, group_id: i64) -> Result<HashSet<i64>, Error<S::Error>> {
@@ -136,7 +161,9 @@ impl<S: StorageDriver> Regulator<S> {
         let members = self
             .openfga
             .list_users(Group::member().query_users(&group))
-            .await?;
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
+
         debug_assert!(
             members.public_access.is_none(),
             "we don't write public accesses for groups"
@@ -173,11 +200,14 @@ impl<S: StorageDriver> Regulator<S> {
             writes.push(&Group::member().tuple(&user, &group));
             writes.push(&User::group().tuple(&group, &user));
         }
-        writes.execute().await?;
+        writes
+            .execute()
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
         Ok(())
     }
 
-    /// Removes some users from a group
+    /// Remove some users from a group
     #[tracing::instrument(skip_all, fields(group_id, ?user_ids), ret(level = Level::DEBUG), err)]
     pub async fn remove_members(
         &self,
@@ -193,21 +223,28 @@ impl<S: StorageDriver> Regulator<S> {
             deletes.push(&Group::member().tuple(&user, &group));
             deletes.push(&User::group().tuple(&group, &user));
         }
-        deletes.execute().await?;
+        deletes
+            .execute()
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
         Ok(())
     }
 
     #[tracing::instrument(skip(self), ret(level = Level::DEBUG), err)]
     pub async fn user_roles(&self, user_id: i64) -> Result<HashSet<Role>, Error<S::Error>> {
         // no need to check for user inexistence, an empty set will be returned in this case
-        let roles = Role::list_roles(&self.openfga, User::role(), &fga!(User:user_id)).await?;
+        let roles = Role::list_roles(&self.openfga, model::User::role(), &fga!(User:user_id))
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
         Ok(roles.into_iter().collect())
     }
 
     #[tracing::instrument(skip(self), ret(level = Level::DEBUG), err)]
     pub async fn group_roles(&self, group_id: i64) -> Result<HashSet<Role>, Error<S::Error>> {
         // no need to check for group inexistence, an empty set will be returned in this case
-        let roles = Role::list_roles(&self.openfga, Group::role(), &fga!(Group:group_id)).await?;
+        let roles = Role::list_roles(&self.openfga, Group::role(), &fga!(Group:group_id))
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
         Ok(roles.into_iter().collect())
     }
 
@@ -226,7 +263,10 @@ impl<S: StorageDriver> Regulator<S> {
         for role in roles.difference(&existing_roles) {
             writes.push(&User::role().tuple(&model::Role::from(*role), &user));
         }
-        writes.execute().await?;
+        writes
+            .execute()
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
         Ok(())
     }
 
@@ -245,7 +285,10 @@ impl<S: StorageDriver> Regulator<S> {
         for role in roles.intersection(&existing_roles) {
             deletes.push(&User::role().tuple(&model::Role::from(*role), &user));
         }
-        deletes.execute().await?;
+        deletes
+            .execute()
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
         Ok(())
     }
 
@@ -264,7 +307,10 @@ impl<S: StorageDriver> Regulator<S> {
         for role in roles.difference(&existing_roles) {
             writes.push(&Group::role().tuple(&model::Role::from(*role), &group));
         }
-        writes.execute().await?;
+        writes
+            .execute()
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
         Ok(())
     }
 
@@ -283,7 +329,10 @@ impl<S: StorageDriver> Regulator<S> {
         for role in roles.intersection(&existing_roles) {
             deletes.push(&Group::role().tuple(&model::Role::from(*role), &group));
         }
-        deletes.execute().await?;
+        deletes
+            .execute()
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
         Ok(())
     }
 
@@ -306,5 +355,436 @@ impl<S: StorageDriver> Regulator<S> {
             return Ok(true);
         }
         Ok(false)
+    }
+
+    pub async fn check_infra_grant_reader(
+        &self,
+        user_id: i64,
+        infra_id: i64,
+    ) -> Result<bool, Error<S::Error>> {
+        // Check if user exists
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+
+        // Bypass if user is an admin
+        if self.check_roles(user_id, [Role::Admin].into()).await? {
+            return Ok(true);
+        }
+
+        // Calling openfga
+        let user = fga!(User:user_id);
+        let infra = fga!(Infra:infra_id);
+        let result = self
+            .openfga
+            .check(model::Infra::reader().check(&user, &infra))
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
+        Ok(result)
+    }
+
+    pub async fn check_infra_grant_writer(
+        &self,
+        user_id: i64,
+        infra_id: i64,
+    ) -> Result<bool, Error<S::Error>> {
+        // Check if user exists
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+
+        // Bypass if user is an admin
+        if self.check_roles(user_id, [Role::Admin].into()).await? {
+            return Ok(true);
+        }
+
+        // Calling openfga
+        let user = fga!(User:user_id);
+        let infra = fga!(Infra:infra_id);
+        let result = self
+            .openfga
+            .check(model::Infra::writer().check(&user, &infra))
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
+        Ok(result)
+    }
+
+    pub async fn check_infra_grant_owner(
+        &self,
+        user_id: i64,
+        infra_id: i64,
+    ) -> Result<bool, Error<S::Error>> {
+        // Check if user exists
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+
+        // Bypass if user is an admin
+        if self.check_roles(user_id, [Role::Admin].into()).await? {
+            return Ok(true);
+        }
+
+        // Calling openfga
+        let user = fga!(User:user_id);
+        let infra = fga!(Infra:infra_id);
+        let result = self
+            .openfga
+            .check(model::Infra::owner().check(&user, &infra))
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
+        Ok(result)
+    }
+
+    pub async fn check_infra_privilege_can_read(
+        &self,
+        user_id: i64,
+        infra_id: i64,
+    ) -> Result<bool, Error<S::Error>> {
+        // Check if user exists
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+
+        // Bypass if user is an admin
+        if self.check_roles(user_id, [Role::Admin].into()).await? {
+            return Ok(true);
+        }
+
+        // Calling openfga
+        let user = fga!(User:user_id);
+        let infra = fga!(Infra:infra_id);
+        let result = self
+            .openfga
+            .check(model::Infra::can_read().check(&user, &infra))
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
+        Ok(result)
+    }
+
+    pub async fn check_infra_privilege_can_share_read(
+        &self,
+        user_id: i64,
+        infra_id: i64,
+    ) -> Result<bool, Error<S::Error>> {
+        // Check if user exists
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+
+        // Bypass if user is an admin
+        if self.check_roles(user_id, [Role::Admin].into()).await? {
+            return Ok(true);
+        }
+
+        // Calling openfga
+        let user = fga!(User:user_id);
+        let infra = fga!(Infra:infra_id);
+        let result = self
+            .openfga
+            .check(model::Infra::can_share_read().check(&user, &infra))
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
+        Ok(result)
+    }
+
+    pub async fn check_infra_privilege_can_write(
+        &self,
+        user_id: i64,
+        infra_id: i64,
+    ) -> Result<bool, Error<S::Error>> {
+        // Check if user exists
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+
+        // Bypass if user is an admin
+        if self.check_roles(user_id, [Role::Admin].into()).await? {
+            return Ok(true);
+        }
+
+        // Calling openfga
+        let user = fga!(User:user_id);
+        let infra = fga!(Infra:infra_id);
+        let result = self
+            .openfga
+            .check(model::Infra::can_write().check(&user, &infra))
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
+        Ok(result)
+    }
+
+    pub async fn check_infra_privilege_can_share_write(
+        &self,
+        user_id: i64,
+        infra_id: i64,
+    ) -> Result<bool, Error<S::Error>> {
+        // Check if user exists
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+
+        // Bypass if user is an admin
+        if self.check_roles(user_id, [Role::Admin].into()).await? {
+            return Ok(true);
+        }
+
+        // Calling openfga
+        let user = fga!(User:user_id);
+        let infra = fga!(Infra:infra_id);
+        let result = self
+            .openfga
+            .check(model::Infra::can_share_write().check(&user, &infra))
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
+        Ok(result)
+    }
+
+    pub async fn check_infra_privilege_can_share_ownership(
+        &self,
+        user_id: i64,
+        infra_id: i64,
+    ) -> Result<bool, Error<S::Error>> {
+        // Check if user exists
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+
+        // Bypass if user is an admin
+        if self.check_roles(user_id, [Role::Admin].into()).await? {
+            return Ok(true);
+        }
+
+        // Calling openfga
+        let user = fga!(User:user_id);
+        let infra = fga!(Infra:infra_id);
+        let result = self
+            .openfga
+            .check(model::Infra::can_share_ownership().check(&user, &infra))
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
+        Ok(result)
+    }
+
+    pub async fn get_infra_readers(
+        &self,
+        infra_id: i64,
+    ) -> Result<Vec<UserSubject>, Error<S::Error>> {
+        let infra = fga!(Infra:infra_id);
+        let result = self
+            .openfga
+            .list_users(Infra::reader().query_users(&infra))
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
+
+        let users = self.parse_userlist(result).await?;
+        Ok(users)
+    }
+
+    pub async fn get_infra_writers(
+        &self,
+        infra_id: i64,
+    ) -> Result<Vec<UserSubject>, Error<S::Error>> {
+        let infra = fga!(Infra:infra_id);
+        let result = self
+            .openfga
+            .list_users(Infra::writer().query_users(&infra))
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
+
+        let users = self.parse_userlist(result).await?;
+        Ok(users)
+    }
+
+    pub async fn get_infra_owners(
+        &self,
+        infra_id: i64,
+    ) -> Result<Vec<UserSubject>, Error<S::Error>> {
+        let infra = fga!(Infra:infra_id);
+        let result = self
+            .openfga
+            .list_users(Infra::owner().query_users(&infra))
+            .await
+            .map_err(|e| Error::OpenFga(e.into()))?;
+
+        let users = self.parse_userlist(result).await?;
+        Ok(users)
+    }
+
+    async fn parse_userlist(
+        &self,
+        userlist: UserList<User>,
+    ) -> Result<Vec<UserSubject>, Error<S::Error>> {
+        let user_ids =
+            userlist
+                .users
+                .into_iter()
+                .filter_map(|User(user)| match user.parse::<i64>() {
+                    Ok(id) => Some(id),
+                    Err(_) => {
+                        tracing::error!(user, "unparsable user member — skipping it");
+                        None
+                    }
+                });
+
+        let mut users = Vec::new();
+        for user_id in user_ids {
+            let user_info = self
+                .driver
+                .get_user_info(user_id)
+                .await
+                .map_err(Error::Storage)?;
+
+            if let Some(user_info) = user_info {
+                users.push(UserSubject {
+                    id: user_id,
+                    info: user_info,
+                });
+            }
+        }
+        Ok(users)
+    }
+
+    pub async fn grant_infra_reader(
+        &self,
+        user_id: i64,
+        infra_id: i64,
+    ) -> Result<(), Error<S::Error>> {
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+
+        let has_grant = self.check_infra_grant_reader(user_id, infra_id).await?;
+        if !has_grant {
+            let user = fga!(User:user_id);
+            let infra = fga!(Infra:infra_id);
+            let mut writes = self.openfga.prepare_writes();
+            writes.push(&Infra::reader().tuple(&user, &infra));
+            writes
+                .execute()
+                .await
+                .map_err(|e| Error::OpenFga(e.into()))?;
+        }
+
+        Ok(())
+    }
+
+    pub async fn grant_infra_writer(
+        &self,
+        user_id: i64,
+        infra_id: i64,
+    ) -> Result<(), Error<S::Error>> {
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+
+        let has_grant = self.check_infra_grant_writer(user_id, infra_id).await?;
+        if !has_grant {
+            let user = fga!(User:user_id);
+            let infra = fga!(Infra:infra_id);
+            let mut writes = self.openfga.prepare_writes();
+            writes.push(&Infra::writer().tuple(&user, &infra));
+            writes
+                .execute()
+                .await
+                .map_err(|e| Error::OpenFga(e.into()))?;
+        }
+
+        Ok(())
+    }
+
+    pub async fn grant_infra_owner(
+        &self,
+        user_id: i64,
+        infra_id: i64,
+    ) -> Result<(), Error<S::Error>> {
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+
+        let has_grant = self.check_infra_grant_owner(user_id, infra_id).await?;
+        if !has_grant {
+            let user = fga!(User:user_id);
+            let infra = fga!(Infra:infra_id);
+            let mut writes = self.openfga.prepare_writes();
+            writes.push(&Infra::owner().tuple(&user, &infra));
+            writes
+                .execute()
+                .await
+                .map_err(|e| Error::OpenFga(e.into()))?;
+        }
+
+        Ok(())
+    }
+
+    pub async fn revoke_infra_reader(
+        &self,
+        user_id: i64,
+        infra_id: i64,
+    ) -> Result<(), Error<S::Error>> {
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+
+        let has_grant = self.check_infra_grant_reader(user_id, infra_id).await?;
+        if has_grant {
+            let user = fga!(User:user_id);
+            let infra = fga!(Infra:infra_id);
+            let mut deletes = self.openfga.prepare_deletes();
+            deletes.push(&Infra::reader().tuple(&user, &infra));
+            deletes
+                .execute()
+                .await
+                .map_err(|e| Error::OpenFga(e.into()))?;
+        }
+
+        Ok(())
+    }
+
+    pub async fn revoke_infra_writer(
+        &self,
+        user_id: i64,
+        infra_id: i64,
+    ) -> Result<(), Error<S::Error>> {
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+
+        let has_grant = self.check_infra_grant_writer(user_id, infra_id).await?;
+        if has_grant {
+            let user = fga!(User:user_id);
+            let infra = fga!(Infra:infra_id);
+            let mut deletes = self.openfga.prepare_deletes();
+            deletes.push(&Infra::writer().tuple(&user, &infra));
+            deletes
+                .execute()
+                .await
+                .map_err(|e| Error::OpenFga(e.into()))?;
+        }
+
+        Ok(())
+    }
+
+    pub async fn revoke_infra_owner(
+        &self,
+        user_id: i64,
+        infra_id: i64,
+    ) -> Result<(), Error<S::Error>> {
+        if !self.user_exists(user_id).await? {
+            return Err(Error::UnknownSubject(user_id));
+        }
+
+        let has_grant = self.check_infra_grant_owner(user_id, infra_id).await?;
+        if has_grant {
+            let user = fga!(User:user_id);
+            let infra = fga!(Infra:infra_id);
+            let mut deletes = self.openfga.prepare_deletes();
+            deletes.push(&Infra::owner().tuple(&user, &infra));
+            deletes
+                .execute()
+                .await
+                .map_err(|e| Error::OpenFga(e.into()))?;
+        }
+
+        Ok(())
     }
 }

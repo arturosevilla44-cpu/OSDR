@@ -8,6 +8,7 @@ pub use authorizer::Authorizer;
 pub use regulator::Regulator;
 pub use regulator::StorageDriver;
 pub use role::Role;
+pub use subject::Subject;
 
 use futures::TryStreamExt;
 
@@ -52,9 +53,11 @@ pub enum Error<StorageError: std::error::Error> {
     #[error("unknown user {identity}")]
     UnknownUser { identity: String },
     #[error(transparent)]
-    OpenFga(#[from] fga::client::RequestFailure),
+    OpenFga(#[from] fga::client::QueryError),
     #[error(transparent)]
     Storage(StorageError),
+    #[error("Unauthorized")]
+    Unauthorized(),
 }
 
 #[cfg(test)]

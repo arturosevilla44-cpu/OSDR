@@ -1,3 +1,7 @@
+use serde::{Deserialize, Serialize};
+use strum::{AsRefStr, Display, EnumIter, EnumString};
+use utoipa::ToSchema;
+
 pub type UserIdentity = String;
 pub type UserName = String;
 pub type GroupName = String;
@@ -41,4 +45,24 @@ impl AsRef<UserInfo> for User {
     fn as_ref(&self) -> &UserInfo {
         &self.info
     }
+}
+
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Hash,
+    Serialize,
+    Deserialize,
+    EnumString,
+    AsRefStr,
+    EnumIter,
+    Display,
+    ToSchema,
+)]
+pub enum Subject {
+    User,
+    Group,
 }

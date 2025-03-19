@@ -33,42 +33,35 @@ const injectedRtkApi = api
   })
   .injectEndpoints({
     endpoints: (build) => ({
+      postAuthzGrants: build.mutation<PostAuthzGrantsApiResponse, PostAuthzGrantsApiArg>({
+        query: (queryArg) => ({
+          url: `/authz/grants`,
+          method: 'POST',
+          body: queryArg.bodyUpdateGrants,
+        }),
+        invalidatesTags: ['authz'],
+      }),
+      getAuthzGrantsByResourceType: build.query<
+        GetAuthzGrantsByResourceTypeApiResponse,
+        GetAuthzGrantsByResourceTypeApiArg
+      >({
+        query: (queryArg) => ({ url: `/authz/grants/${queryArg.resourceType}` }),
+        providesTags: ['authz'],
+      }),
       getAuthzMe: build.query<GetAuthzMeApiResponse, GetAuthzMeApiArg>({
         query: () => ({ url: `/authz/me` }),
         providesTags: ['authz'],
       }),
-      getAuthzRolesMe: build.query<GetAuthzRolesMeApiResponse, GetAuthzRolesMeApiArg>({
-        query: () => ({ url: `/authz/roles/me` }),
-        providesTags: ['authz'],
-      }),
-      getAuthzRolesByUserId: build.query<
-        GetAuthzRolesByUserIdApiResponse,
-        GetAuthzRolesByUserIdApiArg
-      >({
-        query: (queryArg) => ({ url: `/authz/roles/${queryArg.userId}` }),
-        providesTags: ['authz'],
-      }),
-      postAuthzRolesByUserId: build.mutation<
-        PostAuthzRolesByUserIdApiResponse,
-        PostAuthzRolesByUserIdApiArg
-      >({
-        query: (queryArg) => ({
-          url: `/authz/roles/${queryArg.userId}`,
-          method: 'POST',
-          body: queryArg.body,
-        }),
+      postAuthzMeGrants: build.mutation<PostAuthzMeGrantsApiResponse, PostAuthzMeGrantsApiArg>({
+        query: () => ({ url: `/authz/me/grants`, method: 'POST' }),
         invalidatesTags: ['authz'],
       }),
-      deleteAuthzRolesByUserId: build.mutation<
-        DeleteAuthzRolesByUserIdApiResponse,
-        DeleteAuthzRolesByUserIdApiArg
+      getAuthzByResourceTypeAndResourceId: build.query<
+        GetAuthzByResourceTypeAndResourceIdApiResponse,
+        GetAuthzByResourceTypeAndResourceIdApiArg
       >({
-        query: (queryArg) => ({
-          url: `/authz/roles/${queryArg.userId}`,
-          method: 'DELETE',
-          body: queryArg.body,
-        }),
-        invalidatesTags: ['authz'],
+        query: (queryArg) => ({ url: `/authz/${queryArg.resourceType}/${queryArg.resourceId}` }),
+        providesTags: ['authz'],
       }),
       postDocuments: build.mutation<PostDocumentsApiResponse, PostDocumentsApiArg>({
         query: (queryArg) => ({
@@ -1212,39 +1205,45 @@ const injectedRtkApi = api
     overrideExisting: false,
   });
 export { injectedRtkApi as generatedEditoastApi };
+export type PostAuthzGrantsApiResponse = unknown;
+export type PostAuthzGrantsApiArg = {
+  /** List of new authorization to add or to remove (ie grants a resource to a person) */
+  bodyUpdateGrants: BodyUpdateGrants;
+};
+export type GetAuthzGrantsByResourceTypeApiResponse =
+  /** status 200 Get privileges for each grant associated to the resource type */ {
+    [key: string]: (
+      | 'can_read'
+      | 'can_share_read'
+      | 'can_write'
+      | 'can_share_write'
+      | 'can_delete'
+      | 'can_share_ownership'
+    )[];
+  };
+export type GetAuthzGrantsByResourceTypeApiArg = {
+  resourceType: Resource;
+};
 export type GetAuthzMeApiResponse = /** status 200 Get the info of the current user */ {
   id: number;
   name: string;
   roles: Role[];
 };
 export type GetAuthzMeApiArg = void;
-export type GetAuthzRolesMeApiResponse =
-  /** status 200 List the roles of the issuer of the request */ {
-    builtin: Role[];
+export type PostAuthzMeGrantsApiResponse =
+  /** status 200 Get grants info of the current user for the given resources in body */ {
+    [key: string]: {
+      grant: InfraGrant;
+      resource_id: number;
+      resource_type: Resource;
+    }[];
   };
-export type GetAuthzRolesMeApiArg = void;
-export type GetAuthzRolesByUserIdApiResponse = /** status 200 List the roles of a user */ {
-  builtin: Role[];
-};
-export type GetAuthzRolesByUserIdApiArg = {
-  /** A user ID (not to be mistaken for its identity, cf. editoast user model documentation) */
-  userId: number;
-};
-export type PostAuthzRolesByUserIdApiResponse = unknown;
-export type PostAuthzRolesByUserIdApiArg = {
-  /** A user ID (not to be mistaken for its identity, cf. editoast user model documentation) */
-  userId: number;
-  body: {
-    roles: Role[];
-  };
-};
-export type DeleteAuthzRolesByUserIdApiResponse = unknown;
-export type DeleteAuthzRolesByUserIdApiArg = {
-  /** A user ID (not to be mistaken for its identity, cf. editoast user model documentation) */
-  userId: number;
-  body: {
-    roles: Role[];
-  };
+export type PostAuthzMeGrantsApiArg = void;
+export type GetAuthzByResourceTypeAndResourceIdApiResponse =
+  /** status 200 Get list of user that have access to the resource */ number[];
+export type GetAuthzByResourceTypeAndResourceIdApiArg = {
+  resourceType: Resource;
+  resourceId: number;
 };
 export type PostDocumentsApiResponse =
   /** status 201 The document was created */ NewDocumentResponse;
@@ -2169,6 +2168,23 @@ export type PostWorkSchedulesProjectPathApiArg = {
     path_track_ranges: TrackRange[];
     work_schedule_group_id: number;
   };
+};
+export type InfraGrant = 'reader' | 'writer' | 'owner';
+export type Resource = 'infra';
+export type SubjectResourceGrant = {
+  grant: InfraGrant;
+  resource_id: number;
+  resource_type: Resource;
+  subject_id: number;
+};
+export type SubjectResource = {
+  resource_id: number;
+  resource_type: Resource;
+  subject_id: number;
+};
+export type BodyUpdateGrants = {
+  grant?: SubjectResourceGrant[] | null;
+  revoke?: SubjectResource[] | null;
 };
 export type Role = 'Admin' | 'Stdcm' | 'OperationalStudies';
 export type NewDocumentResponse = {

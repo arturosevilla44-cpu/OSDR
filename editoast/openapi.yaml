@@ -7,6 +7,48 @@ info:
     url: https://www.gnu.org/licenses/lgpl-3.0.html
   version: 0.1.0
 paths:
+  /authz/grants:
+    post:
+      tags:
+      - authz
+      requestBody:
+        description: List of new authorization to add or to remove (ie grants a resource to a person)
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BodyUpdateGrants'
+        required: true
+      responses:
+        '201':
+          description: Grants updated
+  /authz/grants/{resource_type}:
+    get:
+      tags:
+      - authz
+      parameters:
+      - name: resource_type
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Resource'
+      responses:
+        '200':
+          description: Get privileges for each grant associated to the resource type
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                    - can_read
+                    - can_share_read
+                    - can_write
+                    - can_share_write
+                    - can_delete
+                    - can_share_ownership
   /authz/me:
     get:
       tags:
@@ -32,106 +74,59 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/Role'
-  /authz/roles/me:
-    get:
-      tags:
-      - authz
-      responses:
-        '200':
-          description: List the roles of the issuer of the request
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - builtin
-                properties:
-                  builtin:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Role'
-                    uniqueItems: true
-  /authz/roles/{user_id}:
-    get:
-      tags:
-      - authz
-      parameters:
-      - name: user_id
-        in: path
-        description: A user ID (not to be mistaken for its identity, cf. editoast user model documentation)
-        required: true
-        schema:
-          type: integer
-          format: int64
-      responses:
-        '200':
-          description: List the roles of a user
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                - builtin
-                properties:
-                  builtin:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Role'
-                    uniqueItems: true
+  /authz/me/grants:
     post:
       tags:
       - authz
-      parameters:
-      - name: user_id
-        in: path
-        description: A user ID (not to be mistaken for its identity, cf. editoast user model documentation)
-        required: true
-        schema:
-          type: integer
-          format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - roles
-              properties:
-                roles:
+      responses:
+        '200':
+          description: Get grants info of the current user for the given resources in body
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
                   type: array
                   items:
-                    $ref: '#/components/schemas/Role'
-        required: true
-      responses:
-        '204':
-          description: The roles have been granted successfully
-    delete:
+                    type: object
+                    required:
+                    - resource_type
+                    - resource_id
+                    - grant
+                    properties:
+                      grant:
+                        $ref: '#/components/schemas/InfraGrant'
+                      resource_id:
+                        type: integer
+                        format: int64
+                      resource_type:
+                        $ref: '#/components/schemas/Resource'
+  /authz/{resource_type}/{resource_id}:
+    get:
       tags:
       - authz
       parameters:
-      - name: user_id
+      - name: resource_type
         in: path
-        description: A user ID (not to be mistaken for its identity, cf. editoast user model documentation)
+        required: true
+        schema:
+          $ref: '#/components/schemas/Resource'
+      - name: resource_id
+        in: path
         required: true
         schema:
           type: integer
           format: int64
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-              - roles
-              properties:
-                roles:
-                  type: array
-                  items:
-                    $ref: '#/components/schemas/Role'
-        required: true
       responses:
-        '204':
-          description: The roles have been removed successfully
+        '200':
+          description: Get list of user that have access to the resource
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: integer
+                  format: int64
   /documents:
     post:
       tags:
@@ -4075,6 +4070,19 @@ components:
           maxLength: 255
           minLength: 1
       additionalProperties: false
+    BodyUpdateGrants:
+      type: object
+      properties:
+        grant:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectResourceGrant'
+          nullable: true
+        revoke:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectResource'
+          nullable: true
     BoundingBox:
       type: array
       items:
@@ -4695,6 +4703,30 @@ components:
           type: string
           enum:
           - editoast:authz:Authz
+    EditoastAuthzErrorBadGrantsOperation:
+      type: object
+      required:
+      - type
+      - status
+      - message
+      properties:
+        context:
+          type: object
+          required:
+          - message
+          properties:
+            message:
+              type: string
+        message:
+          type: string
+        status:
+          type: integer
+          enum:
+          - 400
+        type:
+          type: string
+          enum:
+          - editoast:authz:BadGrantsOperation
     EditoastAutoFixesEditoastErrorConflictingFixesOnSameObject:
       type: object
       required:
@@ -5128,6 +5160,7 @@ components:
       - $ref: '#/components/schemas/EditoastAuthorizationErrorUnauthorized'
       - $ref: '#/components/schemas/EditoastAuthzErrorAuthorizer'
       - $ref: '#/components/schemas/EditoastAuthzErrorAuthz'
+      - $ref: '#/components/schemas/EditoastAuthzErrorBadGrantsOperation'
       - $ref: '#/components/schemas/EditoastAutoFixesEditoastErrorConflictingFixesOnSameObject'
       - $ref: '#/components/schemas/EditoastAutoFixesEditoastErrorFixTrialFailure'
       - $ref: '#/components/schemas/EditoastAutoFixesEditoastErrorMaximumIterationReached'
@@ -5161,7 +5194,6 @@ components:
       - $ref: '#/components/schemas/EditoastMacroNodeErrorDatabase'
       - $ref: '#/components/schemas/EditoastMacroNodeErrorNotFound'
       - $ref: '#/components/schemas/EditoastModelError'
-      - $ref: '#/components/schemas/EditoastNoSuchUserErrorNoSuchUser'
       - $ref: '#/components/schemas/EditoastOperationErrorEmptyId'
       - $ref: '#/components/schemas/EditoastOperationErrorInvalidPatch'
       - $ref: '#/components/schemas/EditoastOperationErrorModifyId'
@@ -5181,6 +5213,7 @@ components:
       - $ref: '#/components/schemas/EditoastProjectErrorImageNotFound'
       - $ref: '#/components/schemas/EditoastProjectErrorNotFound'
       - $ref: '#/components/schemas/EditoastRailJsonErrorUnsupportedVersion'
+      - $ref: '#/components/schemas/EditoastResourceErrorResourceTypeNotFound'
       - $ref: '#/components/schemas/EditoastRollingStockErrorBasePowerClassEmpty'
       - $ref: '#/components/schemas/EditoastRollingStockErrorCannotCreateCompoundImage'
       - $ref: '#/components/schemas/EditoastRollingStockErrorCannotReadImage'
@@ -5573,30 +5606,6 @@ components:
           type: string
           enum:
           - editoast:model:ModelError
-    EditoastNoSuchUserErrorNoSuchUser:
-      type: object
-      required:
-      - type
-      - status
-      - message
-      properties:
-        context:
-          type: object
-          required:
-          - user_id
-          properties:
-            user_id:
-              type: integer
-        message:
-          type: string
-        status:
-          type: integer
-          enum:
-          - 404
-        type:
-          type: string
-          enum:
-          - editoast:authz:NoSuchUser
     EditoastOperationErrorEmptyId:
       type: object
       required:
@@ -6035,6 +6044,30 @@ components:
           type: string
           enum:
           - editoast:railjson:UnsupportedVersion
+    EditoastResourceErrorResourceTypeNotFound:
+      type: object
+      required:
+      - type
+      - status
+      - message
+      properties:
+        context:
+          type: object
+          required:
+          - resource_type
+          properties:
+            resource_type:
+              type: string
+        message:
+          type: string
+        status:
+          type: integer
+          enum:
+          - 404
+        type:
+          type: string
+          enum:
+          - editoast:authz:ResourceTypeNotFound
     EditoastRollingStockErrorBasePowerClassEmpty:
       type: object
       required:
@@ -7796,6 +7829,12 @@ components:
       - overlapping_switches
       - unknown_port_name
       - unused_port
+    InfraGrant:
+      type: string
+      enum:
+      - reader
+      - writer
+      - owner
     InfraIdQueryParam:
       type: object
       required:
@@ -7950,6 +7989,15 @@ components:
           $ref: '#/components/schemas/PathfindingTrackLocationInput'
         starting:
           $ref: '#/components/schemas/PathfindingTrackLocationInput'
+    InfraPrivilege:
+      type: string
+      enum:
+      - can_read
+      - can_share_read
+      - can_write
+      - can_share_write
+      - can_delete
+      - can_share_ownership
     InfraState:
       type: string
       enum:
@@ -9861,6 +9909,24 @@ components:
             type: integer
             format: int64
             minimum: 0
+    Resource:
+      type: string
+      enum:
+      - infra
+    ResourceGrant:
+      type: object
+      required:
+      - resource_type
+      - resource_id
+      - grant
+      properties:
+        grant:
+          $ref: '#/components/schemas/InfraGrant'
+        resource_id:
+          type: integer
+          format: int64
+        resource_type:
+          $ref: '#/components/schemas/Resource'
     RjsPowerRestrictionRange:
       type: object
       description: A range along the train path where a power restriction is applied.
@@ -12080,6 +12146,68 @@ components:
             type: integer
             format: int64
             minimum: 0
+    Subject:
+      type: string
+      enum:
+      - User
+      - Group
+    SubjectGrant:
+      type: object
+      required:
+      - subject
+      - grant
+      properties:
+        grant:
+          $ref: '#/components/schemas/InfraGrant'
+        subject:
+          $ref: '#/components/schemas/SubjectItem'
+    SubjectItem:
+      type: object
+      required:
+      - id
+      - name
+      - type
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/Subject'
+    SubjectResource:
+      type: object
+      required:
+      - resource_type
+      - resource_id
+      - subject_id
+      properties:
+        resource_id:
+          type: integer
+          format: int64
+        resource_type:
+          $ref: '#/components/schemas/Resource'
+        subject_id:
+          type: integer
+          format: int64
+    SubjectResourceGrant:
+      type: object
+      required:
+      - resource_type
+      - resource_id
+      - subject_id
+      - grant
+      properties:
+        grant:
+          $ref: '#/components/schemas/InfraGrant'
+        resource_id:
+          type: integer
+          format: int64
+        resource_type:
+          $ref: '#/components/schemas/Resource'
+        subject_id:
+          type: integer
+          format: int64
     Switch:
       type: object
       required:
@@ -12685,6 +12813,22 @@ components:
             type: string
             enum:
             - Detector
+    WhoamiResponse:
+      type: object
+      required:
+      - id
+      - name
+      - roles
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
     WorkSchedule:
       type: object
       required:

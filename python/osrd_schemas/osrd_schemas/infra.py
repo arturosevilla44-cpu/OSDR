@@ -19,12 +19,12 @@ NonBlankStr = Annotated[str, StringConstraints(min_length=1)]
 
 
 class DetectorReference(BaseModel):
-    type: Literal["Detector"]
+    type: Literal["Detector"] = "Detector"
     id: Identifier = Field(description="Identifier of the detector")
 
 
 class BufferStopReference(BaseModel):
-    type: Literal["BufferStop"]
+    type: Literal["BufferStop"] = "BufferStop"
     id: Identifier = Field(description="Identifier of the buffer stop")
 
 
@@ -595,6 +595,31 @@ class RailJsonInfra(BaseModel):
         description="Neutral sections of the infra"
     )
 
+    @staticmethod
+    def empty() -> "RailJsonInfra":
+        return RailJsonInfra(
+            operational_points=[],
+            routes=[],
+            switches=[],
+            track_sections=[],
+            speed_sections=[],
+            electrifications=[],
+            signals=[],
+            buffer_stops=[],
+            detectors=[],
+            neutral_sections=[],
+        )
+
+    def __repr__(self):
+        return (
+            f"RailJsonInfra(operational_points={len(self.operational_points)}, "
+            f"routes={len(self.routes)}, switches={len(self.switches)}, "
+            f"track_sections={len(self.track_sections)}, speed_sections={len(self.speed_sections)}, "
+            f"electrifications={len(self.electrifications)}, signals={len(self.signals)}, "
+            f"buffer_stops={len(self.buffer_stops)}, detectors={len(self.detectors)}, "
+            f"neutral_sections={len(self.neutral_sections)})"
+        )
+
 
 for t in BaseObjectTrait.__subclasses__():
     ALL_OBJECT_TYPES.append(t)
@@ -627,7 +652,7 @@ def register_extension(object: Type[BaseModel], name):
             default=None,
         )
 
-    def register_extension(extension):
+    def register_extension(extension: Type[BaseModel]):
         extensions_field = object.model_fields["extensions"]
         assert extensions_field.annotation is not None and issubclass(
             extensions_field.annotation, BaseModel
@@ -638,7 +663,7 @@ def register_extension(object: Type[BaseModel], name):
             )
 
         extensions_field.annotation.model_fields[name] = FieldInfo(
-            annotation=extension,
+            annotation=Optional[extension],  # type: ignore # this is actually okay with how pydanctic works
             default=None,
         )
         return extension

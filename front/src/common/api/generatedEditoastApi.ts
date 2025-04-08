@@ -2347,6 +2347,7 @@ export type OperationalPoint = {
     } | null;
   };
   id: string;
+  is_station?: boolean;
   parts: OperationalPointPart[];
   weight?: number | null;
 };
@@ -2822,6 +2823,8 @@ export type PathProperties = {
     | {
         extensions?: OperationalPointExtensions;
         id: string;
+        /** Whether this operational point represents a station */
+        is_station?: boolean;
         part: OperationalPointPart;
         /** Distance from the beginning of the path in mm */
         position: number;
@@ -3694,6 +3697,7 @@ export type SearchResultItemOperationalPoint = {
   ci: number;
   geographic: GeoJsonPoint;
   infra_id: number;
+  is_station?: boolean;
   name: string;
   obj_id: string;
   track_sections: {

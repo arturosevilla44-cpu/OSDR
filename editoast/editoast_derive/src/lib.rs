@@ -4,6 +4,7 @@ mod annotate_units;
 mod error;
 mod model;
 mod search;
+mod view_error;
 
 use proc_macro::TokenStream;
 use syn::DeriveInput;
@@ -241,8 +242,6 @@ pub fn model(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
         .into()
 }
 
-#[cfg(test)]
-use test_utils::assert_macro_expansion;
 /// Annotates fields of a structs with documentation and value_type for a better utoipa schema
 ///
 /// It must be used on structs that use #[derive(ToSchema)]
@@ -260,6 +259,17 @@ pub fn annotate_units(_attr: TokenStream, input: TokenStream) -> TokenStream {
         .unwrap_or_else(darling::Error::write_errors)
         .into()
 }
+
+#[proc_macro_derive(ViewError, attributes(view_error))]
+pub fn view_error(input: proc_macro::TokenStream) -> proc_macro::TokenStream {
+    let input = parse_macro_input!(input as DeriveInput);
+    view_error::view_error(&input)
+        .unwrap_or_else(darling::Error::write_errors)
+        .into()
+}
+
+#[cfg(test)]
+use test_utils::assert_macro_expansion;
 
 #[cfg(test)]
 mod test_utils {

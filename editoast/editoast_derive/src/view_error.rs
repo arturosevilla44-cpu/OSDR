@@ -6,7 +6,9 @@ use darling::Result;
 use darling::ast;
 use proc_macro2::TokenStream;
 use quote::ToTokens;
+use quote::quote;
 use syn::DeriveInput;
+use syn::spanned::Spanned;
 
 #[derive(Debug, FromDeriveInput)]
 #[darling(
@@ -44,8 +46,12 @@ struct Args {
 #[derive(Debug, FromVariant)]
 #[darling(attributes(view_error), forward_attrs(allow, doc, cfg, from, error))]
 struct VariantArgs {
+    ident: syn::Ident,
+    fields: ast::Fields<FieldArgs>,
     // TODO: use StatusCode instead
     status: u16,
+    #[darling(default)]
+    context: bool,
 }
 
 #[derive(Debug, FromField)]
@@ -73,8 +79,66 @@ pub fn view_error(input: &DeriveInput) -> Result<TokenStream> {
 
     let label = name.unwrap_or_else(|| ident.to_string());
 
-    let match_shape_impl = match data {
-        ast::Data::Enum(items) => todo!(),
+    let trait_impl = match data {
+        ast::Data::Enum(variants) => {
+            let status_impl = Matching::new(
+                &ident,
+                syn::parse_quote! { self },
+                &variants,
+                |VariantArgs { status, .. }| quote! { axum::http::StatusCode::from_u16(#status).unwrap() },
+            );
+            let variant_label_impl = Matching::new(
+                &ident,
+                syn::parse_quote! { self },
+                &variants,
+                |VariantArgs { ident, .. }| {
+                    let label = ident.to_string();
+                    quote! { Some(#label) }
+                },
+            );
+            let context_impl = Matching::new(
+                &ident,
+                syn::parse_quote! { self },
+                &variants,
+                |VariantArgs {
+                     fields,
+                     context: variant_context,
+                     ..
+                 }| {
+                    let context = if context || *variant_context {
+                        context_of_fields(&fields)
+                    } else {
+                        vec![]
+                    };
+                    quote! { std::collections::HashMap::from([#(#context),*]) }
+                },
+            )
+            .destructuring();
+            let responses = variants.iter().map(
+                |VariantArgs {
+                     fields,
+                     status,
+                     context: variant_context,
+                     ..
+                 }| {
+                    Response::from_struct(context || *variant_context, *status, fields)
+                },
+            );
+            quote! {
+                fn status(&self) -> axum::http::StatusCode {
+                    #status_impl
+                }
+                fn variant_label(&self) -> Option<&'static str> {
+                    #variant_label_impl
+                }
+                fn context(self) -> std::collections::HashMap<String, serde_json::Value> {
+                    #context_impl
+                }
+                fn responses() -> Vec<crate::views::error::OpenApiResponse> {
+                    Vec::from([#(#responses),*])
+                }
+            }
+        }
         ast::Data::Struct(fields) => {
             let StructArgs {
                 status: Some(status),
@@ -87,27 +151,14 @@ pub fn view_error(input: &DeriveInput) -> Result<TokenStream> {
             };
 
             let context_values = if context {
-                fields
-                    .iter()
-                    .enumerate()
-                    .map(|(pos, FieldArgs { ident, .. })| {
-                        if let Some(ident) = ident {
-                            let key = ident.to_string();
-                            quote::quote! { (#key.to_owned(), serde_json::to_value(self.#ident).expect("failed to serialize context value")) }
-                        } else {
-                            let key = format!("_{pos}");
-                            let index = syn::Index::from(pos);
-                            quote::quote! { (#key.to_owned(), serde_json::to_value(self.#index).expect("failed to serialize context value")) }
-                        }
-                    })
-                    .collect()
+                context_of_fields(&fields)
             } else {
                 vec![]
             };
 
-            let response = Response::from_struct(context, status, fields);
+            let response = Response::from_struct(context, status, &fields);
 
-            quote::quote! {
+            quote! {
                 fn status(&self) -> axum::http::StatusCode {
                     axum::http::StatusCode::from_u16(#status).unwrap()
                 }
@@ -125,10 +176,10 @@ pub fn view_error(input: &DeriveInput) -> Result<TokenStream> {
         }
     };
 
-    Ok(quote::quote! {
+    Ok(quote! {
         impl crate::views::error::ViewError for #ident {
             const LABEL: &'static str = #label;
-            #match_shape_impl
+            #trait_impl
         }
 
         impl utoipa::IntoResponses for #ident {
@@ -165,7 +216,7 @@ impl ToTokens for Response {
         } = self;
 
         let context = context.iter().map(|(key, ty)| {
-            quote::quote! {
+            quote! {
                 crate::views::error::ContextEntry {
                     key: #key,
                     schema: <#ty as utoipa::PartialSchema>::schema()
@@ -175,14 +226,14 @@ impl ToTokens for Response {
 
         let variant = variant
             .as_ref()
-            .map(|v| quote::quote! { Some(#v) })
-            .unwrap_or(quote::quote! { None });
+            .map(|v| quote! { Some(#v) })
+            .unwrap_or(quote! { None });
         let message_template = message_template
             .as_ref()
-            .map(|v| quote::quote! { Some(#v) })
-            .unwrap_or(quote::quote! { None });
+            .map(|v| quote! { Some(#v) })
+            .unwrap_or(quote! { None });
 
-        tokens.extend(quote::quote! {
+        tokens.extend(quote! {
             crate::views::error::OpenApiResponse {
                 variant: #variant,
                 message_template: #message_template,
@@ -193,11 +244,93 @@ impl ToTokens for Response {
     }
 }
 
+struct Matching<'a, T> {
+    ident: &'a syn::Ident,
+    subject: syn::Expr,
+    destructure_fields: bool,
+    cases: Vec<(&'a VariantArgs, T)>,
+}
+
+impl<'a, T> Matching<'a, T> {
+    fn new(
+        ident: &'a syn::Ident,
+        subject: syn::Expr,
+        variants: &'a [VariantArgs],
+        f: impl Fn(&'a VariantArgs) -> T,
+    ) -> Self {
+        Self {
+            ident,
+            subject,
+            destructure_fields: false,
+            cases: variants.iter().map(|v| (v, f(v))).collect(),
+        }
+    }
+
+    fn destructuring(mut self) -> Self {
+        self.destructure_fields = true;
+        self
+    }
+}
+
+impl<T: ToTokens> ToTokens for Matching<'_, T> {
+    fn to_tokens(&self, tokens: &mut TokenStream) {
+        let Self {
+            ident,
+            subject,
+            destructure_fields,
+            cases,
+        } = self;
+        let cases = cases.into_iter().map(|(variant, expression)| {
+            let var_name = &variant.ident;
+            let fields = variant
+                .fields
+                .iter()
+                .enumerate()
+                .map(|(pos, FieldArgs { ident, .. })| {
+                    if let Some(ident) = ident {
+                        ident.clone()
+                    } else {
+                        syn::Ident::new(&format!("_{pos}"), var_name.span())
+                    }
+                })
+                .collect::<Vec<_>>();
+            match (*destructure_fields, variant.fields.is_tuple()) {
+                _ if variant.fields.is_unit() => quote! { #ident::#var_name => #expression },
+                (_, true) => quote! { #ident::#var_name(#(#fields),*) => #expression },
+                (true, false) => quote! { #ident::#var_name { #(#fields),* } => #expression },
+                (false, false) => quote! { #ident::#var_name { .. } => #expression },
+            }
+        });
+        tokens.extend(quote! {
+            match #subject {
+                #(#cases),*
+            }
+        });
+    }
+}
+
+fn context_of_fields(fields: &ast::Fields<FieldArgs>) -> Vec<TokenStream> {
+    fields
+        .iter()
+        .enumerate()
+        .map(|(pos, FieldArgs { ident, .. })| {
+            if let Some(ident) = ident {
+                let key = ident.to_string();
+                quote! { (#key.to_owned(), serde_json::to_value(#ident).expect("failed to serialize context value")) }
+            } else {
+                let ident = syn::Ident::new(&format!("_{pos}"), ident.span());
+                let key = ident.to_string();
+                quote! { (#key.to_owned(), serde_json::to_value(#ident).expect("failed to serialize context value")) }
+            }
+        })
+        .collect()
+}
+
 impl Response {
-    fn from_struct(context: bool, status: u16, fields: darling::ast::Fields<FieldArgs>) -> Self {
-        let context = if context {
+    fn from_struct(context: bool, status: u16, fields: &darling::ast::Fields<FieldArgs>) -> Self {
+        let context = if context && !fields.is_unit() {
             fields
-                .into_iter()
+                .iter()
                 .enumerate()
                 .map(|(pos, FieldArgs { ident, ty })| {
                     (
@@ -206,7 +339,7 @@ impl Response {
                         } else {
                             format!("_{pos}")
                         },
-                        ty,
+                        ty.clone(),
                     )
                 })
                 .collect()
@@ -304,6 +437,30 @@ mod tests {
                     cause: String,
                     fix: String,
                     incident_id: u64,
+                }
+            }
+        );
+    }
+
+    #[test]
+    fn enum_heterogeneous() {
+        crate::assert_macro_expansion!(
+            view_error,
+            syn::parse_quote! {
+                #[view_error(context)]
+                enum Heterogeneous {
+                    #[view_error(status = 500)]
+                    Unit,
+                    #[view_error(status = 501)]
+                    NewType(String),
+                    #[view_error(status = 502)]
+                    Tuple(String, u32),
+                    #[view_error(status = 400)]
+                    Struct {
+                        cause: String,
+                        fix: String,
+                        incident_id: u64,
+                    },
                 }
             }
         );

@@ -23,17 +23,15 @@ impl crate::views::error::ViewError for NamedWithContext {
         std::collections::HashMap::from([
             (
                 "cause".to_owned(),
-                serde_json::to_value(self.cause)
-                    .expect("failed to serialize context value"),
+                serde_json::to_value(cause).expect("failed to serialize context value"),
             ),
             (
                 "fix".to_owned(),
-                serde_json::to_value(self.fix)
-                    .expect("failed to serialize context value"),
+                serde_json::to_value(fix).expect("failed to serialize context value"),
             ),
             (
                 "incident_id".to_owned(),
-                serde_json::to_value(self.incident_id)
+                serde_json::to_value(incident_id)
                     .expect("failed to serialize context value"),
             ),
         ])

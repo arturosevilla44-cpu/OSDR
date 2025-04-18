@@ -19,11 +19,11 @@ impl crate::views::error::ViewError for TupleWithContext {
         std::collections::HashMap::from([
             (
                 "_0".to_owned(),
-                serde_json::to_value(self.0).expect("failed to serialize context value"),
+                serde_json::to_value(_0).expect("failed to serialize context value"),
             ),
             (
                 "_1".to_owned(),
-                serde_json::to_value(self.1).expect("failed to serialize context value"),
+                serde_json::to_value(_1).expect("failed to serialize context value"),
             ),
         ])
     }

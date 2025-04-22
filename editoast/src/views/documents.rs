@@ -9,6 +9,7 @@ use axum::http::header::CONTENT_TYPE;
 use axum::response::IntoResponse;
 use editoast_authz::Role;
 use editoast_derive::EditoastError;
+use editoast_derive::ViewError;
 use serde::Serialize;
 use thiserror::Error;
 use utoipa::ToSchema;
@@ -34,95 +35,99 @@ editoast_common::schemas! {
     NewDocumentResponse,
 }
 
-#[derive(Error, Debug, EditoastError)]
+#[derive(Error, Debug, EditoastError, ViewError)]
 #[editoast_error(base_id = "document")]
 enum DocumentErrors {
     #[error("Document '{document_key}' not found")]
     #[editoast_error(status = 404)]
+    #[view_error(status = 404, context)]
     NotFound { document_key: i64 },
     #[error(transparent)]
     #[editoast_error(status = 500)]
+    #[view_error(status = 500)]
     Database(#[from] editoast_models::model::Error),
     #[error(transparent)]
     #[editoast_error(status = 503)]
+    #[view_error(status = 503)]
     DatabaseUnavailable(#[from] editoast_models::db_connection_pool::DatabasePoolError),
     #[error(transparent)]
     #[editoast_error(status = 403)]
+    #[view_error(status = 403)]
     Authorization(#[from] AuthorizationError),
 }
 
-impl crate::views::error::ViewError for DocumentErrors {
-    const LABEL: &'static str = "DocumentsErrors";
+// impl crate::views::error::ViewError for DocumentErrors {
+//     const LABEL: &'static str = "DocumentsErrors";
 
-    fn responses() -> Vec<super::error::OpenApiResponse> {
-        Vec::from([
-            super::error::OpenApiResponse {
-                variant: Some("NotFound"),
-                message_template: Some("Document '{document_key}' not found"),
-                status: axum::http::StatusCode::NOT_FOUND,
-                context: Vec::from([super::error::ContextEntry {
-                    key: "document_key",
-                    schema: <i64 as utoipa::PartialSchema>::schema(),
-                }]),
-            },
-            super::error::OpenApiResponse {
-                variant: Some("Database"),
-                status: axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                message_template: None,
-                context: Vec::from([]),
-            },
-            super::error::OpenApiResponse {
-                variant: Some("DatabaseUnavailable"),
-                status: axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                message_template: None,
-                context: Vec::from([]),
-            },
-            super::error::OpenApiResponse {
-                variant: Some("Authorization"),
-                message_template: None,
-                status: axum::http::StatusCode::FORBIDDEN,
-                context: Vec::from([]),
-            },
-        ])
-    }
+//     fn responses() -> Vec<super::error::OpenApiResponse> {
+//         Vec::from([
+//             super::error::OpenApiResponse {
+//                 variant: Some("NotFound"),
+//                 message_template: Some("Document '{document_key}' not found"),
+//                 status: axum::http::StatusCode::NOT_FOUND,
+//                 context: Vec::from([super::error::ContextEntry {
+//                     key: "document_key",
+//                     schema: <i64 as utoipa::PartialSchema>::schema(),
+//                 }]),
+//             },
+//             super::error::OpenApiResponse {
+//                 variant: Some("Database"),
+//                 status: axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+//                 message_template: None,
+//                 context: Vec::from([]),
+//             },
+//             super::error::OpenApiResponse {
+//                 variant: Some("DatabaseUnavailable"),
+//                 status: axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+//                 message_template: None,
+//                 context: Vec::from([]),
+//             },
+//             super::error::OpenApiResponse {
+//                 variant: Some("Authorization"),
+//                 message_template: None,
+//                 status: axum::http::StatusCode::FORBIDDEN,
+//                 context: Vec::from([]),
+//             },
+//         ])
+//     }
 
-    fn status(&self) -> axum::http::StatusCode {
-        match self {
-            Self::NotFound { .. } => axum::http::StatusCode::NOT_FOUND,
-            Self::Database(_) => axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-            Self::DatabaseUnavailable { .. } => axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-            Self::Authorization(_) => axum::http::StatusCode::FORBIDDEN,
-        }
-    }
+//     fn status(&self) -> axum::http::StatusCode {
+//         match self {
+//             Self::NotFound { .. } => axum::http::StatusCode::NOT_FOUND,
+//             Self::Database(_) => axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+//             Self::DatabaseUnavailable { .. } => axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+//             Self::Authorization(_) => axum::http::StatusCode::FORBIDDEN,
+//         }
+//     }
 
-    fn context(self) -> std::collections::HashMap<String, serde_json::Value> {
-        Default::default()
-    }
+//     fn context(self) -> std::collections::HashMap<String, serde_json::Value> {
+//         Default::default()
+//     }
 
-    fn variant_label(&self) -> Option<&'static str> {
-        match self {
-            Self::NotFound { .. } => Some("NotFound"),
-            Self::Database(_) => Some("DatabaseError"),
-            Self::DatabaseUnavailable { .. } => Some("DatabaseUnavailable"),
-            Self::Authorization(_) => Some("AuthorizationError"),
-        }
-    }
-}
+//     fn variant_label(&self) -> Option<&'static str> {
+//         match self {
+//             Self::NotFound { .. } => Some("NotFound"),
+//             Self::Database(_) => Some("DatabaseError"),
+//             Self::DatabaseUnavailable { .. } => Some("DatabaseUnavailable"),
+//             Self::Authorization(_) => Some("AuthorizationError"),
+//         }
+//     }
+// }
 
-impl utoipa::IntoResponses for DocumentErrors {
-    fn responses() -> std::collections::BTreeMap<
-        String,
-        utoipa::openapi::RefOr<utoipa::openapi::response::Response>,
-    > {
-        <Self as super::error::ViewError>::utoipa_responses().into()
-    }
-}
+// impl utoipa::IntoResponses for DocumentErrors {
+//     fn responses() -> std::collections::BTreeMap<
+//         String,
+//         utoipa::openapi::RefOr<utoipa::openapi::response::Response>,
+//     > {
+//         <Self as super::error::ViewError>::utoipa_responses().into()
+//     }
+// }
 
-impl axum::response::IntoResponse for DocumentErrors {
-    fn into_response(self) -> axum::response::Response {
-        <Self as super::error::ViewError>::into_response(self)
-    }
-}
+// impl axum::response::IntoResponse for DocumentErrors {
+//     fn into_response(self) -> axum::response::Response {
+//         <Self as super::error::ViewError>::into_response(self)
+//     }
+// }
 
 /// Returns a document of any type
 #[utoipa::path(

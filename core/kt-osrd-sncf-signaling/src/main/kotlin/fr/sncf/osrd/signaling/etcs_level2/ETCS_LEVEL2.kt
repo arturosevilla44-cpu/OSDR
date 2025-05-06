@@ -8,8 +8,6 @@ import fr.sncf.osrd.sim_infra.api.SigParametersSchema
 import fr.sncf.osrd.sim_infra.api.SigSettingsSchema
 import fr.sncf.osrd.sim_infra.api.SigState
 import fr.sncf.osrd.sim_infra.api.SigStateSchema
-import fr.sncf.osrd.utils.units.Speed
-import fr.sncf.osrd.utils.units.kilometersPerHour
 
 /**
  * PLACEHOLDER CODE copied from TVM signaling
@@ -29,6 +27,7 @@ object ETCS_LEVEL2 : SignalingSystemDriver {
 
     override val isBlockDelimiterExpr = "true"
     override val isRouteDelimiterExpr = "Nf"
+    override val isCurveBased = true
 
     override fun checkBlock(reporter: BlockDiagReporter, block: SigBlock) {
         // Check that we have the correct number of signals
@@ -39,26 +38,10 @@ object ETCS_LEVEL2 : SignalingSystemDriver {
         }
     }
 
-    private fun maxSpeedForState(state: SigState): Speed {
-        return when (val aspect = state.getEnum("aspect")) {
-            "300VL" -> 315.kilometersPerHour
-            "300(VL)" -> 315.kilometersPerHour
-            "270A" -> 315.kilometersPerHour
-            "220A" -> 285.kilometersPerHour
-            "160A" -> 235.kilometersPerHour
-            "080A" -> 170.kilometersPerHour
-            "000" -> 80.kilometersPerHour
-            "OCCUPIED" -> 0.kilometersPerHour
-            else -> throw IllegalArgumentException("Unknown aspect: $aspect")
-        }
-    }
-
-    override fun isConstraining(signalState: SigState, trainState: SignalingTrainState): Boolean {
-        if (signalState.getEnum("aspect").contains("VL")) {
-            // VL should never be considered constraining,
-            // it would cause infinite loops in spacing resource generation
-            return false
-        }
-        return trainState.speed > maxSpeedForState(signalState)
+    override fun isConstrainingOnSight(
+        signalState: SigState,
+        trainState: SignalingTrainState
+    ): Boolean {
+        return false
     }
 }

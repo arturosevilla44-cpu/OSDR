@@ -45,13 +45,13 @@ class SigSystemManagerImpl : SigSystemManager {
         return driver.evalSignal(signal, parameters, stateSchema, maView, limitView)
     }
 
-    override fun isConstraining(
+    override fun isConstrainingOnSight(
         signalingSystem: SignalingSystemId,
         signalState: SigState,
         trainState: SignalingTrainState
     ): Boolean {
         val driver = sigSystemPool[signalingSystem]
-        return driver.isConstraining(signalState, trainState)
+        return driver.isConstrainingOnSight(signalState, trainState)
     }
 
     override val signalingSystems: StaticIdxSpace<SignalingSystem>
@@ -75,6 +75,10 @@ class SigSystemManagerImpl : SigSystemManager {
 
     override fun getName(sigSystem: SignalingSystemId): String {
         return sigSystemPool[sigSystem].id
+    }
+
+    override fun isCurveBased(sigSystem: SignalingSystemId): Boolean {
+        return sigSystemPool[sigSystem].isCurveBased
     }
 
     override fun getCost(sigSystem: SignalingSystemId): Double {

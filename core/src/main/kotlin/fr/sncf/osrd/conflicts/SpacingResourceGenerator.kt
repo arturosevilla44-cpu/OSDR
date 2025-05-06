@@ -1,13 +1,20 @@
 package fr.sncf.osrd.conflicts
 
+import fr.sncf.osrd.envelope.Envelope
+import fr.sncf.osrd.envelope_sim.EnvelopeSimContext
+import fr.sncf.osrd.envelope_sim.etcs.BrakingType
+import fr.sncf.osrd.envelope_sim.etcs.EndOfAuthority
+import fr.sncf.osrd.envelope_sim.etcs.computeBrakingCurvesAtEOA
 import fr.sncf.osrd.signaling.SignalingSimulator
 import fr.sncf.osrd.signaling.SignalingTrainState
 import fr.sncf.osrd.signaling.ZoneStatus
+import fr.sncf.osrd.signaling.etcs_level2.ETCS_LEVEL2
 import fr.sncf.osrd.sim_infra.api.*
 import fr.sncf.osrd.standalone_sim.CLOSED_SIGNAL_RESERVATION_MARGIN
 import fr.sncf.osrd.utils.indexing.mutableStaticIdxArrayListOf
 import fr.sncf.osrd.utils.units.Offset
 import fr.sncf.osrd.utils.units.Speed
+import fr.sncf.osrd.utils.units.meters
 import fr.sncf.osrd.utils.units.metersPerSecond
 import kotlin.math.min
 
@@ -48,6 +55,9 @@ class SpacingRequirementAutomaton(
     val simulator: SignalingSimulator,
     var callbacks: IncrementalRequirementCallbacks, // Not read-only to be updated along the path
     var incrementalPath: IncrementalPath, // Not read-only to be updated along the path
+    // TODO: Not being updated for simulation, will have to be when ETCS is available for STDCM
+    val context: EnvelopeSimContext? = null,
+    val envelope: Envelope? = null,
 ) {
     private var nextProcessedBlock = 0
 
@@ -263,7 +273,7 @@ class SpacingRequirementAutomaton(
             )
         val signalState = simulatedSignalStates[pathSignal.signal]!!
 
-        return simulator.sigModuleManager.isConstraining(
+        return simulator.sigModuleManager.isConstrainingOnSight(
             loadedSignalInfra.getSignalingSystem(pathSignal.signal),
             signalState,
             trainState
@@ -335,6 +345,33 @@ class SpacingRequirementAutomaton(
         // more path is needed
         while (pendingSignals.isNotEmpty()) {
             val pathSignal = pendingSignals.first()
+            val sigSystemId = loadedSignalInfra.getSignalingSystem(pathSignal.signal)
+            val isCurveBased = simulator.sigModuleManager.isCurveBased(sigSystemId)
+            if (isCurveBased) {
+                if (
+                    simulator.sigModuleManager.getName(sigSystemId) == ETCS_LEVEL2.id &&
+                        context != null &&
+                        envelope != null
+                ) {
+                    val eoa =
+                        EndOfAuthority(
+                            incrementalPath.toTravelledPath(pathSignal.pathOffset),
+                            incrementalPath.toTravelledPath(pathSignal.pathOffset)
+                        )
+                    val curves = computeBrakingCurvesAtEOA(eoa, context, envelope, 0.0)
+                    print("TODO")
+                    // Find the first and last zone required by the signal
+                    val firstRequiredZone = getSignalProtectedZone(pathSignal)
+                    val reqPos = curves[BrakingType.IND]!!.brakingCurve.beginPos.meters
+                    val reqTime = callbacks.arrivalTimeInRange(Offset(reqPos), Offset(reqPos))
+                    addZonePendingRequirement(firstRequiredZone, reqTime)
+                } else {
+                    TODO()
+                }
+
+                pendingSignals.removeFirst()
+                continue
+            }
             val physicalSignal = loadedSignalInfra.getPhysicalSignal(pathSignal.signal)
 
             // figure out when the signal is first seen

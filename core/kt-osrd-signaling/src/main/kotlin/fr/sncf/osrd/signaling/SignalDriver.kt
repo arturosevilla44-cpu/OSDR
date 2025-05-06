@@ -95,8 +95,9 @@ interface SignalingSystemDriver {
     val settingsSchema: SigSettingsSchema
     val isBlockDelimiterExpr: String
     val isRouteDelimiterExpr: String
+    val isCurveBased: Boolean
 
     fun checkBlock(reporter: BlockDiagReporter, block: SigBlock)
 
-    fun isConstraining(signalState: SigState, trainState: SignalingTrainState): Boolean
+    fun isConstrainingOnSight(signalState: SigState, trainState: SignalingTrainState): Boolean
 }

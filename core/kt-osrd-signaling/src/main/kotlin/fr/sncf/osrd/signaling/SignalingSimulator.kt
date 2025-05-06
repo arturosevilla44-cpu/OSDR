@@ -45,7 +45,7 @@ interface SigSystemManager : InfraSigSystemManager {
         limitView: SpeedLimitView?
     ): SigState
 
-    fun isConstraining(
+    fun isConstrainingOnSight(
         signalingSystem: SignalingSystemId,
         signalState: SigState,
         trainState: SignalingTrainState

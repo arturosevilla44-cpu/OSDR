@@ -34,7 +34,7 @@ class MockSigSystemManager(
         TODO("Not yet implemented")
     }
 
-    override fun isConstraining(
+    override fun isConstrainingOnSight(
         signalingSystem: SignalingSystemId,
         signalState: SigState,
         trainState: SignalingTrainState
@@ -64,6 +64,10 @@ class MockSigSystemManager(
 
     override fun getName(sigSystem: SignalingSystemId): String {
         return this.sigSystem
+    }
+
+    override fun isCurveBased(sigSystem: SignalingSystemId): Boolean {
+        return false
     }
 
     override fun getCost(sigSystem: SignalingSystemId): Double {

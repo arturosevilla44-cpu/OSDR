@@ -23,6 +23,7 @@ object TVM300 : SignalingSystemDriver {
     override val parametersSchema = SigParametersSchema {}
     override val isBlockDelimiterExpr = "true"
     override val isRouteDelimiterExpr = "Nf"
+    override val isCurveBased = false
 
     private fun maxSpeedForState(state: SigState): Speed {
         return when (val aspect = state.getEnum("aspect")) {
@@ -39,7 +40,10 @@ object TVM300 : SignalingSystemDriver {
         }
     }
 
-    override fun isConstraining(signalState: SigState, trainState: SignalingTrainState): Boolean {
+    override fun isConstrainingOnSight(
+        signalState: SigState,
+        trainState: SignalingTrainState
+    ): Boolean {
         if (signalState.getEnum("aspect").contains("VL")) {
             // VL should never be considered constraining,
             // it would cause infinite loops in spacing resource generation

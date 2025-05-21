@@ -353,11 +353,13 @@ class SpacingRequirementAutomaton(
                         context != null &&
                         envelope != null
                 ) {
+                    // TODO: check that we aim for signal and not detector (which is block's limit)
                     val eoa =
                         EndOfAuthority(
                             incrementalPath.toTravelledPath(pathSignal.pathOffset),
                             incrementalPath.toTravelledPath(pathSignal.pathOffset)
                         )
+                    // TODO: use ETCSBrakingSim
                     val curves = computeBrakingCurvesAtEOA(eoa, context, envelope, 0.0)
                     print("TODO")
                     // Find the first and last zone required by the signal

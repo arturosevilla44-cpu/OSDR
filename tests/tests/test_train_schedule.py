@@ -928,6 +928,68 @@ def test_etcs_schedule_result_slowdowns_with_stop(
         )
 
 
+def test_etcs_spacing_req(etcs_scenario: Scenario, etcs_rolling_stock: int):
+    """
+    spacing requirements should:
+    * start at the same time the braking curve starts if stoping on closed signal on the entry of the block
+    * end when leaving the block
+    """
+    rolling_stock_response = requests.get(
+        EDITOAST_URL + f"light_rolling_stock/{etcs_rolling_stock}"
+    )
+    etcs_rolling_stock_name = rolling_stock_response.json()["name"]
+    ts_response = requests.post(
+        f"{EDITOAST_URL}timetable/{etcs_scenario.timetable}/train_schedules/",
+        json=[
+            {
+                "train_name": "slowdowns to respect MRSP and ETCS with intermediate stop",
+                "labels": [],
+                "rolling_stock_name": etcs_rolling_stock_name,
+                "start_time": "2024-01-01T07:00:00Z",
+                "path": [
+                    {"id": "zero", "track": "TA0", "offset": 0},
+                    #                    {"id": "stopSA2", "track": "TA0", "offset": 1_800_000},
+                    {"id": "stop", "track": "TH0", "offset": 662_000},
+                    {"id": "last", "track": "TH1", "offset": 5_000_000},
+                ],
+                "schedule": [
+                    {"at": "zero", "stop_for": "P0D"},
+                    #                    {"at": "stopSA2", "stop_for": "PT10S", "reception_signal": "STOP"},
+                    {"at": "stop", "stop_for": "PT10S", "reception_signal": "STOP"},
+                    {"at": "last", "stop_for": "P0D"},
+                ],
+                "margins": {"boundaries": [], "values": ["0%"]},
+                "initial_speed": 0,
+                "comfort": "STANDARD",
+                "constraint_distribution": "STANDARD",
+                "speed_limit_tag": "foo",
+                "power_restrictions": [],
+            }
+        ],
+    )
+
+    schedule = ts_response.json()[0]
+    schedule_id = schedule["id"]
+    ts_id_response = requests.get(f"{EDITOAST_URL}train_schedule/{schedule_id}/")
+    ts_id_response.raise_for_status()
+    simu_response = requests.get(
+        f"{EDITOAST_URL}train_schedule/{schedule_id}/simulation?infra_id={etcs_scenario.infra}"
+    )
+    simulation_final_output = simu_response.json()["final_output"]
+
+    assert len(simulation_final_output["positions"]) == len(
+        simulation_final_output["speeds"]
+    )
+
+    # To debug this test: please add a breakpoint then use front to display speed-space chart
+    # (activate Context for Slopes and Speed limits).
+    assert [
+        r
+        for r in simulation_final_output["spacing_requirements"]
+        if r["zone"] == "zone.[DA2:INCREASING, DA3:DECREASING, DA7:INCREASING]"
+    ][0]["begin_time"] == 61730  # or 65194 if no SvL
+
+
 def _assert_equal_speeds(left, right):
     assert abs(left - right) < 1e-2
 

@@ -7,6 +7,7 @@ import fr.sncf.osrd.envelope.EnvelopeInterpolate;
 import fr.sncf.osrd.train.TrainStop;
 import java.util.ArrayList;
 import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 /** Wraps an envelope with stops, to include the stop durations when getting the time at any point.
  * When getting the time at an exact stop location, the stop *is included*. */
@@ -19,7 +20,7 @@ public class EnvelopeStopWrapper implements EnvelopeInterpolate {
         this.stops = stops;
     }
 
-    private double interpolate(double position, boolean isArrivalAt) {
+    private double cumulateStopTimeAt(double position, boolean isArrivalAt) {
         double stopTime = 0;
         for (var stop : stops) {
             if (arePositionsEqual(stop.position, position)) {
@@ -27,7 +28,11 @@ public class EnvelopeStopWrapper implements EnvelopeInterpolate {
             } else if (position < stop.position) break;
             stopTime += stop.duration;
         }
-        return stopTime
+        return stopTime;
+    }
+
+    private double interpolate(double position, boolean isArrivalAt) {
+        return cumulateStopTimeAt(position, isArrivalAt)
                 + (isArrivalAt ? envelope.interpolateArrivalAt(position) : envelope.interpolateDepartureFrom(position));
     }
 
@@ -99,5 +104,16 @@ public class EnvelopeStopWrapper implements EnvelopeInterpolate {
     @Override
     public double maxSpeedInRange(double beginPos, double endPos) {
         return envelope.maxSpeedInRange(beginPos, endPos);
+    }
+
+    @Override
+    public @Nullable LocatedEnvelope getEnvelopeAt(double position, boolean searchLeft) {
+        var res = envelope.getEnvelopeAt(position, searchLeft);
+        if (res == null) {
+            return null;
+        }
+
+        return new LocatedEnvelope(
+                res.getEnvelope(), res.getStartOffset(), cumulateStopTimeAt(position, false) + res.getStartTime());
     }
 }

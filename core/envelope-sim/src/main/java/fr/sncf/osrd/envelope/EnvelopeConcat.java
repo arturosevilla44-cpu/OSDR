@@ -6,6 +6,7 @@ import static java.lang.Math.min;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * This class is used to concatenate envelopes without a deep copy of all the underlying data. All
@@ -180,6 +181,26 @@ public class EnvelopeConcat implements EnvelopeInterpolate {
         }
 
         return maxSpeed;
+    }
+
+    @Override
+    public @Nullable LocatedEnvelope getEnvelopeAt(double position, boolean searchLeft) {
+        var index = findEnvelopeIndexAt(position, searchLeft);
+
+        var subEnvelope = index == -1 ? null : envelopes.get(index);
+        if (subEnvelope == null) {
+            return null;
+        }
+
+        var res = subEnvelope.envelope.getEnvelopeAt(position - subEnvelope.startOffset, searchLeft);
+        if (res == null) {
+            return null;
+        }
+
+        return new LocatedEnvelope(
+                res.getEnvelope(),
+                subEnvelope.startOffset + res.getStartOffset(),
+                subEnvelope.startTime + res.getStartTime());
     }
 
     public record LocatedEnvelopeInterpolate(EnvelopeInterpolate envelope, double startOffset, double startTime) {}

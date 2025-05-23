@@ -1,6 +1,5 @@
 package fr.sncf.osrd.conflicts
 
-import fr.sncf.osrd.envelope.Envelope
 import fr.sncf.osrd.envelope_sim.EnvelopeSimContext
 import fr.sncf.osrd.envelope_sim.etcs.BrakingType
 import fr.sncf.osrd.envelope_sim.etcs.EndOfAuthority
@@ -57,7 +56,6 @@ class SpacingRequirementAutomaton(
     var incrementalPath: IncrementalPath, // Not read-only to be updated along the path
     // TODO: Not being updated for simulation, will have to be when ETCS is available for STDCM
     val context: EnvelopeSimContext? = null,
-    val envelope: Envelope? = null,
 ) {
     private var nextProcessedBlock = 0
 
@@ -350,21 +348,24 @@ class SpacingRequirementAutomaton(
             if (isCurveBased) {
                 if (
                     simulator.sigModuleManager.getName(sigSystemId) == ETCS_LEVEL2.id &&
-                        context != null &&
-                        envelope != null
+                        context != null
                 ) {
                     // TODO: check that we aim for signal and not detector (which is block's limit)
-                    val eoa =
-                        EndOfAuthority(
-                            incrementalPath.toTravelledPath(pathSignal.pathOffset),
-                            incrementalPath.toTravelledPath(pathSignal.pathOffset)
-                        )
+                    val signalOffset = incrementalPath.toTravelledPath(pathSignal.pathOffset)
+                    val eoa = EndOfAuthority(signalOffset, signalOffset)
                     // TODO: use ETCSBrakingSim
-                    val curves = computeBrakingCurvesAtEOA(eoa, context, envelope, 0.0)
+                    val locatedEnvelope = callbacks.getEnvelopeAt(signalOffset, true)
+                    if (locatedEnvelope == null) {
+                        break
+                    }
+                    val curves =
+                        computeBrakingCurvesAtEOA(eoa, context, locatedEnvelope.envelope, 0.0)
                     print("TODO")
                     // Find the first and last zone required by the signal
                     val firstRequiredZone = getSignalProtectedZone(pathSignal)
-                    val reqPos = curves[BrakingType.IND]!!.brakingCurve.beginPos.meters
+                    val reqPos =
+                        curves[BrakingType.IND]!!.brakingCurve.beginPos.meters +
+                            locatedEnvelope.startOffset.meters
                     val reqTime = callbacks.arrivalTimeInRange(Offset(reqPos), Offset(reqPos))
                     addZonePendingRequirement(firstRequiredZone, reqTime)
                 } else {

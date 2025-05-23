@@ -242,7 +242,6 @@ fun runScheduleMetadataExtractor(
             envelopeAdapter,
             incrementalPath,
             context,
-            envelope,
         )
     incrementalPath.extend(
         PathFragment(

@@ -379,6 +379,16 @@ class Envelope(parts: Array<EnvelopePart>) :
         return Arrays.stream(parts)
     }
 
+    override fun getEnvelopeAt(
+        position: Double,
+        searchLeft: Boolean
+    ): EnvelopeInterpolate.LocatedEnvelope? {
+        if (position !in beginPos..endPos) {
+            return null
+        }
+        return EnvelopeInterpolate.LocatedEnvelope(this, 0.0, 0.0)
+    }
+
     companion object {
         /** Create a new Envelope */
         @JvmStatic

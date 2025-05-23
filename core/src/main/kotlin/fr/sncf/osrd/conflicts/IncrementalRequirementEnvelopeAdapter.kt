@@ -60,6 +60,13 @@ class IncrementalRequirementEnvelopeAdapter(
         return envelopeWithStops.interpolateDepartureFrom(pastStop)
     }
 
+    override fun getEnvelopeAt(
+        offset: Offset<TravelledPath>,
+        searchLeft: Boolean
+    ): EnvelopeInterpolate.LocatedEnvelope? {
+        return envelopeWithStops?.getEnvelopeAt(offset.distance.meters, searchLeft)
+    }
+
     override fun arrivalTimeInRange(
         pathBeginOff: Offset<TravelledPath>,
         pathEndOff: Offset<TravelledPath>

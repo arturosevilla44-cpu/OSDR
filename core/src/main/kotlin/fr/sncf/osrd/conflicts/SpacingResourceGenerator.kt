@@ -143,10 +143,17 @@ class SpacingRequirementAutomaton(
         pendingRequirements.add(req)
     }
 
-    private fun getSignalProtectedZone(signal: PathSignal): Int {
+    private fun getSignalFirstProtectedZone(signal: PathSignal): Int {
         // the signal protects all zone inside the block
         // if a signal is at a block boundary,
         return incrementalPath.getBlockEndZone(signal.minBlockPathIndex)
+    }
+
+    private fun getSignalFirstProtectedBlockLastZone(signal: PathSignal): Int {
+        if (signal.minBlockPathIndex >= incrementalPath.blockCount) {
+            return incrementalPath.zonePathCount - 1
+        }
+        return incrementalPath.getBlockEndZone(signal.minBlockPathIndex + 1) - 1
     }
 
     // create requirements for zones occupied by the train at the beginning of the simulation
@@ -174,7 +181,7 @@ class SpacingRequirementAutomaton(
         val firstSignal = pendingSignals.firstOrNull()
         val firstProtectedZone =
             if (firstSignal != null) {
-                getSignalProtectedZone(firstSignal)
+                getSignalFirstProtectedZone(firstSignal)
             } else {
                 startZone + 1
             }
@@ -214,11 +221,9 @@ class SpacingRequirementAutomaton(
         }
 
         // emit requirements for zones protected by this signal
-        for (requiredZoneIndex in
-            lastEmittedZone + 1 until endZoneIndex + 1) addZonePendingRequirement(
-            requiredZoneIndex,
-            sightTime
-        )
+        for (requiredZoneIndex in lastEmittedZone + 1 .. endZoneIndex) {
+            addZonePendingRequirement(requiredZoneIndex, sightTime)
+        }
         lastEmittedZone = endZoneIndex
     }
 
@@ -306,7 +311,7 @@ class SpacingRequirementAutomaton(
         // the solutions mostly follow a gaussian distribution centered
         // on start+20 that rarely exceeds start+40.
         // We run a binary search on that range, and iterate one by one when the solution is above.
-        var lowerBound = getSignalProtectedZone(pathSignal)
+        var lowerBound = getSignalFirstProtectedZone(pathSignal)
         val initialUpperBound = min(lowerBound + 40, lastZoneIndex)
         var upperBound = initialUpperBound
 
@@ -360,14 +365,14 @@ class SpacingRequirementAutomaton(
                     }
                     val curves =
                         computeBrakingCurvesAtEOA(eoa, context, locatedEnvelope.envelope, 0.0)
-                    print("TODO")
                     // Find the first and last zone required by the signal
-                    val firstRequiredZone = getSignalProtectedZone(pathSignal)
+                    val firstRequiredZone = getSignalFirstProtectedZone(pathSignal)
+                    val lastRequiredZone = getSignalFirstProtectedBlockLastZone(pathSignal)
                     val reqPos =
                         curves[BrakingType.IND]!!.brakingCurve.beginPos.meters +
                             locatedEnvelope.startOffset.meters
                     val reqTime = callbacks.arrivalTimeInRange(Offset(reqPos), Offset(reqPos))
-                    addZonePendingRequirement(firstRequiredZone, reqTime)
+                    addSignalRequirements(firstRequiredZone, lastRequiredZone, reqTime)
                 } else {
                     TODO()
                 }
@@ -403,7 +408,7 @@ class SpacingRequirementAutomaton(
             val trainState = SignalingTrainStateImpl(speed = maxSpeedInSignalArea.metersPerSecond)
 
             // Find the first and last zone required by the signal
-            val firstRequiredZone = getSignalProtectedZone(pathSignal)
+            val firstRequiredZone = getSignalFirstProtectedZone(pathSignal)
             val firstNonRequiredZone =
                 findFirstNonRequiredZoneIndex(pathSignal, routes, trainState)
                     ?: return NotEnoughPath

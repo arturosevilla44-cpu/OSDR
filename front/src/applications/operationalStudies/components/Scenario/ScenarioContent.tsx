@@ -29,6 +29,7 @@ import { formatEditoastIdToPacedTrainId, formatEditoastIdToTrainScheduleId } fro
 import MacroEditorState from '../MacroEditor/MacroEditorState';
 import MicroMacroSwitch from '../MicroMacroSwitch';
 import NGE from '../NGE';
+import BoardWrapper from './BoardWrapper';
 
 type ScenarioContentProps = {
   scenario: ScenarioResponse;
@@ -36,6 +37,7 @@ type ScenarioContentProps = {
   infraMetadata: { isInfraLoaded: boolean; reloadCount: number };
   isTimetableDisplay?: boolean;
   isConflictsListDisplay?: boolean;
+  isMacroEditorDisplay?: boolean;
 };
 
 const ScenarioContent = ({
@@ -44,6 +46,7 @@ const ScenarioContent = ({
   infraMetadata: { isInfraLoaded },
   isTimetableDisplay,
   isConflictsListDisplay,
+  isMacroEditorDisplay,
 }: ScenarioContentProps) => {
   const { t } = useTranslation('operational-studies', { keyPrefix: 'main' });
   const dispatch = useAppDispatch();
@@ -241,6 +244,26 @@ const ScenarioContent = ({
                 conflicts={conflicts}
                 timetableItemsWithDetails={timetableItemsWithDetails}
                 updateTrainDepartureTime={updateTrainDepartureTime}
+                ngeSlot={
+                  ngeDto ? (
+                    <BoardWrapper visible={isMacroEditorDisplay!} name="MACRO">
+                      <div className="osrd-simulation-container speedspacechart-container">
+                        <div
+                          className="chart-container"
+                          style={{
+                            height: `560px`,
+                          }}
+                        >
+                          <NGE
+                            dto={ngeDto}
+                            onOperation={handleNGEOperation}
+                            onLoad={handleNGELoad}
+                          />
+                        </div>
+                      </div>
+                    </BoardWrapper>
+                  ) : null
+                }
               />
             )
           )}

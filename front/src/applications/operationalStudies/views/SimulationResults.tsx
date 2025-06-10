@@ -29,6 +29,7 @@ import {
 import { useAppDispatch } from 'store';
 import { extractPacedTrainIdFromOccurrenceId, isTrainScheduleId } from 'utils/trainId';
 
+import BoardWrapper from '../components/Scenario/BoardWrapper';
 import useSimulationResults from '../hooks/useSimulationResults';
 
 const SPEED_SPACE_CHART_HEIGHT = 521.5;
@@ -40,7 +41,8 @@ type SimulationResultsProps = {
   infraId?: number;
   projectionData?: ProjectionData;
   timetableItemsWithDetails: TimetableItemWithDetails[];
-
+  /** Slot pour injecter un composant (ici NGE) */
+  ngeSlot?: React.ReactNode;
   conflicts?: Conflict[];
   updateTrainDepartureTime: (trainId: TimetableItemId, newDepartureTime: Date) => void;
 };
@@ -51,6 +53,7 @@ const SimulationResults = ({
   projectionData,
   timetableItemsWithDetails,
   conflicts = [],
+  ngeSlot,
   updateTrainDepartureTime,
 }: SimulationResultsProps) => {
   const { t } = useTranslation('operational-studies', { keyPrefix: 'simulationResults' });
@@ -201,23 +204,26 @@ const SimulationResults = ({
         <>
           {/* SIMULATION : SPEED SPACE CHART */}
           {selectedTimetableItemRollingStock && pathProperties && (
-            <div className="osrd-simulation-container speedspacechart-container">
-              <div
-                className="chart-container"
-                style={{
-                  height: `${speedSpaceChartContainerHeight + HANDLE_TAB_RESIZE_HEIGHT}px`,
-                }}
-              >
-                <SpeedSpaceChartContainer
-                  timetableItemSimulation={timetableItemSimulation}
-                  selectedTimetableItemPowerRestrictions={selectedTimetableItemPowerRestrictions}
-                  rollingStock={selectedTimetableItemRollingStock}
-                  pathProperties={pathProperties}
-                  heightOfSpeedSpaceChartContainer={speedSpaceChartContainerHeight}
-                  setHeightOfSpeedSpaceChartContainer={setSpeedSpaceChartContainerHeight}
-                />
+            // TODO control visible prop value
+            <BoardWrapper visible name="SDD">
+              <div className="osrd-simulation-container speedspacechart-container">
+                <div
+                  className="chart-container"
+                  style={{
+                    height: `${speedSpaceChartContainerHeight + HANDLE_TAB_RESIZE_HEIGHT}px`,
+                  }}
+                >
+                  <SpeedSpaceChartContainer
+                    timetableItemSimulation={timetableItemSimulation}
+                    selectedTimetableItemPowerRestrictions={selectedTimetableItemPowerRestrictions}
+                    rollingStock={selectedTimetableItemRollingStock}
+                    pathProperties={pathProperties}
+                    heightOfSpeedSpaceChartContainer={speedSpaceChartContainerHeight}
+                    setHeightOfSpeedSpaceChartContainer={setSpeedSpaceChartContainerHeight}
+                  />
+                </div>
               </div>
-            </div>
+            </BoardWrapper>
           )}
 
           {/* SIMULATION : MAP */}
@@ -241,6 +247,8 @@ const SimulationResults = ({
               dataIsLoading={formattedOpPointsLoading}
             />
           </div>
+          {/* NGE SLOT */}
+          {ngeSlot && <div className="nge-slot">{ngeSlot}</div>}
 
           {/* SIMULATION EXPORT BUTTONS */}
           {pathProperties &&

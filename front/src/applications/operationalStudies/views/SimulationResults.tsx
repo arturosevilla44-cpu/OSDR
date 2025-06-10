@@ -41,7 +41,8 @@ type SimulationResultsProps = {
   infraId?: number;
   projectionData?: ProjectionData;
   timetableItemsWithDetails: TimetableItemWithDetails[];
-
+  /** Slot pour injecter un composant (ici NGE) */
+  ngeSlot?: React.ReactNode;
   conflicts?: Conflict[];
   updateTrainDepartureTime: (trainId: TimetableItemId, newDepartureTime: Date) => void;
 };
@@ -52,6 +53,7 @@ const SimulationResults = ({
   projectionData,
   timetableItemsWithDetails,
   conflicts = [],
+  ngeSlot,
   updateTrainDepartureTime,
 }: SimulationResultsProps) => {
   const { t } = useTranslation('operational-studies', { keyPrefix: 'simulationResults' });
@@ -245,6 +247,8 @@ const SimulationResults = ({
               dataIsLoading={formattedOpPointsLoading}
             />
           </div>
+          {/* NGE SLOT */}
+          {ngeSlot && <div className="nge-slot">{ngeSlot}</div>}
 
           {/* SIMULATION EXPORT BUTTONS */}
           {pathProperties &&

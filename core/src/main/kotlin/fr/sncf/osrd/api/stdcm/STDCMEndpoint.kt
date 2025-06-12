@@ -6,6 +6,7 @@ import fr.sncf.osrd.api.pathfinding.findWaypointBlocks
 import fr.sncf.osrd.api.pathfinding.hasDuplicateTracks
 import fr.sncf.osrd.api.pathfinding.runPathfindingBlockPostProcessing
 import fr.sncf.osrd.api.standalone_sim.*
+import fr.sncf.osrd.cli.GLOBAL_RES
 import fr.sncf.osrd.conflicts.IncrementalConflictDetector
 import fr.sncf.osrd.conflicts.NoConflictResponse
 import fr.sncf.osrd.conflicts.Requirements
@@ -148,9 +149,11 @@ class STDCMEndpoint(private val infraManager: InfraProvider) : Take {
                     temporarySpeedLimitManager,
                 )
             if (path == null || hasDuplicateTracks(infra, path.blocks)) {
+                GLOBAL_RES = "no_path_found"
                 val response = PathNotFound()
                 return RsJson(RsWithBody(stdcmResponseAdapter.toJson(response)))
             }
+            GLOBAL_RES = path.envelope.totalTime.toString()
             val pathfindingResponse = runPathfindingBlockPostProcessing(infra, path.blocks)
 
             val simulationResponse =
@@ -176,6 +179,7 @@ class STDCMEndpoint(private val infraManager: InfraProvider) : Take {
             val response = STDCMSuccess(simulationResponse, pathfindingResponse, departureTime)
             RsJson(RsWithBody(stdcmResponseAdapter.toJson(response)))
         } catch (ex: Throwable) {
+            GLOBAL_RES = ex.message ?: "error"
             ExceptionHandler.handle(ex)
         }
     }

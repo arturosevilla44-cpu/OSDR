@@ -728,11 +728,11 @@ jobs:
         run: |
           docker load --input ./osrd-front-tests.tar
 
-      - name: Check code formatting
+      - name: Check css and json formatting
         run: |
           docker run --name=front-format --net=host \
             ${{ fromJSON(needs.build.outputs.stable_tags).front-tests }} \
-            npx prettier . --check
+            sh -c "npx prettier '**/*.{css,json}' --check && cd ui && npx prettier '**/*.{css,json}' --check"
 
           exit $(docker wait front-format)
 

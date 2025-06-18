@@ -11,6 +11,9 @@ import fr.sncf.osrd.envelope.EnvelopeInterpolate
 import fr.sncf.osrd.envelope.EnvelopePhysics
 import fr.sncf.osrd.envelope.EnvelopeTimeInterpolate
 import fr.sncf.osrd.envelope_sim.EnvelopeSimContext
+import fr.sncf.osrd.envelope_sim.etcs.BrakingType
+import fr.sncf.osrd.envelope_sim.etcs.EndOfAuthority
+import fr.sncf.osrd.envelope_sim.etcs.computeBrakingCurvesAtEOA
 import fr.sncf.osrd.envelope_sim_infra.EnvelopeTrainPath
 import fr.sncf.osrd.signaling.SigSystemManager
 import fr.sncf.osrd.signaling.SignalingSimulator
@@ -386,6 +389,8 @@ fun routingRequirements(
     loadedSignalInfra: LoadedSignalInfra,
     blockInfra: BlockInfra,
     envelope: EnvelopeInterpolate,
+    context: EnvelopeSimContext,
+    maxSpeedEnvelope: Envelope,
     rawInfra: RawInfra,
     rollingStock: RollingStock,
 ): List<RoutingRequirement> {
@@ -456,52 +461,77 @@ fun routingRequirements(
         // find the entry signal for this route. if there is no entry signal,
         // the set deadline is the start of the simulation
         if (blockInfra.blockStartAtBufferStop(firstRouteBlock)) return TimeDelta.ZERO
+        val signalingSystem = blockInfra.getBlockSignalingSystem(firstRouteBlock)
+        val isCurveBased = simulator.sigModuleManager.isCurveBased(signalingSystem)
+        val routeCriticalPos = if (isCurveBased) {
+            // Get the braking curve for the first block of the route
+            val signalOffset = blockOffsets[routeStartBlockIndex] +
+                blockInfra.getSignalsPositions(firstRouteBlock).first().distance
+            // Find the first switch of the route
+            var zonePathOffset = blockOffsets[routeStartBlockIndex]
+            val routeZonePaths = rawInfra.getRoutePath(routePath[routeIndex])
+            var firstSwitchOffset = signalOffset // if we don't find any movable element, default to the signal offset
+            for (zonePath in routeZonePaths) {
+                val firstMovableElement = rawInfra.getZonePathMovableElementsPositions(zonePath).firstOrNull()
+                if (firstMovableElement != null) {
+                    firstSwitchOffset =
+                        zonePathOffset + firstMovableElement.distance
+                    break
+                }
+                zonePathOffset += rawInfra.getZonePathLength(zonePath).distance
+            }
 
-        // simulate signaling on the train's path with all zones free,
-        // until the start of the route, which is INCOMPATIBLE
-        val zoneStates = mutableListOf<ZoneStatus>()
-        for (i in 0 until zoneCount) zoneStates.add(ZoneStatus.CLEAR)
+            val eoa = EndOfAuthority(signalOffset, firstSwitchOffset)
+            val curves =
+                computeBrakingCurvesAtEOA(eoa, context, envelope, 0.0)
+            Offset<TravelledPath>(curves[BrakingType.IND]!!.brakingCurve.beginPos.meters)
+        }
+        else {
+            // simulate signaling on the train's path with all zones free,
+            // until the start of the route, which is INCOMPATIBLE
+            val zoneStates = mutableListOf<ZoneStatus>()
+            for (i in 0 until zoneCount) zoneStates.add(ZoneStatus.CLEAR)
 
-        // TODO: the complexity of finding route set deadlines is currently n^2 of the number of
-        //   blocks in the path. it can be improved upon by only simulating blocks which can
-        //   contain the route's limiting signal
-        val simulatedSignalStates =
-            simulator.evaluate(
-                rawInfra,
-                loadedSignalInfra,
-                blockInfra,
-                blockPath,
-                routePath.toList(),
-                routeStartBlockIndex,
-                zoneStates,
-                ZoneStatus.INCOMPATIBLE
-            )
+            // TODO: the complexity of finding route set deadlines is currently n^2 of the number of
+            //   blocks in the path. it can be improved upon by only simulating blocks which can
+            //   contain the route's limiting signal
+            val simulatedSignalStates =
+                simulator.evaluate(
+                    rawInfra,
+                    loadedSignalInfra,
+                    blockInfra,
+                    blockPath,
+                    routePath.toList(),
+                    routeStartBlockIndex,
+                    zoneStates,
+                    ZoneStatus.INCOMPATIBLE
+                )
 
-        // find the first non-open signal on the path
-        // iterate backwards on blocks from blockIndex to 0, and on signals
-        val limitingSignalSpec =
-            findLimitingSignal(
-                loadedSignalInfra,
-                blockInfra,
-                simulator.sigModuleManager,
-                simulatedSignalStates,
-                blockPath,
-                blockOffsets,
-                routeStartBlockIndex,
-                signalingTrainStates
-            ) ?: return null
-        val limitingBlock = blockPath[limitingSignalSpec.blockIndex]
-        val signal = blockInfra.getBlockSignals(limitingBlock)[limitingSignalSpec.signalIndex]
-        val limitingSignalOffsetInBlock =
-            blockInfra.getSignalsPositions(limitingBlock)[limitingSignalSpec.signalIndex].distance
+            // find the first non-open signal on the path
+            // iterate backwards on blocks from blockIndex to 0, and on signals
+            val limitingSignalSpec =
+                findLimitingSignal(
+                    loadedSignalInfra,
+                    blockInfra,
+                    simulator.sigModuleManager,
+                    simulatedSignalStates,
+                    blockPath,
+                    blockOffsets,
+                    routeStartBlockIndex,
+                    signalingTrainStates
+                ) ?: return null
+            val limitingBlock = blockPath[limitingSignalSpec.blockIndex]
+            val signal = blockInfra.getBlockSignals(limitingBlock)[limitingSignalSpec.signalIndex]
+            val limitingSignalOffsetInBlock =
+                blockInfra.getSignalsPositions(limitingBlock)[limitingSignalSpec.signalIndex].distance
 
-        val limitingBlockOffset = blockOffsets[limitingSignalSpec.blockIndex]
-        val signalSightDistance =
-            rawInfra.getSignalSightDistance(rawInfra.getPhysicalSignal(signal))
+            val limitingBlockOffset = blockOffsets[limitingSignalSpec.blockIndex]
+            val signalSightDistance =
+                rawInfra.getSignalSightDistance(rawInfra.getPhysicalSignal(signal))
 
-        // find the location at which establishing the route becomes necessary
-        val routeCriticalPos =
+            // find the location at which establishing the route becomes necessary
             limitingBlockOffset + limitingSignalOffsetInBlock - signalSightDistance
+        }
         var routeCriticalTime =
             envelope.interpolateArrivalAtClamp(routeCriticalPos.distance.meters).seconds
 

@@ -222,7 +222,7 @@ export const SpaceTimeChart = (props: SpaceTimeChartProps) => {
             {!hideGrid && (
               <>
                 <SpaceGraduations />
-                <TimeGraduations />
+                <TimeGraduations mouseX={mouseContext.position.x} isHover={mouseContext.isHover} />
                 <TimeCaptions />
               </>
             )}

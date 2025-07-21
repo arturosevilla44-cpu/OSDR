@@ -87,3 +87,55 @@ export interface Attachment {
   contentType: string;
   path: string;
 }
+
+// GitHub summary report types
+
+/**
+ * A simplified test case used for the GitHub summary report.
+ */
+export interface GithubTestSummary {
+  name: string;
+  status: string;
+  message?: string;
+  duration?: number;
+  flaky?: boolean;
+}
+
+/**
+ * Aggregated GitHub summary stats.
+ */
+export interface ReportSummary {
+  tests: number;
+  passed: number;
+  failed: number;
+  skipped: number;
+  pending: number;
+  other: number;
+  start: number;
+  stop: number;
+}
+
+/**
+ * The GitHub-compatible summary report structure.
+ */
+export interface GithubSummaryReport {
+  results: {
+    summary: ReportSummary;
+    tests: GithubTestSummary[];
+  };
+}
+
+/**
+ * Represents a single uploaded GitHub artifact.
+ */
+export interface Artifact {
+  id: number;
+  name: string;
+}
+
+/**
+ * Response from GitHub Actions when fetching uploaded artifacts.
+ */
+export interface ArtifactResponse {
+  artifacts: Artifact[]; // List of uploaded artifacts in the GitHub run
+}

@@ -1,4 +1,11 @@
 import { isNil, sortBy } from 'lodash';
+import type { ThunkDispatch, Action } from '@reduxjs/toolkit';
+import type {
+  ApiEndpointQuery,
+  QueryDefinition,
+  EndpointDefinitions,
+  BaseQueryFn,
+} from '@reduxjs/toolkit/query/react';
 
 import type { TimetableItem, TimetableItemId, TrainId } from 'reducers/osrdconf/types';
 import {
@@ -17,10 +24,75 @@ import {
   type PacedTrainResponse,
   type PathfindingResult,
   type SimulationResponse,
+  type PaginationStats,
 } from './generatedEditoastApi';
 
 const formatPathPropertiesProps = (props: Property[]) =>
   props.map((prop) => `props[]=${prop}`).join('&');
+
+type EndpointQueryArgs<E> =
+  E extends ApiEndpointQuery<
+    QueryDefinition<infer QueryArgs, infer _BaseQuery, infer _TagTypes, infer _ResultType>,
+    EndpointDefinitions
+  >
+    ? QueryArgs
+    : never;
+
+type EndpointQueryResult<E> =
+  E extends ApiEndpointQuery<
+    QueryDefinition<infer _QueryArgs, infer _BaseQuery, infer _TagTypes, infer ResultType>,
+    EndpointDefinitions
+  >
+    ? ResultType
+    : never;
+
+type PaginatedEndpointQueryArgs<E> =
+  EndpointQueryArgs<E> extends {
+    page?: number;
+    pageSize?: number | null;
+  }
+    ? EndpointQueryArgs<E>
+    : never;
+
+type PaginatedEndpointQueryResultItem<E> =
+  EndpointQueryResult<E> extends { results: (infer Item)[] } & PaginationStats ? Item : never;
+
+const fetchAllPages = async <
+  QueryArgs,
+  BaseQuery extends BaseQueryFn,
+  TagTypes extends string,
+  ResultItem,
+  ResultType,
+  Definitions extends EndpointDefinitions,
+  Endpoint extends ApiEndpointQuery<
+    QueryDefinition<QueryArgs, BaseQuery, TagTypes, ResultType>,
+    Definitions
+  >,
+>(
+  endpoint: Endpoint,
+  args: PaginatedEndpointQueryArgs<Endpoint>,
+  dispatch: ThunkDispatch<unknown, unknown, Action>
+): Promise<PaginatedEndpointQueryResultItem<Endpoint>[]> => {
+  let page = 1;
+  let reachEnd = false;
+  const results: PaginatedEndpointQueryResultItem<Endpoint>[] = [];
+  while (!reachEnd) {
+    const promise = dispatch(
+      endpoint.initiate(
+        {
+          ...args,
+          page,
+        },
+        { forceRefetch: true, subscribe: false }
+      )
+    );
+    const { data } = await promise;
+    if (data) results.push(...data.results);
+    reachEnd = isNil(data?.next);
+    page += 1;
+  }
+  return results;
+};
 
 const osrdEditoastApi = generatedEditoastApi
   .injectEndpoints({
@@ -30,27 +102,13 @@ const osrdEditoastApi = generatedEditoastApi
         { timetableId: number }
       >({
         queryFn: async ({ timetableId }, { dispatch }) => {
-          const pageSize = 200;
-          let page = 1;
-          let reachEnd = false;
-          const result: TrainScheduleResponse[] = [];
-          while (!reachEnd) {
-            const promise = dispatch(
-              osrdEditoastApi.endpoints.getTimetableByIdTrainSchedules.initiate(
-                {
-                  id: timetableId,
-                  pageSize,
-                  page,
-                },
-                { forceRefetch: true, subscribe: false }
-              )
-            );
-            const { data } = await promise;
-            if (data) result.push(...data.results);
-            reachEnd = isNil(data?.next);
-            page += 1;
-          }
-          return { data: result };
+          const data: TrainScheduleResponse[] = await fetchAllPages(
+            osrdEditoastApi.endpoints.getTimetableByIdTrainSchedules,
+            { id: timetableId, pageSize: 200 },
+            dispatch
+          );
+          //return { data: [] as TrainScheduleResponse[] }; // TODO: ehhhhhhhh
+          return { data };
         },
         providesTags: ['timetable'],
       }),

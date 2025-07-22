@@ -43,7 +43,7 @@ test.describe('Home page OSRD', () => {
   /** *************** Test 3 **************** */
   test('Verify redirection to the Map page', async () => {
     await homePage.goToCartoPage();
-    await expect(homePage.page).toHaveURL(/.*\/map/);
+    await expect(homePage.page).toHaveURL(/.*\/mdap/);
   });
 
   /** *************** Test 4 **************** */

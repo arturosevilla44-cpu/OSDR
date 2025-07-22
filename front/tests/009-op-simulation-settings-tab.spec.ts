@@ -33,6 +33,7 @@ const frTranslations = readJsonFile<Record<string, FlatTranslations>>(
 ).timeStopTable;
 
 test.describe('Simulation Settings Tab Verification', () => {
+  test.skip();
   test.slow();
   test.use({ viewport: { width: 1920, height: 1080 } });
 

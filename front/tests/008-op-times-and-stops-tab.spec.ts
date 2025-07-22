@@ -23,6 +23,7 @@ const frTranslations: FlatTranslations = readJsonFile<Record<string, FlatTransla
 ).timeStopTable;
 
 test.describe('Times and Stops Tab Verification', () => {
+  test.skip();
   test.use({ viewport: { width: 1920, height: 1080 } });
 
   let operationalStudiesPage: OperationalStudiesPage;

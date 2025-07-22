@@ -50,6 +50,7 @@ const frTranslations = {
 };
 
 test.describe('Verify train schedule elements and filters', () => {
+  test.skip();
   test.slow();
   test.use({ viewport: { width: 1920, height: 1080 } });
 

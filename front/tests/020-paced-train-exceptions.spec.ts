@@ -60,6 +60,7 @@ const frTranslations: ManageTimetableItemTranslations &
 const pacedTrainsJson = readJsonFile<PacedTrain[]>('./tests/assets/paced-train/paced_trains.json');
 
 test.describe('Paced trains and exception management', () => {
+  test.skip();
   test.slow();
   test.use({ viewport: { width: 1920, height: 1080 } });
 

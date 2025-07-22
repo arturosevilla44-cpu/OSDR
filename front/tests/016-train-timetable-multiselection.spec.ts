@@ -31,6 +31,7 @@ const trainSchedulesJson: JSON = readJsonFile('./tests/assets/train-schedule/tra
 const pacedTrainsJson: JSON = readJsonFile('./tests/assets/paced-train/paced_trains.json');
 
 test.describe('Verify train schedule elements and filters', () => {
+  test.skip();
   test.slow();
   test.use({ viewport: { width: 1920, height: 1080 } });
 

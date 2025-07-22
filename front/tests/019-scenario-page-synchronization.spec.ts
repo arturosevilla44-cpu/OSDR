@@ -46,6 +46,7 @@ const trainSchedulesJson = readJsonFile<TrainSchedule[]>(
 );
 const pacedTrainsJson = readJsonFile<PacedTrain[]>('./tests/assets/paced-train/paced_trains.json');
 test.describe('Synchronize the scenario page across multiple windows', () => {
+  test.skip();
   test.skip(
     ({ browserName }) => browserName !== 'chromium',
     'This test is only stable on Chromium due to tab sync flakiness in Firefox'

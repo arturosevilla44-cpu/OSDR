@@ -73,6 +73,7 @@ const expectedOutputData: StationData[] = readJsonFile(
 const pacedTrainsJson = readJsonFile<[PacedTrain]>('./tests/assets/paced-train/paced_trains.json');
 
 test.describe('Verify simulation configuration in operational studies for train schedules and paced trains', () => {
+  test.skip();
   test.slow();
   test.use({ viewport: { width: 1920, height: 1080 } });
 

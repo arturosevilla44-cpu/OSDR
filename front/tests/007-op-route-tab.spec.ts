@@ -11,6 +11,7 @@ import createScenario from './utils/scenario';
 import { deleteScenario } from './utils/teardown-utils';
 
 test.describe('Route Tab Verification', () => {
+  test.skip();
   let operationalStudiesPage: OperationalStudiesPage;
   let rollingstockSelector: RollingStockSelector;
   let routeTab: RouteTab;

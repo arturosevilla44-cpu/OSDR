@@ -2,6 +2,7 @@ package fr.sncf.osrd.pathfinding
 
 import fr.sncf.osrd.api.ApiTest
 import fr.sncf.osrd.api.DirectionalTrackRange
+import fr.sncf.osrd.api.InfraManager
 import fr.sncf.osrd.api.TrackLocation
 import fr.sncf.osrd.api.pathfinding.*
 import fr.sncf.osrd.path.interfaces.TravelledPath
@@ -20,6 +21,7 @@ import kotlin.test.assertEquals
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.assertj.core.api.AssertionsForClassTypes
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.takes.rq.RqFake
@@ -36,6 +38,7 @@ fun getPathfindingBlockRequest(
         rs.supportedSignalingSystems.toList(),
         rs.maxSpeed,
         rs.length,
+        false,
         null,
         null,
         infra,
@@ -622,5 +625,256 @@ class PathfindingTest : ApiTest() {
         val response = TakesUtils.readBodyResponse(rawResponse)
         val parsed = pathfindingResponseAdapter.fromJson(response)!!
         return parsed
+    }
+}
+
+class PathfindingV2stopsAtNextSignal : ApiTest() {
+    private lateinit var waypoints: List<List<TrackLocation>>
+    private val startStopDistance = 0.meters
+    private val firstIntermediateStopDistance = 12050.meters
+    private val secondIntermediateStopDistance = 26500.meters
+    private val reversedFirstIntermediateStopDistance = 19400.meters
+    private val reversedSecondIntermediateStopDistance = 33850.meters
+    private val finalStopDistance = 45900.meters
+
+    private val shortRollingStockLength = 10.0
+    private val longRollingStockLength = 200.0
+
+    @BeforeEach
+    override fun setUp() {
+        super.setUp()
+        // West_Station
+        val startWaypoint = TrackLocation("TA1", Offset(500.meters))
+        // Mid_West_Station
+        val firstIntermediateWaypoint = TrackLocation("TC1", Offset(550.meters))
+        // Mid_East_Station
+        val secondIntermediateWaypoint = TrackLocation("TD0", Offset(14000.meters))
+        // South_East_Station
+        val endWaypoint = TrackLocation("TH1", Offset(4400.meters))
+        waypoints =
+            listOf(
+                listOf(startWaypoint),
+                listOf(firstIntermediateWaypoint),
+                listOf(secondIntermediateWaypoint),
+                listOf(endWaypoint)
+            )
+    }
+
+    private fun createPathfindingBlockRequest(
+        pathItems: List<List<TrackLocation>>,
+        rollingStockLength: Double,
+        stopsAtNextSignal: Boolean,
+    ): PathfindingBlockRequest {
+        return PathfindingBlockRequest(
+            rollingStockLoadingGauge = RJSLoadingGaugeType.G1,
+            rollingStockIsThermal = true,
+            rollingStockSupportedElectrifications = listOf(),
+            rollingStockSupportedSignalingSystems = listOf("BAL"),
+            rollingStockMaximumSpeed = 320.0,
+            rollingStockLength = rollingStockLength,
+            timeout = null,
+            infra = "small_infra/infra.json",
+            expectedVersion = 1,
+            pathItems = pathItems,
+            stopsAtNextSignal = stopsAtNextSignal,
+        )
+    }
+
+    private fun pathfindingRequest(
+        requestBody: String,
+        infraManager: InfraManager
+    ): PathfindingBlockSuccess {
+        val rawResponse =
+            PathfindingBlocksEndpoint(infraManager)
+                .act(RqFake("POST", "/v2/pathfinding/blocks", requestBody))
+        val response = TakesUtils.readBodyResponse(rawResponse)
+        return (pathfindingResponseAdapter.fromJson(response) as? PathfindingBlockSuccess)!!
+    }
+
+    @Test
+    fun nonStopsAtNextSignalTest() {
+        // Stops are not moved - nothing to do here
+
+        val nonStopsAtNextSignalParsed =
+            pathfindingRequest(
+                pathfindingRequestAdapter.toJson(
+                    createPathfindingBlockRequest(waypoints, longRollingStockLength, false)
+                ),
+                infraManager
+            )
+
+        assertEquals(4, nonStopsAtNextSignalParsed.pathItemPositions.size)
+        assertEquals(startStopDistance, nonStopsAtNextSignalParsed.pathItemPositions[0].distance)
+        assertEquals(
+            firstIntermediateStopDistance,
+            nonStopsAtNextSignalParsed.pathItemPositions[1].distance
+        )
+        assertEquals(
+            secondIntermediateStopDistance,
+            nonStopsAtNextSignalParsed.pathItemPositions[2].distance
+        )
+        assertEquals(finalStopDistance, nonStopsAtNextSignalParsed.pathItemPositions[3].distance)
+    }
+
+    @Test
+    fun reversedNonStopsAtNextSignalTest() {
+        // Stops are not moved - nothing to do here
+
+        val reversedStopsAtNextSignalParsed =
+            pathfindingRequest(
+                pathfindingRequestAdapter.toJson(
+                    createPathfindingBlockRequest(
+                        waypoints.reversed(),
+                        longRollingStockLength,
+                        false
+                    )
+                ),
+                infraManager
+            )
+
+        assertEquals(4, reversedStopsAtNextSignalParsed.pathItemPositions.size)
+        assertEquals(
+            startStopDistance,
+            reversedStopsAtNextSignalParsed.pathItemPositions[0].distance
+        )
+        assertEquals(
+            reversedFirstIntermediateStopDistance,
+            reversedStopsAtNextSignalParsed.pathItemPositions[1].distance
+        )
+        assertEquals(
+            reversedSecondIntermediateStopDistance,
+            reversedStopsAtNextSignalParsed.pathItemPositions[2].distance
+        )
+        assertEquals(
+            finalStopDistance,
+            reversedStopsAtNextSignalParsed.pathItemPositions[3].distance
+        )
+    }
+
+    @Test
+    fun shortTrainTest() {
+        // Only intermediate stops are moved to the next signal
+        val recalculatedFirstIntermediateStopDistance =
+            firstIntermediateStopDistance + shortRollingStockLength.meters
+        val recalculatedSecondIntermediateStopDistance =
+            secondIntermediateStopDistance + shortRollingStockLength.meters
+
+        val shortTrainParsed =
+            pathfindingRequest(
+                pathfindingRequestAdapter.toJson(
+                    createPathfindingBlockRequest(waypoints, shortRollingStockLength, true)
+                ),
+                infraManager
+            )
+
+        assertEquals(4, shortTrainParsed.pathItemPositions.size)
+        assertEquals(startStopDistance, shortTrainParsed.pathItemPositions[0].distance)
+        assertEquals(
+            recalculatedFirstIntermediateStopDistance,
+            shortTrainParsed.pathItemPositions[1].distance
+        )
+        assertEquals(
+            recalculatedSecondIntermediateStopDistance,
+            shortTrainParsed.pathItemPositions[2].distance
+        )
+        assertEquals(finalStopDistance, shortTrainParsed.pathItemPositions[3].distance)
+    }
+
+    @Test
+    fun reversedShortTrainTest() {
+        // Only intermediate stops are moved to the next signal
+        val recalculatedFirstIntermediateStopDistance =
+            reversedFirstIntermediateStopDistance + shortRollingStockLength.meters
+        val recalculatedSecondIntermediateStopDistance =
+            reversedSecondIntermediateStopDistance + shortRollingStockLength.meters
+
+        val reversedShortTrainParsed =
+            pathfindingRequest(
+                pathfindingRequestAdapter.toJson(
+                    createPathfindingBlockRequest(
+                        waypoints.reversed(),
+                        shortRollingStockLength,
+                        true
+                    )
+                ),
+                infraManager
+            )
+
+        assertEquals(4, reversedShortTrainParsed.pathItemPositions.size)
+        assertEquals(startStopDistance, reversedShortTrainParsed.pathItemPositions[0].distance)
+        assertEquals(
+            recalculatedFirstIntermediateStopDistance,
+            reversedShortTrainParsed.pathItemPositions[1].distance
+        )
+        assertEquals(
+            recalculatedSecondIntermediateStopDistance,
+            reversedShortTrainParsed.pathItemPositions[2].distance
+        )
+        assertEquals(finalStopDistance, reversedShortTrainParsed.pathItemPositions[3].distance)
+    }
+
+    @Test
+    fun longTrainTest() {
+        // Only intermediate stops are moved to the next signal
+        val recalculatedFirstIntermediateStopDistance =
+            firstIntermediateStopDistance + longRollingStockLength.meters
+        // The second intermediate stop is moved to the next signal, but the distance available is
+        // less than the length of the train, so it is moved to the end of the block (next signal is
+        // id "SD0_9", 17.5 meters after the second intermediate stop)
+        val recalculatedSecondIntermediateStopDistance =
+            secondIntermediateStopDistance + 17.5.meters
+
+        val longTrainParsed =
+            pathfindingRequest(
+                pathfindingRequestAdapter.toJson(
+                    createPathfindingBlockRequest(waypoints, longRollingStockLength, true)
+                ),
+                infraManager
+            )
+
+        assertEquals(4, longTrainParsed.pathItemPositions.size)
+        assertEquals(startStopDistance, longTrainParsed.pathItemPositions[0].distance)
+        assertEquals(
+            recalculatedFirstIntermediateStopDistance,
+            longTrainParsed.pathItemPositions[1].distance
+        )
+        assertEquals(
+            recalculatedSecondIntermediateStopDistance,
+            longTrainParsed.pathItemPositions[2].distance
+        )
+        assertEquals(finalStopDistance, longTrainParsed.pathItemPositions[3].distance)
+    }
+
+    @Test
+    fun reversedLongTrainTest() {
+        // Only intermediate stops are moved to the next signal
+        val recalculatedFirstIntermediateStopDistance =
+            reversedFirstIntermediateStopDistance + longRollingStockLength.meters
+        val recalculatedSecondIntermediateStopDistance =
+            reversedSecondIntermediateStopDistance + longRollingStockLength.meters
+
+        val reversedLongTrainParsed =
+            pathfindingRequest(
+                pathfindingRequestAdapter.toJson(
+                    createPathfindingBlockRequest(
+                        waypoints.reversed(),
+                        longRollingStockLength,
+                        true
+                    )
+                ),
+                infraManager
+            )
+
+        assertEquals(4, reversedLongTrainParsed.pathItemPositions.size)
+        assertEquals(startStopDistance, reversedLongTrainParsed.pathItemPositions[0].distance)
+        assertEquals(
+            recalculatedFirstIntermediateStopDistance,
+            reversedLongTrainParsed.pathItemPositions[1].distance
+        )
+        assertEquals(
+            recalculatedSecondIntermediateStopDistance,
+            reversedLongTrainParsed.pathItemPositions[2].distance
+        )
+        assertEquals(finalStopDistance, reversedLongTrainParsed.pathItemPositions[3].distance)
     }
 }

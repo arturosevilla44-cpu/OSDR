@@ -446,6 +446,7 @@ fun makeRequirementsFromPath(
                 rollingStock.supportedSignalingSystems.toList(),
                 rollingStock.maxSpeed,
                 rollingStock.length,
+                false,
                 null,
                 null,
                 "",

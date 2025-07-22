@@ -275,6 +275,7 @@ def west_to_south_east_path(
             ],
             "rolling_stock_maximum_speed": 200,
             "rolling_stock_length": 100000,
+            "stops_at_next_signal": False,
         },
     )
     yield TrainPath(**response.json())

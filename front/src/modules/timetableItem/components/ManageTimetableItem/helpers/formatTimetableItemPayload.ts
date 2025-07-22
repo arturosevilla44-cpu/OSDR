@@ -34,6 +34,7 @@ export function formatTimetableItemPayload(
     options: {
       use_electrical_profiles: osrdconf.usingElectricalProfiles,
       use_speed_limits_for_simulation: osrdconf.usingSpeedLimits,
+      stops_at_next_signal: false,
     },
     path: compact(osrdconf.pathSteps).map((step) => ({
       id: step.id,

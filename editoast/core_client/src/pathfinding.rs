@@ -34,6 +34,9 @@ pub struct PathfindingRequest {
     pub rolling_stock_length: f64,
     /// Speed limit tag, used to estimate the max speed and travel time
     pub speed_limit_tag: Option<String>,
+    /// Stops the train at a new stop position: near next signal,
+    /// staying in the same block and keeping the tail on the initial position
+    pub stops_at_next_signal: bool,
 }
 
 #[editoast_derive::openapi_schema]

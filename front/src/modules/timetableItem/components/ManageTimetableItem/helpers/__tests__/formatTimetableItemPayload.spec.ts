@@ -87,6 +87,7 @@ describe('formatTimetableItemPayload', () => {
         values: ['0%'],
       },
       options: {
+        stops_at_next_signal: false,
         use_electrical_profiles: true,
         use_speed_limits_for_simulation: true,
       },
@@ -207,6 +208,7 @@ describe('formatTimetableItemPayload', () => {
         labels: [],
         margins: { boundaries: [], values: ['0%'] },
         options: {
+          stops_at_next_signal: false,
           use_electrical_profiles: true,
           use_speed_limits_for_simulation: true,
         },
@@ -292,6 +294,7 @@ describe('formatTimetableItemPayload', () => {
           labels: [],
           margins: { boundaries: [], values: ['0%'] },
           options: {
+            stops_at_next_signal: false,
             use_electrical_profiles: true,
             use_speed_limits_for_simulation: true,
           },

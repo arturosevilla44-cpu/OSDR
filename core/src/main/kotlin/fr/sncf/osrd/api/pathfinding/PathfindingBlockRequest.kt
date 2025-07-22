@@ -18,6 +18,7 @@ class PathfindingBlockRequest(
     @Json(name = "rolling_stock_maximum_speed") val rollingStockMaximumSpeed: Double,
     @Json(name = "rolling_stock_length") val rollingStockLength: Double,
     @Json(name = "speed_limit_tag") val speedLimitTag: String? = null,
+    @Json(name = "stops_at_next_signal") val stopsAtNextSignal: Boolean,
     val timeout: Double?,
     val infra: String,
     @Json(name = "expected_version") val expectedVersion: Int?,

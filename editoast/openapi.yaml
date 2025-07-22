@@ -10768,6 +10768,7 @@ components:
       - path_items
       - rolling_stock_maximum_speed
       - rolling_stock_length
+      - stops_at_next_signal
       properties:
         path_items:
           type: array
@@ -10803,6 +10804,11 @@ components:
           type: string
           description: Speed limit tag, used to estimate the travel time
           nullable: true
+        stops_at_next_signal:
+          type: boolean
+          description: |-
+            Stops the train at a new stop position: near next signal,
+            staying in the same block and keeping the tail on the initial position
     PathfindingInputError:
       oneOf:
       - type: object
@@ -14386,6 +14392,8 @@ components:
         options:
           type: object
           properties:
+            stops_at_next_signal:
+              type: boolean
             use_electrical_profiles:
               type: boolean
             use_speed_limits_for_simulation:
@@ -14477,6 +14485,8 @@ components:
     TrainScheduleOptions:
       type: object
       properties:
+        stops_at_next_signal:
+          type: boolean
         use_electrical_profiles:
           type: boolean
         use_speed_limits_for_simulation:

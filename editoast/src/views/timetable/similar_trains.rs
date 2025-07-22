@@ -919,6 +919,7 @@ mod tests {
             .options(TrainScheduleOptions {
                 use_electrical_profiles: true,
                 use_speed_limits_for_simulation: true,
+                stops_at_next_signal: true,
             })
             .speed_limit_tag(speed_limit_tag)
             .create(conn)

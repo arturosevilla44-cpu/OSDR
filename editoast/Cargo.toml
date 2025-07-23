@@ -15,6 +15,7 @@ members = [
   "editoast_models",
   "fga",
   "fga_derive",
+  "fga_migrations",
   "osm_to_railjson",
   "osrdyne_client",
   "schemas",
@@ -31,6 +32,7 @@ edition = "2024"
 license = "LGPL-3.0"
 
 [workspace.dependencies]
+anyhow = "1.0"
 approx = "0.5.1"
 async-std = { version = "1.13.2", features = ["attributes", "tokio1"] }
 authz = { path = "./authz" }
@@ -67,7 +69,8 @@ editoast_derive = { path = "./editoast_derive" }
 editoast_models = { path = "./editoast_models" }
 educe = "0.6.0"
 enum-map = "2.7.3"
-fga = { path = "./fga" }
+fga = { path = "./fga", features = ["test_utilities"] }
+fga_migrations = { path = "./fga_migrations" }
 futures = { version = "0.3.31" }
 futures-util = { version = "0.3.30" }
 geojson = { version = "0.24", default-features = false }
@@ -128,10 +131,10 @@ utoipa = { version = "4.2.3", features = ["chrono", "uuid"] }
 uuid = { version = "1.18.0", features = ["serde", "v4"] }
 
 [dependencies]
-anyhow = "1.0"
 approx.workspace = true
 arcstr = { version = "1.2.0", features = ["serde"] }
 authz.workspace = true
+anyhow.workspace = true
 axum = { version = "0.8.4", default-features = false, features = [
   "multipart",
   "tracing",
@@ -165,6 +168,7 @@ educe.workspace = true
 enum-map.workspace = true
 enumset = "1.1.7"
 fga.workspace = true
+fga_migrations.workspace = true
 futures.workspace = true
 futures-util.workspace = true
 geos.workspace = true

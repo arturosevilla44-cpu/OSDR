@@ -2,7 +2,7 @@ mod authorization_models;
 mod healthz;
 mod queries;
 mod stores;
-mod tuples;
+pub mod tuples;
 
 pub use authorization_models::AuthorizationModel;
 pub use authorization_models::StoreAuthorizationModel;
@@ -14,7 +14,7 @@ use queries::UserFilter;
 pub use stores::Store;
 
 use tracing::Instrument;
-use tuples::RawTuple;
+pub use tuples::RawTuple;
 use uuid::Uuid;
 
 use std::collections::HashMap;
@@ -42,8 +42,9 @@ pub const DEFAULT_OPENFGA_MAX_CHECKS_PER_BATCH_CHECK: u32 = 50;
 pub const DEFAULT_OPENFGA_MAX_TUPLES_PER_WRITE: u64 = 100;
 
 #[derive(Debug, Clone)]
+#[cfg_attr(any(test, feature = "test_utilities"), derive(Default))]
 pub struct Client {
-    store: Store,
+    pub store: Store,
     authorization_model_id: Option<String>,
     settings: ConnectionSettings,
     inner: reqwest::Client,
@@ -62,6 +63,14 @@ pub struct ConnectionSettings {
     /// It's useful if a store is created for each unit tests and the store name is the same
     /// for each run. (This typically occurs if the stores are named according to the test name.)
     reset_store: bool,
+}
+
+#[cfg(any(test, feature = "test_utilities"))]
+impl Default for ConnectionSettings {
+    fn default() -> Self {
+        use crate::test_utilities::connection_settings;
+        connection_settings()
+    }
 }
 
 /// Limits to the payloads sent to the authentication server. For more information about these limits,
@@ -191,6 +200,31 @@ impl Client {
     }
 
     #[tracing::instrument(err)]
+    pub async fn try_store_or_create(
+        store_name: &str,
+        settings: ConnectionSettings,
+        model: Option<AuthorizationModel>,
+    ) -> Result<Client, InitializationError> {
+        let existing_store_client =
+            match Self::try_with_store(store_name.to_string(), settings.clone()).await {
+                Ok(client) => Some(client),
+                Err(InitializationError::NotFound(_)) => None,
+                Err(error) => {
+                    return Err(error);
+                }
+            };
+        let mut client = if let Some(client) = existing_store_client {
+            client
+        } else {
+            Self::try_new_store(store_name.to_string(), settings).await?
+        };
+        if let Some(model) = model {
+            client.update_authorization_model(&model).await?;
+        }
+        Ok(client)
+    }
+
+    #[tracing::instrument(err)]
     pub async fn try_new_store(
         store_name: String,
         settings: ConnectionSettings,
@@ -309,13 +343,33 @@ impl Client {
         let (tuples, _continuation) = self
             .get_stores_read(
                 &self.store.id,
-                RawTuple::from(&tuple),
+                Some(RawTuple::from(&tuple)),
                 Some(1),
                 self.authorization_model_id.as_deref(),
+                None,
                 None,
             )
             .await?;
         Ok(!tuples.is_empty())
+    }
+
+    /// Returns all the tuples of the store [Client::store].
+    pub async fn tuples(&self) -> Result<Vec<RawTuple>, RequestFailure> {
+        // TODO PR switch return type to TryStream ?
+        // TODO PR stop using raw tuples
+        let mut tuples = vec![];
+        let mut token = None;
+        loop {
+            let (mut response_tuples, continuation_token) = self
+                .get_stores_read(&self.store.id, None, None, None, None, token)
+                .await?;
+            tuples.append(&mut response_tuples);
+            if continuation_token.is_empty() {
+                break;
+            }
+            token = Some(continuation_token);
+        }
+        Ok(tuples)
     }
 
     /// Writes up to `n` tuples in OpenFGA, with `n` the maximum number of tuple writes
@@ -384,6 +438,9 @@ impl Client {
         &self,
         tuples: &[Tuple<'_, R, U>],
     ) -> Result<(), Either<RequestFailure, TooManyTuples>> {
+        if tuples.len() == 0 {
+            return Ok(());
+        }
         if tuples.len() > self.settings.limits.max_tuples_per_write as usize {
             return Err(Either::Right(TooManyTuples {
                 max: self.settings.limits.max_tuples_per_write as usize,

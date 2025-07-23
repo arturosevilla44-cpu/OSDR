@@ -230,21 +230,7 @@ impl TestAppBuilder {
             .unwrap_or_else(OsrdyneClient::default_mock);
         let osrdyne_client = Arc::new(osrdyne_client);
 
-        let store_name = {
-            const OPENFGA_STORE_NAME_MIN_LEN: usize = 3;
-            const OPENFGA_STORE_NAME_MAX_LEN: usize = 64;
-            match self.test_name.clone() {
-                name if name.len() < OPENFGA_STORE_NAME_MIN_LEN => {
-                    let suffix = "_".repeat(OPENFGA_STORE_NAME_MIN_LEN - name.len());
-                    name + suffix.as_str()
-                }
-                name if name.len() > OPENFGA_STORE_NAME_MAX_LEN => name
-                    .chars()
-                    .take(OPENFGA_STORE_NAME_MAX_LEN)
-                    .collect::<String>(),
-                name => name,
-            }
-        };
+        let store_name = fga::test_utilities::sanitize_store_name(&self.test_name);
         let mut openfga = block_on(fga::Client::try_new_store(
             store_name,
             fga::client::ConnectionSettings::new("localhost".to_owned(), 8091, Limits::default())
@@ -304,11 +290,13 @@ impl TestAppBuilder {
 macro_rules! test_app {
     () => {
         $crate::views::test_app::TestAppBuilder::new().test_name(
-            stdext::function_name!()
-                .split("::")
-                .filter(|x| *x != "{{closure}}")
-                .collect::<Vec<_>>()
-                .join("-"),
+            fga::test_utilities::sanitize_store_name(
+                &stdext::function_name!()
+                    .split("::")
+                    .filter(|x| *x != "{{closure}}")
+                    .collect::<Vec<_>>()
+                    .join("-"),
+            ),
         )
     };
 }

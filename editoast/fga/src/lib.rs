@@ -516,16 +516,50 @@ pub mod test_utilities {
     macro_rules! test_client {
         () => {
             $crate::client::Client::try_new_store(
-                stdext::function_name!()
-                    .split("::")
-                    .filter(|x| *x != "{{closure}}")
-                    .collect::<Vec<_>>()
-                    .join("-"),
+                $crate::test_utilities::sanitize_store_name(
+                    &stdext::function_name!()
+                        .split("::")
+                        .filter(|x| *x != "{{closure}}")
+                        .collect::<Vec<_>>()
+                        .join("-"),
+                ),
                 $crate::test_utilities::connection_settings(),
             )
             .await
             .expect("Failed to initialize client")
         };
+        ($store_suffix:expr) => {
+            $crate::client::Client::try_new_store(
+                $crate::test_utilities::sanitize_store_name(&format!(
+                    "{}@{}",
+                    $store_suffix.to_string(),
+                    stdext::function_name!()
+                        .split("::")
+                        .filter(|x| *x != "{{closure}}")
+                        .collect::<Vec<_>>()
+                        .join("-")
+                )),
+                $crate::test_utilities::connection_settings(),
+            )
+            .await
+            .expect("Failed to initialize client")
+        };
+    }
+
+    pub fn sanitize_store_name(store_name: &str) -> String {
+        const OPENFGA_STORE_NAME_MIN_LEN: usize = 3;
+        const OPENFGA_STORE_NAME_MAX_LEN: usize = 64;
+        match store_name.to_string() {
+            name if name.len() < OPENFGA_STORE_NAME_MIN_LEN => {
+                let suffix = "_".repeat(OPENFGA_STORE_NAME_MIN_LEN - name.len());
+                name + suffix.as_str()
+            }
+            name if name.len() > OPENFGA_STORE_NAME_MAX_LEN => name
+                .chars()
+                .take(OPENFGA_STORE_NAME_MAX_LEN)
+                .collect::<String>(),
+            name => name,
+        }
     }
 }
 

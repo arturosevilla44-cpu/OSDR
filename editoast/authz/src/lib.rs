@@ -142,11 +142,15 @@ impl<T: Default> Authorization<T> {
 #[cfg(test)]
 macro_rules! authz_client {
     () => {{
-        let mut client = fga::test_client!();
-        crate::ensure_latest_authorization_model(&mut client)
-            .await
-            .expect("Failed to initialize/update the authorization model");
-        client
+        let (migration_settings, client_authz, _client_migrations) =
+            fga_migrations::setup_stores!("../migrations_authz/");
+        fga_migrations::migration::run_migrations(
+            migration_settings,
+            fga_migrations::client::Migration::Latest,
+        )
+        .await
+        .expect("Failed to initialize/update the authorization model");
+        client_authz
     }};
 }
 

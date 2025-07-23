@@ -1,0 +1,32 @@
+[package]
+name = "fga_migrations"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+test_utilities = []
+
+[dependencies]
+anyhow.workspace = true
+blake3 = { version = "1.8.2", features = ["serde"] }
+clap.workspace = true
+derive_more.workspace = true
+fga.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+strum = { workspace = true, features = ["strum_macros"] }
+tempfile.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+fga = { workspace = true, features = ["test_utilities"] }
+stdext.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

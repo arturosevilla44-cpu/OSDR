@@ -1,0 +1,9 @@
+model
+  schema 1.1
+
+type person
+
+type document
+    relations
+        define reader: [person, person:*]
+        define can_read: reader

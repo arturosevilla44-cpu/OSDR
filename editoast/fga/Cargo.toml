@@ -5,7 +5,7 @@ version.workspace = true
 edition.workspace = true
 
 [features]
-test_utilities = []
+test_utilities = [ "dep:derive_more", "dep:tracing-subscriber", "dep:stdext"]
 
 [dependencies]
 fga_derive = { path = "../fga_derive" }
@@ -21,6 +21,9 @@ tokio.workspace = true
 tracing.workspace = true
 url.workspace = true
 uuid.workspace = true
+derive_more = { workspace = true, optional = true }
+tracing-subscriber = { workspace = true, optional = true }
+stdext = { workspace = true, optional = true }
 
 [dev-dependencies]
 derive_more.workspace = true

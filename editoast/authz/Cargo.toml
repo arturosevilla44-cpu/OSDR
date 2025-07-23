@@ -9,6 +9,7 @@ common.workspace = true
 derive_more.workspace = true
 editoast_derive.workspace = true
 fga.workspace = true
+fga_migrations = { workspace = true, features = ["test_utilities"] }
 futures.workspace = true
 itertools.workspace = true
 linkme.workspace = true

@@ -154,14 +154,20 @@ pub(in crate::views) async fn refresh(
     let mut infra_refreshed = vec![];
 
     for mut infra in infras_list {
-        let infra_cache =
-            InfraCache::get_or_load(&mut db_pool.get().await?, &infra_caches, &infra).await?;
+        let infra_cache = InfraCache::get_or_load(
+            &mut db_pool.get().await?,
+            &infra_caches,
+            &infra,
+            &valkey_client,
+            config.app_version.as_deref(),
+        )
+        .await?;
         if infra.refresh(db_pool.clone(), force, &infra_cache).await? {
             infra_refreshed.push(infra.id);
         }
     }
 
-    let mut conn = valkey_client.get_connection().await?;
+    let mut conn = valkey_client.clone().get_connection().await?;
     for infra_id in infra_refreshed.iter() {
         map::invalidate_all(
             &mut conn,

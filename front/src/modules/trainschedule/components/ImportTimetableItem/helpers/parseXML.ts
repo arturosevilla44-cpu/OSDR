@@ -117,11 +117,11 @@ const parseXML = async (xmlDoc: Document): Promise<TimetableJsonPayload> => {
     let rollingStockName = null;
     if (formationRef !== null) {
       const formation = xmlDoc.getElementById(formationRef);
-      const trainOrder = formation?.getElementsByTagName('trainOrder')[0];
-      const vehicleRef = trainOrder?.getElementsByTagName('vehicleRef')[0];
+      const vehicleRef = formation?.querySelector('trainOrder vehicleRef');
       const vehicleRefAttribute = vehicleRef?.getAttribute('vehicleRef');
-      const vehicle = xmlDoc.getElementById(vehicleRefAttribute || '');
-      rollingStockName = vehicle?.getAttribute('name') || '';
+      const vehicle = vehicleRefAttribute ? xmlDoc.getElementById(vehicleRefAttribute) : null;
+
+      rollingStockName = vehicle?.getAttribute('name') || null;
     }
 
     const firstOcpTT = ocpSteps[0];
@@ -136,7 +136,7 @@ const parseXML = async (xmlDoc: Document): Promise<TimetableJsonPayload> => {
 
     const trainSchedule: TrainSchedule = {
       train_name: trainNumber,
-      rolling_stock_name: formationRef || rollingStockName || '', // RollingStocks in xml files rarely have the correct format
+      rolling_stock_name: rollingStockName || formationRef || '', // RollingStocks in xml files rarely have the correct format
       start_time: new Date(`${startDate} ${firstDepartureTimeformatted}`).toISOString(),
       constraint_distribution: xmlDoc.documentElement.hasAttribute('xmlns:tps')
         ? 'STANDARD'

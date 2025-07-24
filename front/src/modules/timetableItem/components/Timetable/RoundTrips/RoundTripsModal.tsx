@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@osrd-project/ui-core';
+import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
 
 import useTimetableItemsWithPathOps from 'applications/operationalStudies/hooks/useTimetableItemsWithPathOps';
-import type { TimetableItem } from 'reducers/osrdconf/types';
+import type { TimetableItem, TimetableItemId } from 'reducers/osrdconf/types';
 import useModalFocusTrap from 'utils/hooks/useModalFocusTrap';
 
 import RoundTripsModalColumn from './RoundTripsModalColumn';
@@ -34,6 +35,7 @@ const RoundTripsModal = ({
   const modalRef = useRef<HTMLDialogElement>(null);
 
   const [pairingItems, setPairingItems] = useState<PairingItem[]>([]);
+  const [itemIdToPair, setItemIdToPair] = useState<TimetableItemId>();
 
   const timetableItemsWithOps = useTimetableItemsWithPathOps(infraId, timetableItems);
 
@@ -64,21 +66,25 @@ const RoundTripsModal = ({
       <div className="round-trips-modal-header">
         <h1 className="title">{t('roundTripsModal.roundTripsManagement')}</h1>
       </div>
-      <div className="round-trips-modal-body">
+      <div className={cx('round-trips-modal-body', { 'pairing-body': !!itemIdToPair })}>
         <RoundTripsModalColumn
           type="todo"
           pairingItems={pairingItems.filter((item) => item.status === 'todo')}
           setPairingItems={setPairingItems}
+          itemIdToPair={itemIdToPair}
+          setItemIdToPair={setItemIdToPair}
         />
         <RoundTripsModalColumn
           type="oneWays"
           pairingItems={pairingItems.filter((item) => item.status === 'oneWays')}
           setPairingItems={setPairingItems}
+          hideColumn={!!itemIdToPair}
         />
         <RoundTripsModalColumn
           type="roundTrips"
           pairingItems={[]}
           setPairingItems={setPairingItems}
+          hideColumn={!!itemIdToPair}
         />
       </div>
       <div className="round-trips-modal-footer">

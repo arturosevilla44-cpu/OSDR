@@ -8,20 +8,25 @@ import { BsXCircleFill } from 'react-icons/bs';
 import AnchoredMenu from 'common/AnchoredMenu';
 import type { OSRDMenuItem } from 'common/OSRDMenu';
 import OSRDMenu from 'common/OSRDMenu';
+import type { TimetableItemId } from 'reducers/osrdconf/types';
 
 import { TRAIN_MAIN_CATEGORY_CLASS } from '../consts';
 import type { PairingItem } from '../types';
 
 type RoundTripsModalCardProps = {
   pairingItem: PairingItem;
-  restoreItems: () => void;
+  isItemToPair?: boolean;
+  restoreItems?: () => void;
   moveItemToOneWays?: (item: PairingItem) => void;
+  openPairingMode?: (itemId: TimetableItemId) => void | undefined;
 };
 
 const RoundTripsModalCard = ({
   pairingItem,
+  isItemToPair,
   restoreItems,
   moveItemToOneWays,
+  openPairingMode,
 }: RoundTripsModalCardProps) => {
   const { t } = useTranslation('operational-studies', { keyPrefix: 'main.roundTripsModal' });
   const menuRef = useRef<HTMLDivElement>(null);
@@ -30,6 +35,7 @@ const RoundTripsModalCard = ({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const {
+    id,
     name,
     category,
     interval,
@@ -61,7 +67,7 @@ const RoundTripsModalCard = ({
       title: t('restore'),
       icon: <BsXCircleFill />,
       onClick: () => {
-        restoreItems();
+        restoreItems?.();
         closeMenu();
       },
     },
@@ -77,6 +83,7 @@ const RoundTripsModalCard = ({
       title: t('pickReturn'),
       icon: <ArrowSwitch />,
       onClick: () => {
+        openPairingMode?.(id);
         closeMenu();
       },
     },
@@ -102,7 +109,11 @@ const RoundTripsModalCard = ({
   });
 
   return (
-    <div className="round-trips-card">
+    <div
+      className={cx('round-trips-card', {
+        'pairing-item': isItemToPair,
+      })}
+    >
       <div className="round-trips-card-header">
         <h3
           className={cx(

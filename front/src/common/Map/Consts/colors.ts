@@ -61,7 +61,9 @@ const colors: Record<string, Theme> = {
       switch_off: '#000000',
     },
     op: {
-      circle: '#82be00',
+      circle: '#FF5808',
+      circleBV: '#BB2727',
+      stroke: '#FFFFFF',
       text: '#202258',
       minitext: '#333',
       halo: '#eee',
@@ -223,7 +225,8 @@ const colors: Record<string, Theme> = {
       switch_off: '#000000',
     },
     op: {
-      circle: '#82be00',
+      circle: '#FF5808',
+      strocle: '#FFF',
       text: '#4895ef',
       minitext: '#4895ef',
       halo: '#0b011d',

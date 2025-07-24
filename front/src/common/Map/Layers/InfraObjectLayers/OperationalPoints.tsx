@@ -30,11 +30,26 @@ const OperationalPointsLayer = ({
     'source-layer': 'operational_points',
     minzoom: 8,
     paint: {
-      'circle-stroke-color': highlightedArea
-        ? ['case', ['within', highlightedArea], colors.op.circle, colors.muted.color]
-        : colors.op.circle,
-      'circle-stroke-width': 2,
-      'circle-color': 'rgba(255, 255, 255, 0)',
+      'circle-stroke-color': colors.op.stroke,
+      'circle-stroke-width': 1.5,
+      'circle-color': highlightedArea
+        ? [
+            'case',
+            ['within', highlightedArea],
+            [
+              'case',
+              ['in', ['get', 'extensions_sncf_ch'], ['literal', ['BV', '00']]],
+              colors.op.circleBV,
+              colors.op.circle,
+            ],
+            colors.muted.color,
+          ]
+        : [
+            'case',
+            ['in', ['get', 'extensions_sncf_ch'], ['literal', ['BV', '00']]],
+            colors.op.circleBV,
+            colors.op.circle,
+          ],
       'circle-radius': 3,
     },
   };

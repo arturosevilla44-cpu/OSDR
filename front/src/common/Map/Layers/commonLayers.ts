@@ -16,7 +16,8 @@ export function trackNameLayer(
     layout: {
       'text-font': ['Roboto Condensed'],
       'symbol-placement': 'line',
-      'text-size': 12,
+      'text-offset': [0, -0.5],
+      'text-size': ['interpolate', ['exponential', 2], ['zoom'], 11, 11, 22, 30],
       // [jacomyal]
       // According to TS types, 'text-allow-overlap' should be a boolean or
       // nothing. But I don't dare yet to switch it.
@@ -49,11 +50,12 @@ export function lineNameLayer(
   return {
     type: 'symbol',
     layout: {
-      'text-font': ['Roboto Condensed'],
-      'symbol-placement': 'line-center',
       'text-field': '{line_name}',
-      'text-size': 10,
+      'text-font': ['Roboto Condensed'],
       'text-offset': [0, 0.75],
+      'text-size': ['interpolate', ['exponential', 2], ['zoom'], 11, 10, 22, 30],
+      'symbol-placement': 'line',
+      'symbol-spacing': 500,
     },
     paint: {
       'text-color': highlightedArea
@@ -75,9 +77,10 @@ export function lineNumberLayer(
     minzoom: 11,
     layout: {
       'text-font': ['Roboto Condensed'],
+      'text-offset': [-5, 0.75],
+      'text-size': ['interpolate', ['exponential', 2], ['zoom'], 11, 10, 22, 30],
       'symbol-placement': 'line',
-      'text-size': 10,
-      'text-offset': [0, 0.5],
+      'symbol-spacing': 500,
     },
     paint: {
       'text-color': highlightedArea

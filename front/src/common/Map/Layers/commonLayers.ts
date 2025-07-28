@@ -1,4 +1,5 @@
 import type { Geometry } from 'geojson';
+import type { PropertyValueSpecification } from 'maplibre-gl';
 import type {
   SymbolLayerSpecification,
   LineLayerSpecification,
@@ -7,6 +8,36 @@ import type {
 
 import type { Theme, OmitLayer } from 'types';
 
+// Default symbol spacing (see https://maplibre.org/maplibre-style-spec/layers/#symbol-spacing)
+export const DEFAULT_SYMBOL_SPACING: PropertyValueSpecification<number> = 500;
+
+/**
+ * Generate the text-allow-overlap that avoid collision till a level, on which we display everything
+ */
+export function getTextAllowOverlap(falseAtZoomLevel = 17): PropertyValueSpecification<boolean> {
+  return ['step', ['zoom'], false, falseAtZoomLevel, true];
+}
+
+/**
+ * Generate the text-size for having a dynamic size which grows with the zoom level.
+ */
+export function getDynamicTextSize(opts?: {
+  fromZoom?: number;
+  fromSize?: number;
+  toZoom?: number;
+  toSize?: number;
+}): PropertyValueSpecification<number> {
+  return [
+    'interpolate',
+    ['linear'],
+    ['zoom'],
+    opts?.fromZoom || 15,
+    opts?.fromSize || 10,
+    opts?.toZoom || 22,
+    opts?.toSize || 30,
+  ];
+}
+
 export function trackNameLayer(
   colors: Theme,
   highlightedArea: Geometry | undefined = undefined
@@ -14,21 +45,13 @@ export function trackNameLayer(
   return {
     type: 'symbol',
     layout: {
-      'text-font': ['Roboto Condensed'],
+      'text-font': ['IBMPlexSansCondensed-Medium'],
       'symbol-placement': 'line',
-      'text-offset': [0, -0.5],
-      'text-size': ['interpolate', ['exponential', 2], ['zoom'], 11, 11, 22, 30],
-      // [jacomyal]
-      // According to TS types, 'text-allow-overlap' should be a boolean or
-      // nothing. But I don't dare yet to switch it.
-      // eslint-disable-next-line
-      // @ts-ignore
-      'text-allow-overlap': {
-        stops: [
-          [13.5, false],
-          [14, true],
-        ],
-      },
+      'text-allow-overlap': getTextAllowOverlap(),
+      'text-offset': [0, 0],
+      'text-rotation-alignment': 'viewport',
+      'text-size': getDynamicTextSize({ fromSize: 11 }),
+      'symbol-spacing': DEFAULT_SYMBOL_SPACING,
     },
     paint: {
       'text-color': highlightedArea
@@ -51,11 +74,12 @@ export function lineNameLayer(
     type: 'symbol',
     layout: {
       'text-field': '{line_name}',
-      'text-font': ['Roboto Condensed'],
-      'text-offset': [0, 0.75],
-      'text-size': ['interpolate', ['exponential', 2], ['zoom'], 11, 10, 22, 30],
+      'text-font': ['IBMPlexSansCondensed-Medium'],
+      'text-offset': [10, 1],
+      'text-allow-overlap': getTextAllowOverlap(),
+      'text-size': getDynamicTextSize(),
       'symbol-placement': 'line',
-      'symbol-spacing': 500,
+      'symbol-spacing': DEFAULT_SYMBOL_SPACING,
     },
     paint: {
       'text-color': highlightedArea
@@ -76,11 +100,12 @@ export function lineNumberLayer(
     type: 'symbol',
     minzoom: 11,
     layout: {
-      'text-font': ['Roboto Condensed'],
-      'text-offset': [-5, 0.75],
-      'text-size': ['interpolate', ['exponential', 2], ['zoom'], 11, 10, 22, 30],
+      'text-font': ['IBMPlexSans-Medium'],
+      'text-offset': [-10, -1],
+      'text-allow-overlap': getTextAllowOverlap(),
+      'text-size': getDynamicTextSize(),
       'symbol-placement': 'line',
-      'symbol-spacing': 500,
+      'symbol-spacing': DEFAULT_SYMBOL_SPACING,
     },
     paint: {
       'text-color': highlightedArea

@@ -69,7 +69,7 @@ export default function getKPLabelLayerProps(params: {
     minzoom,
     layout: {
       'text-field': ['get', PKFieldName],
-      'text-font': ['Roboto Medium'],
+      'text-font': ['IBMPlexSans'],
       'text-size': 9,
       'text-anchor': 'right',
       'text-allow-overlap': isSignalisation, // allow signal's kp to be displayed, they are very closed

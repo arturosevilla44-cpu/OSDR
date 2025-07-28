@@ -39,7 +39,7 @@ export function getSwitchesNameLayerProps(params: {
     minzoom: 8,
     layout: {
       'text-field': '{label}',
-      'text-font': ['Roboto Condensed'],
+      'text-font': ['IBMPlexSansCondensed-Medium'],
       'text-size': 12,
       'text-anchor': 'left',
       'text-allow-overlap': false,

@@ -46,10 +46,10 @@ const colors: Record<string, Theme> = {
       color: '#555555',
       halo: '#eee',
       off: '#888888',
-      text: '#0088ce',
+      text: '#1BA3E9',
     },
     linename: {
-      text: '#555555',
+      text: '#8b4414',
       halo: '#eee',
     },
     mapmarker: {
@@ -64,8 +64,9 @@ const colors: Record<string, Theme> = {
       circle: '#FF5808',
       circleBV: '#BB2727',
       stroke: '#FFFFFF',
-      text: '#202258',
-      minitext: '#333',
+      textTrigram: '#000000',
+      textName: '#312E2B',
+      textYard: '#5C5955',
       halo: '#eee',
     },
     platform: {
@@ -226,7 +227,7 @@ const colors: Record<string, Theme> = {
     },
     op: {
       circle: '#FF5808',
-      strocle: '#FFF',
+      stroke: '#FFF',
       text: '#4895ef',
       minitext: '#4895ef',
       halo: '#0b011d',

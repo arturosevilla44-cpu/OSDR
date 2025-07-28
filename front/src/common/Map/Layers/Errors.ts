@@ -48,7 +48,7 @@ export function getLineTextErrorsLayerProps(
     ],
     layout: {
       'symbol-placement': 'line',
-      'text-font': ['Roboto Condensed'],
+      'text-font': ['IBMPlexSansCondensed-Medium'],
       'text-size': 12,
       'text-offset': [0, -0.75],
       'text-field': '{error_type}',
@@ -106,7 +106,7 @@ export function getPointTextErrorsLayerProps(
     ],
     layout: {
       'symbol-placement': 'point',
-      'text-font': ['Roboto Condensed'],
+      'text-font': ['IBMPlexSansCondensed-Medium'],
       'text-field': '{error_type}',
       'text-size': 12,
       'text-offset': [0, -0.75],

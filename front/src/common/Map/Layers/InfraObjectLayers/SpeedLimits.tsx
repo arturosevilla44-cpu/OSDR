@@ -114,7 +114,7 @@ export function getSpeedSectionsPointLayerProps({
     maxzoom: 24,
     layout: {
       visibility: 'visible',
-      'text-font': ['Roboto Bold'],
+      'text-font': ['IBMPlexSans'],
       'symbol-placement': 'point',
       'text-field': ['to-string', getSpeedSectionsName(layersSettings)],
       'text-size': 12,
@@ -152,7 +152,7 @@ export function getSpeedSectionsTextLayerProps({
     maxzoom: 24,
     layout: {
       visibility: 'visible',
-      'text-font': ['Roboto Bold'],
+      'text-font': ['IBMPlexSans'],
       'symbol-placement': 'line',
       'text-field': ['concat', ['to-string', getSpeedSectionsName(layersSettings)], 'km/h'],
       'text-size': 9,

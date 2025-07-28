@@ -77,7 +77,7 @@ export function getRoutesTextLayerProps(params: {
     maxzoom: 24,
     layout: {
       visibility: 'visible',
-      'text-font': ['Roboto Bold'],
+      'text-font': ['IBMPlexSans'],
       'symbol-placement': 'line-center',
       'text-field': ['slice', ['get', 'id'], 6],
       'text-size': 12,

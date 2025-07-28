@@ -332,7 +332,7 @@
     "filter": ["==", "$type", "Point"],
     "layout": {
       "text-field": "{housenumber}",
-      "text-font": ["Roboto Regular"],
+      "text-font": ["IBMPlexSerif-Regular"],
       "text-size": 10
     },
     "paint": { "text-color": "rgba(212, 177, 146, 1)" }
@@ -853,7 +853,7 @@
       "icon-size": 1,
       "text-anchor": "top",
       "text-field": "{name:latin}\n{name:nonlatin}",
-      "text-font": ["Roboto Regular"],
+      "text-font": ["IBMPlexSerif-Regular"],
       "text-max-width": 8,
       "text-offset": [0, 0.5],
       "text-size": 11,
@@ -877,7 +877,7 @@
       "icon-size": 1,
       "text-anchor": "top",
       "text-field": "{name:latin}\n{name:nonlatin}",
-      "text-font": ["Roboto Regular"],
+      "text-font": ["IBMPlexSerif-Regular"],
       "text-max-width": 8,
       "text-offset": [0, 0.5],
       "text-size": 11,
@@ -900,7 +900,7 @@
     "layout": {
       "symbol-placement": "line",
       "text-field": "{name:latin} {name:nonlatin}",
-      "text-font": ["Roboto Regular"],
+      "text-font": ["IBMPlexSerif-Regular"],
       "text-letter-spacing": 0.1,
       "text-rotation-alignment": "map",
       "text-size": {

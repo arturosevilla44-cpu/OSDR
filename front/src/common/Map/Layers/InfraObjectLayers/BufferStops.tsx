@@ -16,7 +16,7 @@ export function getBufferStopsLayerProps(params: {
     minzoom: 12,
     layout: {
       'text-field': '{extensions_sncf_kp}',
-      'text-font': ['Roboto Condensed'],
+      'text-font': ['IBMPlexSansCondensed-Medium'],
       'text-size': 10,
       'text-offset': [1, 0.2],
       'icon-image': 'HEURTOIR',

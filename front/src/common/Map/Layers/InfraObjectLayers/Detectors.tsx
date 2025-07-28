@@ -38,7 +38,7 @@ export function getDetectorsNameLayerProps(params: {
     minzoom: 8,
     layout: {
       'text-field': '{extensions_sncf_kp}',
-      'text-font': ['Roboto Condensed'],
+      'text-font': ['IBMPlexSansCondensed-Medium'],
       'text-size': 10,
       'text-anchor': 'left',
       'text-allow-overlap': false,

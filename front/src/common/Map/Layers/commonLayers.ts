@@ -34,7 +34,7 @@ export function getDynamicTextSize(opts?: {
     opts?.fromZoom || 15,
     opts?.fromSize || 10,
     opts?.toZoom || 22,
-    opts?.toSize || 30,
+    opts?.toSize || 16,
   ];
 }
 

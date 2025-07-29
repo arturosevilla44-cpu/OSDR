@@ -155,7 +155,7 @@ const OperationalPointsLayer = ({
         ['format', ...getText(['pk', 'trigram'])],
         14,
         ['format', ...getText(['pk', 'trigram', 'name'])],
-        19,
+        17,
         ['format', ...getText()],
       ],
       'text-font': [
@@ -164,9 +164,10 @@ const OperationalPointsLayer = ({
         ['literal', ['IBMPlexSans']],
         ['literal', ['IBMPlexSansCondensed-Medium']],
       ],
+      'text-letter-spacing': 0.05,
       'text-size': getDynamicTextSize(),
       'text-anchor': 'top-left',
-      'text-allow-overlap': getTextAllowOverlap(19),
+      'text-allow-overlap': getTextAllowOverlap(20.5),
       'text-justify': 'left',
       'text-offset': [0.75, -1],
       'text-max-width': 32,
@@ -175,9 +176,9 @@ const OperationalPointsLayer = ({
       'text-color': highlightedArea
         ? ['case', ['within', highlightedArea], colors.op.textName, colors.muted.color]
         : colors.op.textName,
-      'text-halo-width': 2,
-      'text-halo-color': colors.op.halo,
-      'text-halo-blur': 1,
+      'text-halo-width': 4,
+      'text-halo-color': 'rgba(246, 245, 241, 0.75)',
+      'text-halo-blur': 0,
     },
   };
 

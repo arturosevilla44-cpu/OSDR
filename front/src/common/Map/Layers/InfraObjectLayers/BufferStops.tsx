@@ -5,12 +5,13 @@ import { Source, type SymbolLayerSpecification } from 'react-map-gl/maplibre';
 import { MAP_URL } from 'common/Map/const';
 import type { Theme, OmitLayer } from 'types';
 
-import { getDynamicTextSize } from '../commonLayers';
+import { DEFAULT_HALO_WIDTH, getAllowOverlap, getDynamicTextSize } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 export function getBufferStopsLayerProps(params: {
   sourceTable?: string;
   highlightedArea?: Geometry;
+  colors: Theme;
 }): OmitLayer<SymbolLayerSpecification> {
   const res: OmitLayer<SymbolLayerSpecification> = {
     type: 'symbol',
@@ -25,12 +26,14 @@ export function getBufferStopsLayerProps(params: {
       'text-anchor': 'left',
       'icon-rotation-alignment': 'viewport',
       'icon-ignore-placement': false,
-      'icon-allow-overlap': ['step', ['zoom'], false, 15, true],
-      'text-allow-overlap': ['step', ['zoom'], false, 15, true],
+      'icon-allow-overlap': getAllowOverlap(15),
+      'text-allow-overlap': getAllowOverlap(15),
     },
     filter: params.highlightedArea ? ['within', params.highlightedArea] : true,
     paint: {
-      'text-color': '#333',
+      'text-color': params.colors.bufferstop.text,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
+      'text-halo-color': params.colors.bufferstop.halo,
     },
   };
 
@@ -45,7 +48,7 @@ interface BufferStopsProps {
   highlightedArea?: Geometry;
 }
 
-const BufferStops = ({ layerOrder, infraID, highlightedArea }: BufferStopsProps) => {
+const BufferStops = ({ layerOrder, infraID, highlightedArea, colors }: BufferStopsProps) => {
   if (isNil(infraID)) return null;
   return (
     <Source
@@ -54,7 +57,7 @@ const BufferStops = ({ layerOrder, infraID, highlightedArea }: BufferStopsProps)
       url={`${MAP_URL}/layer/buffer_stops/mvt/geo/?infra=${infraID}`}
     >
       <OrderedLayer
-        {...getBufferStopsLayerProps({ sourceTable: 'buffer_stops', highlightedArea })}
+        {...getBufferStopsLayerProps({ sourceTable: 'buffer_stops', highlightedArea, colors })}
         id="chartis/osrd_bufferstop/geo"
         layerOrder={layerOrder}
       />

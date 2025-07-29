@@ -7,7 +7,11 @@ import { Source } from 'react-map-gl/maplibre';
 import type { LineLayerSpecification, SymbolLayerSpecification } from 'react-map-gl/maplibre';
 
 import { MAP_URL } from 'common/Map/const';
-import { getDynamicTextSize } from 'common/Map/Layers/commonLayers';
+import {
+  DEFAULT_HALO_WIDTH,
+  getAllowOverlap,
+  getDynamicTextSize,
+} from 'common/Map/Layers/commonLayers';
 import type { LayersSettings } from 'reducers/map';
 import type { Theme, OmitLayer } from 'types';
 
@@ -52,14 +56,14 @@ export function getPSLSpeedValueLayerProps({
       ],
       'text-size': getDynamicTextSize(),
       'text-justify': 'left',
-      'text-allow-overlap': false,
+      'text-allow-overlap': getAllowOverlap(),
       'text-ignore-placement': false,
       'text-offset': [0, -1],
     },
     paint: {
       'text-color': colors.psl.text,
       'text-halo-color': colors.psl.halo,
-      'text-halo-width': 1,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-opacity': 1,
     },
   };

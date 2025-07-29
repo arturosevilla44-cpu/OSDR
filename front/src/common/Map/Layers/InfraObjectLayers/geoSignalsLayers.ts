@@ -3,7 +3,7 @@ import type { CircleLayerSpecification, SymbolLayerSpecification } from 'react-m
 
 import type { OmitLayer } from 'types';
 
-import { getDynamicTextSize } from '../commonLayers';
+import { DEFAULT_HALO_WIDTH, getDynamicTextSize } from '../commonLayers';
 import type { SignalContext } from '../types';
 
 const signalTextOffsetX = 5;
@@ -82,9 +82,8 @@ export function getSignalLayerProps(
     filter: highlightedArea ? ['within', highlightedArea] : true,
     paint: {
       'text-color': colors.signal.text,
-      'text-halo-width': 3,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-halo-color': colors.signal.halo,
-      'text-halo-blur': 0,
     },
   };
 

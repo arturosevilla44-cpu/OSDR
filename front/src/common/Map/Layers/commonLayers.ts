@@ -11,10 +11,11 @@ import type { Theme, OmitLayer } from 'types';
 // Default symbol spacing (see https://maplibre.org/maplibre-style-spec/layers/#symbol-spacing)
 export const DEFAULT_SYMBOL_SPACING: PropertyValueSpecification<number> = 500;
 
+export const DEFAULT_HALO_WIDTH = 3;
 /**
- * Generate the text-allow-overlap that avoid collision till a level, on which we display everything
+ * Generate the text-allow-overlap/icon-allow-overlap that avoid collision till a level, on which we display everything
  */
-export function getTextAllowOverlap(falseAtZoomLevel = 17): PropertyValueSpecification<boolean> {
+export function getAllowOverlap(falseAtZoomLevel = 20.5): PropertyValueSpecification<boolean> {
   return ['step', ['zoom'], false, falseAtZoomLevel, true];
 }
 
@@ -47,7 +48,7 @@ export function trackNameLayer(
     layout: {
       'text-font': ['IBMPlexSansCondensed-Medium'],
       'symbol-placement': 'line',
-      'text-allow-overlap': getTextAllowOverlap(),
+      'text-allow-overlap': getAllowOverlap(),
       'text-offset': [0, 0],
       'text-rotation-alignment': 'viewport',
       'text-size': getDynamicTextSize({ fromSize: 11 }),
@@ -57,11 +58,10 @@ export function trackNameLayer(
       'text-color': highlightedArea
         ? ['case', ['within', highlightedArea], colors.trackname.text, colors.muted.color]
         : colors.trackname.text,
-      'text-halo-width': 2,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-halo-color': highlightedArea
         ? ['case', ['within', highlightedArea], colors.trackname.halo, colors.muted.color]
         : colors.trackname.halo,
-      'text-halo-blur': 1,
     },
   };
 }
@@ -76,7 +76,7 @@ export function lineNameLayer(
       'text-field': '{line_name}',
       'text-font': ['IBMPlexSansCondensed-Medium'],
       'text-offset': [10, 1],
-      'text-allow-overlap': getTextAllowOverlap(),
+      'text-allow-overlap': getAllowOverlap(),
       'text-size': getDynamicTextSize(),
       'symbol-placement': 'line',
       'symbol-spacing': DEFAULT_SYMBOL_SPACING,
@@ -85,9 +85,8 @@ export function lineNameLayer(
       'text-color': highlightedArea
         ? ['case', ['within', highlightedArea], colors.linename.text, colors.muted.color]
         : colors.linename.text,
-      'text-halo-width': 2,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-halo-color': colors.linename.halo,
-      'text-halo-blur': 1,
     },
   };
 }
@@ -102,7 +101,7 @@ export function lineNumberLayer(
     layout: {
       'text-font': ['IBMPlexSans-Medium'],
       'text-offset': [-10, -1],
-      'text-allow-overlap': getTextAllowOverlap(),
+      'text-allow-overlap': getAllowOverlap(),
       'text-size': getDynamicTextSize(),
       'symbol-placement': 'line',
       'symbol-spacing': DEFAULT_SYMBOL_SPACING,
@@ -111,9 +110,8 @@ export function lineNumberLayer(
       'text-color': highlightedArea
         ? ['case', ['within', highlightedArea], colors.line.text, colors.muted.color]
         : colors.line.text,
-      'text-halo-width': 2,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-halo-color': colors.line.halo,
-      'text-halo-blur': 2,
     },
   };
 }

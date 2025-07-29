@@ -6,7 +6,7 @@ import { Source, type LayerProps } from 'react-map-gl/maplibre';
 import { MAP_URL } from 'common/Map/const';
 import type { Theme } from 'types';
 
-import { getDynamicTextSize, getTextAllowOverlap } from '../commonLayers';
+import { getDynamicTextSize, getAllowOverlap, DEFAULT_HALO_WIDTH } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 type OperationalPointsProps = {
@@ -167,7 +167,7 @@ const OperationalPointsLayer = ({
       'text-letter-spacing': 0.05,
       'text-size': getDynamicTextSize(),
       'text-anchor': 'top-left',
-      'text-allow-overlap': getTextAllowOverlap(20.5),
+      'text-allow-overlap': getAllowOverlap(),
       'text-justify': 'left',
       'text-offset': [0.75, -1],
       'text-max-width': 32,
@@ -176,9 +176,8 @@ const OperationalPointsLayer = ({
       'text-color': highlightedArea
         ? ['case', ['within', highlightedArea], colors.op.textName, colors.muted.color]
         : colors.op.textName,
-      'text-halo-width': 4,
-      'text-halo-color': 'rgba(246, 245, 241, 0.75)',
-      'text-halo-blur': 0,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
+      'text-halo-color': colors.op.halo,
     },
   };
 

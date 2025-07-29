@@ -6,7 +6,7 @@ import type { LayerProps } from 'react-map-gl/maplibre';
 import { MAP_URL } from 'common/Map/const';
 import type { Theme } from 'types';
 
-import { getDynamicTextSize } from '../commonLayers';
+import { DEFAULT_HALO_WIDTH, getAllowOverlap, getDynamicTextSize } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 interface ElectrificationsProps {
@@ -90,7 +90,7 @@ export function getElectrificationsTextParams({
       'text-field': '{voltage}',
       'text-offset': [0, -1],
       'text-size': getDynamicTextSize({ fromSize: 9, fromZoom: 10, toSize: 10, toZoom: 14 }),
-      'text-allow-overlap': false,
+      'text-allow-overlap': getAllowOverlap(),
       'text-ignore-placement': false,
       'text-pitch-alignment': 'auto',
       'text-rotation-alignment': 'auto',
@@ -120,6 +120,8 @@ export function getElectrificationsTextParams({
           colors.powerline.colorOther,
         ],
       ],
+      'text-halo-width': DEFAULT_HALO_WIDTH,
+      'text-halo-color': colors.electricbox.halo,
     },
   };
 

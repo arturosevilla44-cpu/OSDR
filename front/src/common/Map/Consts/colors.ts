@@ -9,14 +9,20 @@ const speed160 = '#9eff77';
 const speed220 = '#89f7d8';
 const speedOver220 = '#91d3ff';
 
+const DEFAULT_HALO_COLOR = 'rgba(246, 245, 241, 0.75)';
+
 const colors: Record<string, Theme> = {
   normal: {
     // color used mainly in stdcm to hide data that are not in the perimeter
     muted: { color: '#bfbfbf' },
     background: { color: 'rgb(246, 245, 241)' },
+    bufferstop: {
+      text: '#333333',
+      halo: DEFAULT_HALO_COLOR,
+    },
     chantier: {
       text: '#2c457a',
-      halo: '#ffffff',
+      halo: DEFAULT_HALO_COLOR,
     },
     dbc: {
       text: '#c16b00',
@@ -24,11 +30,12 @@ const colors: Record<string, Theme> = {
     },
     detectors: {
       circle: '#cd0037',
-      halo: '#e7e7e7',
+      halo: DEFAULT_HALO_COLOR,
       text: '#a1006b',
     },
     electricbox: {
       text: '#b42222',
+      halo: DEFAULT_HALO_COLOR,
     },
     error: {
       color: '#ff0000',
@@ -37,20 +44,20 @@ const colors: Record<string, Theme> = {
     kp: {
       circle: '#162873',
       text: '#4d4f53',
-      halo: '#ffffff',
+      halo: DEFAULT_HALO_COLOR,
     },
     kvb: {
       color: '#ffc700',
     },
     line: {
       color: '#555555',
-      halo: '#eee',
+      halo: DEFAULT_HALO_COLOR,
       off: '#888888',
       text: '#1BA3E9',
     },
     linename: {
       text: '#8b4414',
-      halo: '#eee',
+      halo: DEFAULT_HALO_COLOR,
     },
     mapmarker: {
       text: '#0088ce',
@@ -67,16 +74,16 @@ const colors: Record<string, Theme> = {
       textTrigram: '#000000',
       textName: '#312E2B',
       textYard: '#5C5955',
-      halo: '#eee',
+      halo: DEFAULT_HALO_COLOR,
     },
     platform: {
       fill: '#e9b996',
     },
     pn: {
       text: '#712b2b',
-      halo: '#ffffff',
+      halo: DEFAULT_HALO_COLOR,
       pk: '#333333',
-      halopk: '#ffffff',
+      halopk: DEFAULT_HALO_COLOR,
     },
     powerline: {
       color25000V: '#8700ff',
@@ -90,11 +97,11 @@ const colors: Record<string, Theme> = {
     },
     psl: {
       pointtext: '#5b5b5b',
-      pointhalo: '#ffffff',
+      pointhalo: DEFAULT_HALO_COLOR,
       detailtext: '#555555',
-      detailhalo: '#ffffff',
+      detailhalo: DEFAULT_HALO_COLOR,
       text: '#4d4f53',
-      halo: '#ffffff',
+      halo: DEFAULT_HALO_COLOR,
       color: '#747678',
     },
     radio: {
@@ -106,31 +113,31 @@ const colors: Record<string, Theme> = {
       rst: '#a47500',
     },
     railaccess: {
-      halo: '#fff',
+      halo: DEFAULT_HALO_COLOR,
     },
     railyard: {
       text: '#2c457a',
     },
     routes: {
       text: '#e05206',
-      halo: '#ffffff',
+      halo: DEFAULT_HALO_COLOR,
     },
     sign: {
       text: '#333333',
-      halo: '#ffffff',
+      halo: DEFAULT_HALO_COLOR,
     },
     signal: {
       text: '#333333',
-      halo: '#ffffff',
+      halo: DEFAULT_HALO_COLOR,
       point: '#0088ce',
     },
     speed: {
       pointtext: '#ffffff',
       pointhalo: '#5b5b5b',
       detailtext: '#555555',
-      detailhalo: '#ffffff',
+      detailhalo: DEFAULT_HALO_COLOR,
       text: '#4d4f53',
-      halo: '#ffffff',
+      halo: DEFAULT_HALO_COLOR,
       speedNone,
       speed30,
       speed60,
@@ -142,12 +149,12 @@ const colors: Record<string, Theme> = {
     },
     station: {
       circle: '#555555',
-      halo: '#ffffff',
+      halo: DEFAULT_HALO_COLOR,
       text: '#555555',
     },
     switches: {
       circle: '#a1006b',
-      halo: '#e7e7e7',
+      halo: DEFAULT_HALO_COLOR,
       text: '#a1006b',
     },
     track: {
@@ -156,7 +163,7 @@ const colors: Record<string, Theme> = {
     },
     trackname: {
       text: '#555555',
-      halo: '#eee',
+      halo: DEFAULT_HALO_COLOR,
     },
     tracksosm: {
       minor: '#2a686c',

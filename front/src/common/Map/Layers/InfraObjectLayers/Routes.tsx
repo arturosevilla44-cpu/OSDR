@@ -10,7 +10,7 @@ import type {
 import { MAP_URL } from 'common/Map/const';
 import type { Theme, OmitLayer } from 'types';
 
-import { getDynamicTextSize } from '../commonLayers';
+import { DEFAULT_HALO_WIDTH, getDynamicTextSize } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 interface RoutesProps {
@@ -91,7 +91,7 @@ export function getRoutesTextLayerProps(params: {
     paint: {
       'text-color': params.colors.routes.text,
       'text-halo-color': params.colors.routes.halo,
-      'text-halo-width': 1,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-opacity': 1,
     },
   };

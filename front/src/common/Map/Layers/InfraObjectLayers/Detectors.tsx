@@ -6,7 +6,7 @@ import type { CircleLayerSpecification, SymbolLayerSpecification } from 'react-m
 import { MAP_URL } from 'common/Map/const';
 import type { Theme, OmitLayer } from 'types';
 
-import { getDynamicTextSize } from '../commonLayers';
+import { DEFAULT_HALO_WIDTH, getAllowOverlap, getDynamicTextSize } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 export function getDetectorsLayerProps(params: {
@@ -42,7 +42,7 @@ export function getDetectorsNameLayerProps(params: {
       'text-font': ['IBMPlexSansCondensed-Medium'],
       'text-size': getDynamicTextSize(),
       'text-anchor': 'left',
-      'text-allow-overlap': false,
+      'text-allow-overlap': getAllowOverlap(),
       'text-ignore-placement': false,
       'text-offset': [0.5, 0.2],
       visibility: 'visible',
@@ -50,9 +50,8 @@ export function getDetectorsNameLayerProps(params: {
     filter: params.highlightedArea ? ['within', params.highlightedArea] : true,
     paint: {
       'text-color': params.colors.detectors.text,
-      'text-halo-width': 1,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-halo-color': params.colors.detectors.halo,
-      'text-halo-blur': 1,
     },
   };
 

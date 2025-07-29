@@ -87,7 +87,6 @@ const BaseMap = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
   return (
     <ReactMapGL
       id={mapId}
@@ -104,7 +103,11 @@ const BaseMap = ({
       }
       onMouseEnter={onMouseEnter}
       onMouseMove={onMouseMove}
-      onClick={onClick}
+      onClick={(e) => {
+        const features = mapRef.current?.getMap().queryRenderedFeatures(e.point);
+        console.log(features);
+        onClick && onClick(e);
+      }}
       onIdle={onIdle}
       // default behavior
       onMove={(e) => {

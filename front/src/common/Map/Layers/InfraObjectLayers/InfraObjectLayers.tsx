@@ -46,15 +46,6 @@ const InfraObjectLayers = ({
         highlightedArea={highlightedArea}
       />
     )}
-    {layersSettings.operational_points && (
-      <OperationalPoints
-        colors={colors[mapStyle]}
-        layerOrder={LAYER_GROUPS_ORDER[LAYERS.OPERATIONAL_POINTS.GROUP]}
-        operationnalPointId={hoveredOperationalPointId}
-        infraID={infraId}
-        highlightedArea={highlightedArea}
-      />
-    )}
     {layersSettings.electrifications && (
       <Electrifications
         colors={colors[mapStyle]}
@@ -120,6 +111,15 @@ const InfraObjectLayers = ({
         sourceTable="signals"
         colors={colors[mapStyle]}
         layerOrder={LAYER_GROUPS_ORDER[LAYERS.SIGNALS.GROUP]}
+        infraID={infraId}
+        highlightedArea={highlightedArea}
+      />
+    )}
+    {layersSettings.operational_points && (
+      <OperationalPoints
+        colors={colors[mapStyle]}
+        layerOrder={LAYER_GROUPS_ORDER[LAYERS.OPERATIONAL_POINTS.GROUP]}
+        operationnalPointId={hoveredOperationalPointId}
         infraID={infraId}
         highlightedArea={highlightedArea}
       />

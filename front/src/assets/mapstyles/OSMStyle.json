@@ -69,7 +69,8 @@
       "all",
       ["==", "$type", "Polygon"],
       ["!=", "intermittent", 1],
-      ["!=", "brunnel", "tunnel"]
+      ["!=", "brunnel", "tunnel"],
+      ["==", "class", "ocean"]
     ],
     "layout": { "visibility": "visible" },
     "paint": {

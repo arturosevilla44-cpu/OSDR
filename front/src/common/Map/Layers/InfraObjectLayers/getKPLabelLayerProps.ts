@@ -73,7 +73,7 @@ export default function getKPLabelLayerProps(params: {
       'text-font': ['IBMPlexSans'],
       'text-size': getDynamicTextSize({ fromSize: 9, toSize: 15 }),
       'text-anchor': 'right',
-      'text-allow-overlap': getAllowOverlap(), //isSignalisation, // allow signal's kp to be displayed, they are very closed
+      'text-allow-overlap': getAllowOverlap(),
       'text-ignore-placement': false,
 
       ...signallingLabeling,

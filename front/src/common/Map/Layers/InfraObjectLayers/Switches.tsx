@@ -20,8 +20,8 @@ export function getSwitchesLayerProps(params: {
     filter: params.highlightedArea ? ['within', params.highlightedArea] : true,
     paint: {
       'circle-stroke-color': params.colors.switches.circle,
-      'circle-stroke-width': 2,
-      'circle-color': 'rgba(255, 255, 255, 0)',
+      'circle-stroke-width': 1,
+      'circle-color': 'rgba(231, 182, 255, 0.5)',
       'circle-radius': 3,
     },
   };

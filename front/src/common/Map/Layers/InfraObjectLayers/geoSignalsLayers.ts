@@ -3,6 +3,7 @@ import type { CircleLayerSpecification, SymbolLayerSpecification } from 'react-m
 
 import type { OmitLayer } from 'types';
 
+import { getDynamicTextSize } from '../commonLayers';
 import type { SignalContext } from '../types';
 
 const signalTextOffsetX = 5;
@@ -51,7 +52,7 @@ export function getSignalLayerProps(
     layout: {
       'text-field': '{extensions_sncf_label}',
       'text-font': ['SNCF'],
-      'text-size': 8,
+      'text-size': getDynamicTextSize({ fromSize: 9, toSize: 15 }),
       'text-offset': [
         'case',
         ['==', ['get', 'extensions_sncf_side'], 'RIGHT'],

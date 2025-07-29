@@ -6,6 +6,7 @@ import type { LayerProps } from 'react-map-gl/maplibre';
 import { MAP_URL } from 'common/Map/const';
 import type { Theme } from 'types';
 
+import { getDynamicTextSize } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 interface ElectrificationsProps {
@@ -88,7 +89,7 @@ export function getElectrificationsTextParams({
       'symbol-placement': 'line-center',
       'text-field': '{voltage}',
       'text-offset': [0, -1],
-      'text-size': ['interpolate', ['linear'], ['zoom'], 10, 9, 14, 10],
+      'text-size': getDynamicTextSize({ fromSize: 9, fromZoom: 10, toSize: 10, toZoom: 14 }),
       'text-allow-overlap': false,
       'text-ignore-placement': false,
       'text-pitch-alignment': 'auto',

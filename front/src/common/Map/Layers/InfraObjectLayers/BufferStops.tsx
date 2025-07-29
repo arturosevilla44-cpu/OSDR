@@ -5,6 +5,7 @@ import { Source, type SymbolLayerSpecification } from 'react-map-gl/maplibre';
 import { MAP_URL } from 'common/Map/const';
 import type { Theme, OmitLayer } from 'types';
 
+import { getDynamicTextSize } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 export function getBufferStopsLayerProps(params: {
@@ -17,7 +18,7 @@ export function getBufferStopsLayerProps(params: {
     layout: {
       'text-field': '{extensions_sncf_kp}',
       'text-font': ['IBMPlexSansCondensed-Medium'],
-      'text-size': 10,
+      'text-size': getDynamicTextSize(),
       'text-offset': [1, 0.2],
       'icon-image': 'HEURTOIR',
       'icon-size': 0.2,

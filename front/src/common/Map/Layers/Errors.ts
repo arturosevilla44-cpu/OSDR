@@ -7,6 +7,7 @@ import type {
 import { INFRA_ERRORS } from 'applications/editor/components/InfraErrors';
 import type { OmitLayer } from 'types';
 
+import { getDynamicTextSize } from './commonLayers';
 import type { LayerContext } from './types';
 
 const LINE_OBJECT = ['TrackSection', 'Electrification', 'SpeedSection'];
@@ -49,7 +50,7 @@ export function getLineTextErrorsLayerProps(
     layout: {
       'symbol-placement': 'line',
       'text-font': ['IBMPlexSansCondensed-Medium'],
-      'text-size': 12,
+      'text-size': getDynamicTextSize({ fromSize: 12, toSize: 18 }),
       'text-offset': [0, -0.75],
       'text-field': '{error_type}',
     },
@@ -108,7 +109,7 @@ export function getPointTextErrorsLayerProps(
       'symbol-placement': 'point',
       'text-font': ['IBMPlexSansCondensed-Medium'],
       'text-field': '{error_type}',
-      'text-size': 12,
+      'text-size': getDynamicTextSize({ fromSize: 12, toSize: 18 }),
       'text-offset': [0, -0.75],
     },
     paint: {

@@ -24,9 +24,10 @@ const normal = {
     circle: '#c16b00',
   },
   detectors: {
-    circle: '#cd0037',
+    circle: '#0058cf',
+    circleOther: '#FFFFFF',
     halo: DEFAULT_HALO_COLOR.normal,
-    text: '#a1006b',
+    text: 'rgba(0, 71, 168, 1)',
   },
   electricbox: {
     text: '#b42222',
@@ -185,9 +186,10 @@ const dark: typeof normal = {
     circle: '#c16b00',
   },
   detectors: {
-    circle: '#555555',
+    circle: '#0058cf',
+    circleOther: '#000000',
     halo: DEFAULT_HALO_COLOR.dark,
-    text: '#999999',
+    text: 'rgba(125, 158, 185, 1)',
   },
   electricbox: {
     text: '#b42222',
@@ -346,9 +348,10 @@ const minimal: typeof normal = {
     circle: '#c16b00',
   },
   detectors: {
-    circle: '#cd0037',
+    circle: '#0058cf',
+    circleOther: '#FFFFFF',
     halo: DEFAULT_HALO_COLOR.normal,
-    text: '#a1006b',
+    text: 'rgba(0, 71, 168, 1)',
   },
   electricbox: {
     text: '#b42222',

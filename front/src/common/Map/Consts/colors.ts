@@ -49,7 +49,7 @@ const normal = {
     text: '#0088ce',
   },
   linename: {
-    text: '#555555',
+    text: '#8b4414',
     halo: DEFAULT_HALO_COLOR.normal,
   },
   mapmarker: {
@@ -206,7 +206,7 @@ const dark: typeof normal = {
     text: '#0f0',
   },
   linename: {
-    text: '#4895ef',
+    text: '#8b4414',
     halo: DEFAULT_HALO_COLOR.dark,
   },
   mapmarker: {
@@ -363,7 +363,7 @@ const minimal: typeof normal = {
     text: '#0088ce',
   },
   linename: {
-    text: '#555555',
+    text: '#8b4414',
     halo: DEFAULT_HALO_COLOR.normal,
   },
   mapmarker: {

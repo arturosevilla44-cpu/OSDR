@@ -61,9 +61,12 @@ const normal = {
     switch_off: '#000000',
   },
   op: {
-    circle: '#82be00',
-    text: '#202258',
-    minitext: '#333',
+    circle: '#FF5808',
+    circleBV: '#BB2727',
+    stroke: '#FFFFFF',
+    textTrigram: '#000000',
+    textName: '#312E2B',
+    textYard: '#5C5955',
     halo: DEFAULT_HALO_COLOR.normal,
   },
   platform: {
@@ -219,9 +222,12 @@ const dark: typeof normal = {
     switch_off: '#000000',
   },
   op: {
-    circle: '#82be00',
-    text: '#4895ef',
-    minitext: '#4895ef',
+    circle: '#FF5808',
+    circleBV: '#BB2727',
+    stroke: '#FFFFFF',
+    textTrigram: '#000000',
+    textName: '#312E2B',
+    textYard: '#5C5955',
     halo: DEFAULT_HALO_COLOR.dark,
   },
   platform: {
@@ -377,9 +383,12 @@ const minimal: typeof normal = {
     switch_off: '#000000',
   },
   op: {
-    circle: '#82be00',
-    text: '#202258',
-    minitext: '#333',
+    circle: '#FF5808',
+    circleBV: '#BB2727',
+    stroke: '#FFFFFF',
+    textTrigram: '#000000',
+    textName: '#312E2B',
+    textYard: '#5C5955',
     halo: DEFAULT_HALO_COLOR.normal,
   },
   platform: {

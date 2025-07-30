@@ -99,6 +99,7 @@ export interface GithubTestSummary {
   message?: string;
   duration?: number;
   flaky?: boolean;
+  browser?: string;
 }
 
 /**

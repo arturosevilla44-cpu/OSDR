@@ -39,9 +39,14 @@ export function getSwitchesNameLayerProps(params: {
     type: 'symbol',
     minzoom: 8,
     layout: {
-      'text-field': '{label}',
+      'text-field': [
+        'case',
+        ['==', ['get', 'extensions_sncf_label'], 'N/A'],
+        '',
+        ['get', 'extensions_sncf_label'],
+      ],
       'text-font': ['IBMPlexSansCondensed-Regular'],
-      'text-size': getDynamicTextSize({ fromSize: 12, toSize: 18 }),
+      'text-size': getDynamicTextSize(),
       'text-anchor': 'left',
       'text-allow-overlap': getAllowOverlap(),
       'text-ignore-placement': false,

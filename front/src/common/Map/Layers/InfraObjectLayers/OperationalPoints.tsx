@@ -3,7 +3,7 @@ import { isNil } from 'lodash';
 import { Source, type LayerProps } from 'react-map-gl/maplibre';
 
 import { MAP_URL } from 'common/Map/const';
-import { getDynamicTextSize } from 'common/Map/Layers/commonLayers';
+import { getAllowOverlap, getDynamicTextSize } from 'common/Map/Layers/commonLayers';
 import type { Theme } from 'types';
 
 import { DEFAULT_HALO_WIDTH } from '../commonLayers';
@@ -67,7 +67,7 @@ const OperationalPointsLayer = ({
       'text-size': getDynamicTextSize({ fromSize: 12, toSize: 18 }),
       'text-anchor': 'left',
       'text-justify': 'left',
-      'text-allow-overlap': false,
+      'text-allow-overlap': getAllowOverlap(),
       'text-ignore-placement': false,
       'text-offset': [0.75, 0.1],
       'text-max-width': 32,
@@ -92,8 +92,8 @@ const OperationalPointsLayer = ({
       'text-size': getDynamicTextSize(),
       'text-anchor': 'left',
       'text-justify': 'left',
-      'text-allow-overlap': false,
-      'text-ignore-placement': false,
+      'text-allow-overlap': getAllowOverlap(),
+      'text-ignore-placement': getAllowOverlap(),
       'text-offset': [0.85, 1.9],
       'text-max-width': 32,
     },
@@ -131,7 +131,7 @@ const OperationalPointsLayer = ({
       ],
       'text-size': getDynamicTextSize({ fromSize: 11, toSize: 17 }),
       'text-anchor': 'left',
-      'text-allow-overlap': false,
+      'text-allow-overlap': getAllowOverlap(),
       'text-ignore-placement': false,
       'text-offset': [0.75, 0.1],
     },

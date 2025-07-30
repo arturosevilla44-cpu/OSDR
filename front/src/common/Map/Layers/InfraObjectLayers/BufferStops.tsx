@@ -5,7 +5,7 @@ import { Source, type SymbolLayerSpecification } from 'react-map-gl/maplibre';
 import { MAP_URL } from 'common/Map/const';
 import type { Theme, OmitLayer } from 'types';
 
-import { getDynamicTextSize } from '../commonLayers';
+import { getAllowOverlap, getDynamicTextSize } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 export function getBufferStopsLayerProps(params: {
@@ -25,8 +25,8 @@ export function getBufferStopsLayerProps(params: {
       'text-anchor': 'left',
       'icon-rotation-alignment': 'viewport',
       'icon-ignore-placement': false,
-      'icon-allow-overlap': ['step', ['zoom'], false, 15, true],
-      'text-allow-overlap': ['step', ['zoom'], false, 15, true],
+      'icon-allow-overlap': getAllowOverlap(15),
+      'text-allow-overlap': getAllowOverlap(15),
     },
     filter: params.highlightedArea ? ['within', params.highlightedArea] : true,
     paint: {

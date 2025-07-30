@@ -1,10 +1,9 @@
 import type { Geometry } from 'geojson';
 import type { CircleLayerSpecification, SymbolLayerSpecification } from 'react-map-gl/maplibre';
 
-import { getDynamicTextSize } from 'common/Map/Layers/commonLayers';
+import { DEFAULT_HALO_WIDTH, getDynamicTextSize } from 'common/Map/Layers/commonLayers';
 import type { OmitLayer } from 'types';
 
-import { DEFAULT_HALO_WIDTH } from '../commonLayers';
 import type { SignalContext } from '../types';
 
 const signalTextOffsetX = 5;

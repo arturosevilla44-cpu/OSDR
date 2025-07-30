@@ -6,7 +6,7 @@ import type { SymbolLayerSpecification, CircleLayerSpecification } from 'react-m
 import { MAP_URL } from 'common/Map/const';
 import type { Theme, OmitLayer } from 'types';
 
-import { DEFAULT_HALO_WIDTH, getDynamicTextSize } from '../commonLayers';
+import { DEFAULT_HALO_WIDTH, getAllowOverlap, getDynamicTextSize } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 export function getSwitchesLayerProps(params: {
@@ -43,7 +43,7 @@ export function getSwitchesNameLayerProps(params: {
       'text-font': ['IBMPlexSansCondensed-Regular'],
       'text-size': getDynamicTextSize({ fromSize: 12, toSize: 18 }),
       'text-anchor': 'left',
-      'text-allow-overlap': false,
+      'text-allow-overlap': getAllowOverlap(),
       'text-ignore-placement': false,
       'text-offset': [0.75, 0.1],
       visibility: 'visible',

@@ -9,7 +9,7 @@ import type { LayersSettings } from 'reducers/globalMap/types';
 import type { MapState } from 'reducers/map';
 import type { Theme, OmitLayer } from 'types';
 
-import { DEFAULT_HALO_WIDTH, getDynamicTextSize } from '../commonLayers';
+import { DEFAULT_HALO_WIDTH, getAllowOverlap, getDynamicTextSize } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 type SpeedLimitsProps = {
@@ -120,10 +120,10 @@ export function getSpeedSectionsPointLayerProps({
       'symbol-placement': 'point',
       'text-field': ['to-string', getSpeedSectionsName(layersSettings)],
       'text-size': getDynamicTextSize({ fromSize: 12, toSize: 18 }),
-      'icon-allow-overlap': ['step', ['zoom'], false, 15, true],
+      'icon-allow-overlap': getAllowOverlap(15),
       'icon-ignore-placement': false,
       'text-justify': 'left',
-      'text-allow-overlap': ['step', ['zoom'], false, 15, true],
+      'text-allow-overlap': getAllowOverlap(15),
       'text-ignore-placement': false,
     },
     paint: {
@@ -159,7 +159,7 @@ export function getSpeedSectionsTextLayerProps({
       'text-field': ['concat', ['to-string', getSpeedSectionsName(layersSettings)], 'km/h'],
       'text-size': getDynamicTextSize({ fromSize: 9, toSize: 15 }),
       'text-justify': 'left',
-      'text-allow-overlap': false,
+      'text-allow-overlap': getAllowOverlap(),
       'text-ignore-placement': false,
     },
     paint: {

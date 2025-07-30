@@ -9,13 +9,15 @@ const speed160 = '#9eff77';
 const speed220 = '#89f7d8';
 const speedOver220 = '#91d3ff';
 
+const DEFAULT_HALO_COLOR = { normal: 'rgba(246, 245, 241, 0.75)', dark: 'rgba(9, 10, 14, 0.75)' };
+
 const normal = {
   // color used mainly in stdcm to hide data that are not in the perimeter
   muted: { color: '#bfbfbf' },
   background: { color: 'rgb(246, 245, 241)' },
   chantier: {
     text: '#2c457a',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
   },
   dbc: {
     text: '#c16b00',
@@ -23,7 +25,7 @@ const normal = {
   },
   detectors: {
     circle: '#cd0037',
-    halo: '#e7e7e7',
+    halo: DEFAULT_HALO_COLOR.normal,
     text: '#a1006b',
   },
   electricbox: {
@@ -36,20 +38,19 @@ const normal = {
   kp: {
     circle: '#162873',
     text: '#4d4f53',
-    halo: '#ffffff',
   },
   kvb: {
     color: '#ffc700',
   },
   line: {
     color: '#555555',
-    halo: '#eee',
+    halo: DEFAULT_HALO_COLOR.normal,
     off: '#888888',
     text: '#0088ce',
   },
   linename: {
     text: '#555555',
-    halo: '#eee',
+    halo: DEFAULT_HALO_COLOR.normal,
   },
   mapmarker: {
     text: '#0088ce',
@@ -63,16 +64,16 @@ const normal = {
     circle: '#82be00',
     text: '#202258',
     minitext: '#333',
-    halo: '#eee',
+    halo: DEFAULT_HALO_COLOR.normal,
   },
   platform: {
     fill: '#e9b996',
   },
   pn: {
     text: '#712b2b',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
     pk: '#333333',
-    halopk: '#ffffff',
+    halopk: DEFAULT_HALO_COLOR.normal,
   },
   powerline: {
     color25000V: '#8700ff',
@@ -86,11 +87,11 @@ const normal = {
   },
   psl: {
     pointtext: '#5b5b5b',
-    pointhalo: '#ffffff',
+    pointhalo: DEFAULT_HALO_COLOR.normal,
     detailtext: '#555555',
-    detailhalo: '#ffffff',
+    detailhalo: DEFAULT_HALO_COLOR.normal,
     text: '#4d4f53',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
     color: '#747678',
   },
   radio: {
@@ -102,31 +103,31 @@ const normal = {
     rst: '#a47500',
   },
   railaccess: {
-    halo: '#fff',
+    halo: DEFAULT_HALO_COLOR.normal,
   },
   railyard: {
     text: '#2c457a',
   },
   routes: {
     text: '#e05206',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
   },
   sign: {
     text: '#333333',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
   },
   signal: {
     text: '#333333',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
     point: '#0088ce',
   },
   speed: {
     pointtext: '#ffffff',
     pointhalo: '#5b5b5b',
     detailtext: '#555555',
-    detailhalo: '#ffffff',
+    detailhalo: DEFAULT_HALO_COLOR.normal,
     text: '#4d4f53',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
     speedNone,
     speed30,
     speed60,
@@ -138,12 +139,12 @@ const normal = {
   },
   station: {
     circle: '#555555',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
     text: '#555555',
   },
   switches: {
     circle: '#a1006b',
-    halo: '#e7e7e7',
+    halo: DEFAULT_HALO_COLOR.normal,
     text: '#a1006b',
   },
   track: {
@@ -152,7 +153,7 @@ const normal = {
   },
   trackname: {
     text: '#555555',
-    halo: '#eee',
+    halo: DEFAULT_HALO_COLOR.normal,
   },
   tracksosm: {
     minor: '#2a686c',
@@ -173,7 +174,7 @@ const dark: typeof normal = {
   background: { color: '#0b011d' },
   chantier: {
     text: '#aacc00',
-    halo: 'rgba(255, 255, 255, 0)',
+    halo: DEFAULT_HALO_COLOR.dark,
   },
   dbc: {
     text: '#c16b00',
@@ -181,8 +182,8 @@ const dark: typeof normal = {
   },
   detectors: {
     circle: '#555555',
-    halo: '#ffffff',
-    text: '#555555',
+    halo: DEFAULT_HALO_COLOR.dark,
+    text: '#999999',
   },
   electricbox: {
     text: '#b42222',
@@ -194,20 +195,19 @@ const dark: typeof normal = {
   kp: {
     circle: '#8338ec',
     text: '#8338ec',
-    halo: '#8338ec',
   },
   kvb: {
     color: '#ffc700',
   },
   line: {
     color: '#3a86ff',
-    halo: 'rgba(255, 255, 255, 0)',
+    halo: DEFAULT_HALO_COLOR.dark,
     off: '#3472d5',
     text: '#0f0',
   },
   linename: {
     text: '#4895ef',
-    halo: '#0b011d',
+    halo: DEFAULT_HALO_COLOR.dark,
   },
   mapmarker: {
     text: '#ffaa39',
@@ -221,16 +221,16 @@ const dark: typeof normal = {
     circle: '#82be00',
     text: '#4895ef',
     minitext: '#4895ef',
-    halo: '#0b011d',
+    halo: DEFAULT_HALO_COLOR.dark,
   },
   platform: {
     fill: '#f1c453',
   },
   pn: {
     text: '#fb5607',
-    halo: '#0b011d',
+    halo: DEFAULT_HALO_COLOR.dark,
     pk: '#fb5607',
-    halopk: 'rgba(0, 0, 0, 0)',
+    halopk: DEFAULT_HALO_COLOR.dark,
   },
   powerline: {
     color25000V: '#8700ff',
@@ -246,9 +246,9 @@ const dark: typeof normal = {
     pointtext: '#eeeeee',
     pointhalo: '#3a86ff',
     detailtext: '#3a86ff',
-    detailhalo: '#0b011d',
+    detailhalo: DEFAULT_HALO_COLOR.dark,
     text: '#3a86ff',
-    halo: '#000000',
+    halo: DEFAULT_HALO_COLOR.dark,
     color: '#747678',
   },
   radio: {
@@ -260,31 +260,31 @@ const dark: typeof normal = {
     rst: '#a47500',
   },
   railaccess: {
-    halo: '#fff',
+    halo: DEFAULT_HALO_COLOR.dark,
   },
   railyard: {
     text: '#8095c3',
   },
   routes: {
     text: '#e05206',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.dark,
   },
   sign: {
     text: '#eeeeee',
-    halo: '#333333',
+    halo: DEFAULT_HALO_COLOR.dark,
   },
   signal: {
     text: '#eeeeee',
-    halo: '#000000',
+    halo: DEFAULT_HALO_COLOR.dark,
     point: '#3a86ff',
   },
   speed: {
     pointtext: '#eeeeee',
     pointhalo: '#3a86ff',
     detailtext: '#3a86ff',
-    detailhalo: '#0b011d',
+    detailhalo: DEFAULT_HALO_COLOR.dark,
     text: '#3a86ff',
-    halo: '#000000',
+    halo: DEFAULT_HALO_COLOR.dark,
     speedNone,
     speed30,
     speed60,
@@ -296,12 +296,12 @@ const dark: typeof normal = {
   },
   station: {
     circle: '#3a86ff',
-    halo: '#0b011d',
+    halo: DEFAULT_HALO_COLOR.dark,
     text: '#e0e1dd',
   },
   switches: {
     circle: '#555555',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.dark,
     text: '#555555',
   },
   track: {
@@ -310,7 +310,7 @@ const dark: typeof normal = {
   },
   trackname: {
     text: '#4895ef',
-    halo: '#0b011d',
+    halo: DEFAULT_HALO_COLOR.dark,
   },
   tracksosm: {
     minor: '#3a86ff',
@@ -325,12 +325,13 @@ const dark: typeof normal = {
     text: '#FF8C00',
   },
 };
+
 const minimal: typeof normal = {
   muted: { color: '#d0d1d1' },
   background: { color: '#eeeeee' },
   chantier: {
     text: '#2c457a',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
   },
   dbc: {
     text: '#c16b00',
@@ -338,7 +339,7 @@ const minimal: typeof normal = {
   },
   detectors: {
     circle: '#cd0037',
-    halo: '#e7e7e7',
+    halo: DEFAULT_HALO_COLOR.normal,
     text: '#a1006b',
   },
   electricbox: {
@@ -351,20 +352,19 @@ const minimal: typeof normal = {
   kp: {
     circle: '#162873',
     text: '#4d4f53',
-    halo: '#ffffff',
   },
   kvb: {
     color: '#ffc700',
   },
   line: {
     color: '#555555',
-    halo: '#eee',
+    halo: DEFAULT_HALO_COLOR.normal,
     off: '#888888',
     text: '#0088ce',
   },
   linename: {
     text: '#555555',
-    halo: '#eee',
+    halo: DEFAULT_HALO_COLOR.normal,
   },
   mapmarker: {
     text: '#0088ce',
@@ -378,14 +378,14 @@ const minimal: typeof normal = {
     circle: '#82be00',
     text: '#202258',
     minitext: '#333',
-    halo: '#eee',
+    halo: DEFAULT_HALO_COLOR.normal,
   },
   platform: {
     fill: '#d2e5ef',
   },
   pn: {
     text: '#712b2b',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
     pk: '#333333',
     halopk: '#ffffff',
   },
@@ -401,11 +401,11 @@ const minimal: typeof normal = {
   },
   psl: {
     pointtext: '#5b5b5b',
-    pointhalo: '#ffffff',
+    pointhalo: DEFAULT_HALO_COLOR.normal,
     detailtext: '#555555',
-    detailhalo: '#ffffff',
+    detailhalo: DEFAULT_HALO_COLOR.normal,
     text: '#4d4f53',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
     color: '#747678',
   },
   radio: {
@@ -424,24 +424,24 @@ const minimal: typeof normal = {
   },
   routes: {
     text: '#e05206',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
   },
   sign: {
     text: '#333333',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
   },
   signal: {
     text: '#333333',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
     point: '#0088ce',
   },
   speed: {
     pointtext: '#ffffff',
-    pointhalo: '#5b5b5b',
+    pointhalo: DEFAULT_HALO_COLOR.dark,
     detailtext: '#555555',
-    detailhalo: '#ffffff',
+    detailhalo: DEFAULT_HALO_COLOR.normal,
     text: '#4d4f53',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
     speedNone,
     speed30,
     speed60,
@@ -453,12 +453,12 @@ const minimal: typeof normal = {
   },
   station: {
     circle: '#555555',
-    halo: '#ffffff',
+    halo: DEFAULT_HALO_COLOR.normal,
     text: '#555555',
   },
   switches: {
     circle: '#a1006b',
-    halo: '#e7e7e7',
+    halo: DEFAULT_HALO_COLOR.normal,
     text: '#a1006b',
   },
   track: {
@@ -467,7 +467,7 @@ const minimal: typeof normal = {
   },
   trackname: {
     text: '#555555',
-    halo: '#eee',
+    halo: DEFAULT_HALO_COLOR.normal,
   },
   tracksosm: {
     minor: '#2a686c',

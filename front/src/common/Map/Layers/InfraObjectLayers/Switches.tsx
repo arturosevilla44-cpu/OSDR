@@ -6,6 +6,7 @@ import type { SymbolLayerSpecification, CircleLayerSpecification } from 'react-m
 import { MAP_URL } from 'common/Map/const';
 import type { Theme, OmitLayer } from 'types';
 
+import { DEFAULT_HALO_WIDTH } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 export function getSwitchesLayerProps(params: {
@@ -50,9 +51,8 @@ export function getSwitchesNameLayerProps(params: {
     filter: params.highlightedArea ? ['within', params.highlightedArea] : true,
     paint: {
       'text-color': params.colors.switches.text,
-      'text-halo-width': 2,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-halo-color': params.colors.switches.halo,
-      'text-halo-blur': 1,
     },
   };
 

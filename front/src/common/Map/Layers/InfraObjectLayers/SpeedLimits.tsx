@@ -9,6 +9,7 @@ import type { LayersSettings } from 'reducers/globalMap/types';
 import type { MapState } from 'reducers/map';
 import type { Theme, OmitLayer } from 'types';
 
+import { DEFAULT_HALO_WIDTH } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 type SpeedLimitsProps = {
@@ -128,7 +129,7 @@ export function getSpeedSectionsPointLayerProps({
     paint: {
       'text-color': colors.speed.pointtext,
       'text-halo-color': colors.speed.pointhalo,
-      'text-halo-width': 5,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-opacity': 1,
     },
   };
@@ -164,7 +165,7 @@ export function getSpeedSectionsTextLayerProps({
     paint: {
       'text-color': colors.speed.text,
       'text-halo-color': colors.speed.halo,
-      'text-halo-width': 1,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-opacity': 1,
     },
   };

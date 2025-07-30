@@ -5,6 +5,7 @@ import { Source, type LayerProps } from 'react-map-gl/maplibre';
 import { MAP_URL } from 'common/Map/const';
 import type { Theme } from 'types';
 
+import { DEFAULT_HALO_WIDTH } from '../commonLayers';
 import getKPLabelLayerProps from './getKPLabelLayerProps';
 import OrderedLayer from '../OrderedLayer';
 
@@ -74,9 +75,8 @@ const OperationalPointsLayer = ({
       'text-color': highlightedArea
         ? ['case', ['within', highlightedArea], colors.op.text, colors.muted.color]
         : colors.op.text,
-      'text-halo-width': 2,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-halo-color': colors.op.halo,
-      'text-halo-blur': 1,
     },
   };
 
@@ -100,9 +100,8 @@ const OperationalPointsLayer = ({
       'text-color': highlightedArea
         ? ['case', ['within', highlightedArea], colors.op.minitext, colors.muted.color]
         : colors.op.minitext,
-      'text-halo-width': 2,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-halo-color': colors.op.halo,
-      'text-halo-blur': 1,
     },
   };
 
@@ -138,9 +137,8 @@ const OperationalPointsLayer = ({
     filter: highlightedArea ? ['within', highlightedArea] : true,
     paint: {
       'text-color': colors.op.text,
-      'text-halo-width': 2,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-halo-color': colors.op.halo,
-      'text-halo-blur': 1,
     },
   };
 

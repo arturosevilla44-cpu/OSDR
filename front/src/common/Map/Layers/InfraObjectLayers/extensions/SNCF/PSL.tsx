@@ -7,6 +7,7 @@ import { Source } from 'react-map-gl/maplibre';
 import type { LineLayerSpecification, SymbolLayerSpecification } from 'react-map-gl/maplibre';
 
 import { MAP_URL } from 'common/Map/const';
+import { DEFAULT_HALO_WIDTH } from 'common/Map/Layers/commonLayers';
 import type { LayersSettings } from 'reducers/globalMap/types';
 import type { MapState } from 'reducers/map';
 import type { Theme, OmitLayer } from 'types';
@@ -59,7 +60,7 @@ export function getPSLSpeedValueLayerProps({
     paint: {
       'text-color': colors.psl.text,
       'text-halo-color': colors.psl.halo,
-      'text-halo-width': 1,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-opacity': 1,
     },
   };

@@ -6,6 +6,7 @@ import type { CircleLayerSpecification, SymbolLayerSpecification } from 'react-m
 import { MAP_URL } from 'common/Map/const';
 import type { Theme, OmitLayer } from 'types';
 
+import { DEFAULT_HALO_WIDTH } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 export function getDetectorsLayerProps(params: {
@@ -49,9 +50,8 @@ export function getDetectorsNameLayerProps(params: {
     filter: params.highlightedArea ? ['within', params.highlightedArea] : true,
     paint: {
       'text-color': params.colors.detectors.text,
-      'text-halo-width': 1,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-halo-color': params.colors.detectors.halo,
-      'text-halo-blur': 1,
     },
   };
 

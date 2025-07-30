@@ -7,6 +7,8 @@ import type {
 
 import type { Theme, OmitLayer } from 'types';
 
+export const DEFAULT_HALO_WIDTH = 3;
+
 export function trackNameLayer(
   colors: Theme,
   highlightedArea: Geometry | undefined = undefined
@@ -33,11 +35,10 @@ export function trackNameLayer(
       'text-color': highlightedArea
         ? ['case', ['within', highlightedArea], colors.trackname.text, colors.muted.color]
         : colors.trackname.text,
-      'text-halo-width': 2,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-halo-color': highlightedArea
         ? ['case', ['within', highlightedArea], colors.trackname.halo, colors.muted.color]
         : colors.trackname.halo,
-      'text-halo-blur': 1,
     },
   };
 }
@@ -59,9 +60,8 @@ export function lineNameLayer(
       'text-color': highlightedArea
         ? ['case', ['within', highlightedArea], colors.linename.text, colors.muted.color]
         : colors.linename.text,
-      'text-halo-width': 2,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-halo-color': colors.linename.halo,
-      'text-halo-blur': 1,
     },
   };
 }
@@ -83,9 +83,8 @@ export function lineNumberLayer(
       'text-color': highlightedArea
         ? ['case', ['within', highlightedArea], colors.line.text, colors.muted.color]
         : colors.line.text,
-      'text-halo-width': 2,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
       'text-halo-color': colors.line.halo,
-      'text-halo-blur': 2,
     },
   };
 }

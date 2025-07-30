@@ -79,9 +79,6 @@ export default function getKPLabelLayerProps(params: {
     },
     paint: {
       'text-color': colors.kp.text,
-      'text-halo-width': 0,
-      'text-halo-color': colors.kp.halo,
-      'text-halo-blur': 1,
     },
   };
 

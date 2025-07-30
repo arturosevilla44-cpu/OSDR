@@ -648,17 +648,16 @@ export default function getOSMNormalStyle(_mapStyle: MapStyle): LayerProps[] {
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'boundary',
-      minzoom: 5,
       filter: ['all', ['<=', 'admin_level', 2], ['==', '$type', 'LineString']],
       layout: {
         'line-cap': 'round',
         'line-join': 'round',
-        visibility: 'visible',
       },
       paint: {
         'line-color': 'rgba(187, 70, 37, 1)',
-        'line-width': ['interpolate', ['exponential', 1.3], ['zoom'], 5, 1, 22, 15],
+        'line-dasharray': [0, 2],
         'line-opacity': 0.3,
+        'line-width': ['interpolate', ['exponential', 1.3], ['zoom'], 5, 1, 22, 15],
       },
     },
     {

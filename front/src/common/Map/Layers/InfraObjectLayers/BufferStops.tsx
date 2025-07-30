@@ -5,12 +5,13 @@ import { Source, type SymbolLayerSpecification } from 'react-map-gl/maplibre';
 import { MAP_URL } from 'common/Map/const';
 import type { Theme, OmitLayer } from 'types';
 
-import { getAllowOverlap, getDynamicTextSize } from '../commonLayers';
+import { DEFAULT_HALO_WIDTH, getAllowOverlap, getDynamicTextSize } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 export function getBufferStopsLayerProps(params: {
   sourceTable?: string;
   highlightedArea?: Geometry;
+  colors: Theme;
 }): OmitLayer<SymbolLayerSpecification> {
   const res: OmitLayer<SymbolLayerSpecification> = {
     type: 'symbol',
@@ -30,7 +31,9 @@ export function getBufferStopsLayerProps(params: {
     },
     filter: params.highlightedArea ? ['within', params.highlightedArea] : true,
     paint: {
-      'text-color': '#333',
+      'text-color': params.colors.bufferstop.text,
+      'text-halo-width': DEFAULT_HALO_WIDTH,
+      'text-halo-color': params.colors.bufferstop.halo,
     },
   };
 
@@ -45,7 +48,7 @@ type BufferStopsProps = {
   highlightedArea?: Geometry;
 };
 
-const BufferStops = ({ layerOrder, infraID, highlightedArea }: BufferStopsProps) => {
+const BufferStops = ({ layerOrder, infraID, highlightedArea, colors }: BufferStopsProps) => {
   if (isNil(infraID)) return null;
   return (
     <Source
@@ -54,7 +57,7 @@ const BufferStops = ({ layerOrder, infraID, highlightedArea }: BufferStopsProps)
       url={`${MAP_URL}/layer/buffer_stops/mvt/geo/?infra=${infraID}`}
     >
       <OrderedLayer
-        {...getBufferStopsLayerProps({ sourceTable: 'buffer_stops', highlightedArea })}
+        {...getBufferStopsLayerProps({ sourceTable: 'buffer_stops', highlightedArea, colors })}
         id="chartis/osrd_bufferstop/geo"
         layerOrder={layerOrder}
       />

@@ -15,6 +15,10 @@ const normal = {
   // color used mainly in stdcm to hide data that are not in the perimeter
   muted: { color: '#bfbfbf' },
   background: { color: 'rgb(246, 245, 241)' },
+  bufferstop: {
+    text: '#333333',
+    halo: DEFAULT_HALO_COLOR.normal,
+  },
   chantier: {
     text: '#2c457a',
     halo: DEFAULT_HALO_COLOR.normal,
@@ -177,6 +181,10 @@ const normal = {
 const dark: typeof normal = {
   muted: { color: '#d0d1d1' },
   background: { color: '#0b011d' },
+  bufferstop: {
+    text: '#999999',
+    halo: DEFAULT_HALO_COLOR.dark,
+  },
   chantier: {
     text: '#aacc00',
     halo: DEFAULT_HALO_COLOR.dark,
@@ -189,7 +197,7 @@ const dark: typeof normal = {
     circle: '#0058cf',
     circleOther: '#000000',
     halo: DEFAULT_HALO_COLOR.dark,
-    text: 'rgba(125, 158, 185, 1)',
+    text: 'rgba(177, 190, 201, 1)',
   },
   electricbox: {
     text: '#b42222',
@@ -226,9 +234,9 @@ const dark: typeof normal = {
   op: {
     circle: '#FF5808',
     circleBV: '#BB2727',
-    stroke: '#FFFFFF',
-    textTrigram: '#000000',
-    textName: '#312E2B',
+    stroke: 'rgba(255,255,255,0.5)',
+    textTrigram: '#FFFFFF',
+    textName: '#FFFFFF',
     textYard: '#5C5955',
     halo: DEFAULT_HALO_COLOR.dark,
   },
@@ -339,6 +347,10 @@ const dark: typeof normal = {
 const minimal: typeof normal = {
   muted: { color: '#d0d1d1' },
   background: { color: '#eeeeee' },
+  bufferstop: {
+    text: '#333333',
+    halo: DEFAULT_HALO_COLOR.normal,
+  },
   chantier: {
     text: '#2c457a',
     halo: DEFAULT_HALO_COLOR.normal,

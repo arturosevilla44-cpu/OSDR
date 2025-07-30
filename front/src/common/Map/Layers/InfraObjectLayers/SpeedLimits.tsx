@@ -9,7 +9,7 @@ import type { LayersSettings } from 'reducers/globalMap/types';
 import type { MapState } from 'reducers/map';
 import type { Theme, OmitLayer } from 'types';
 
-import { DEFAULT_HALO_WIDTH } from '../commonLayers';
+import { DEFAULT_HALO_WIDTH, getDynamicTextSize } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 type SpeedLimitsProps = {
@@ -119,7 +119,7 @@ export function getSpeedSectionsPointLayerProps({
       'text-font': ['IBMPlexSans-Bold'],
       'symbol-placement': 'point',
       'text-field': ['to-string', getSpeedSectionsName(layersSettings)],
-      'text-size': 12,
+      'text-size': getDynamicTextSize({ fromSize: 12, toSize: 18 }),
       'icon-allow-overlap': ['step', ['zoom'], false, 15, true],
       'icon-ignore-placement': false,
       'text-justify': 'left',
@@ -157,7 +157,7 @@ export function getSpeedSectionsTextLayerProps({
       'text-font': ['IBMPlexSans-Bold'],
       'symbol-placement': 'line',
       'text-field': ['concat', ['to-string', getSpeedSectionsName(layersSettings)], 'km/h'],
-      'text-size': 9,
+      'text-size': getDynamicTextSize({ fromSize: 9, toSize: 15 }),
       'text-justify': 'left',
       'text-allow-overlap': false,
       'text-ignore-placement': false,

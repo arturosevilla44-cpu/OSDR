@@ -1,6 +1,7 @@
 import type { Geometry } from 'geojson';
 import type { CircleLayerSpecification, SymbolLayerSpecification } from 'react-map-gl/maplibre';
 
+import { getDynamicTextSize } from 'common/Map/Layers/commonLayers';
 import type { OmitLayer } from 'types';
 
 import { DEFAULT_HALO_WIDTH } from '../commonLayers';
@@ -52,7 +53,7 @@ export function getSignalLayerProps(
     layout: {
       'text-field': '{extensions_sncf_label}',
       'text-font': ['SNCF'],
-      'text-size': 8,
+      'text-size': getDynamicTextSize({ fromSize: 8, toSize: 14 }),
       'text-offset': [
         'case',
         ['==', ['get', 'extensions_sncf_side'], 'RIGHT'],

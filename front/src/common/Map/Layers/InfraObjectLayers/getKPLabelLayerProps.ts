@@ -2,6 +2,7 @@ import type { Geometry } from 'geojson';
 import type { ExpressionFilterSpecification } from 'maplibre-gl';
 import type { SymbolLayerSpecification } from 'react-map-gl/maplibre';
 
+import { getDynamicTextSize } from 'common/Map/Layers/commonLayers';
 import type { OmitLayer, Theme } from 'types';
 
 import type { LayerProps } from '../types';
@@ -70,7 +71,7 @@ export default function getKPLabelLayerProps(params: {
     layout: {
       'text-field': ['get', PKFieldName],
       'text-font': ['IBMPlexSans'],
-      'text-size': 9,
+      'text-size': getDynamicTextSize({ fromSize: 9, toSize: 15 }),
       'text-anchor': 'right',
       'text-allow-overlap': isSignalisation, // allow signal's kp to be displayed, they are very closed
       'text-ignore-placement': false,

@@ -10,7 +10,7 @@ import type {
 import { MAP_URL } from 'common/Map/const';
 import type { Theme, OmitLayer } from 'types';
 
-import { DEFAULT_HALO_WIDTH } from '../commonLayers';
+import { DEFAULT_HALO_WIDTH, getDynamicTextSize } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 type RoutesProps = {
@@ -81,7 +81,7 @@ export function getRoutesTextLayerProps(params: {
       'text-font': ['IBMPlexSans-Bold'],
       'symbol-placement': 'line-center',
       'text-field': ['slice', ['get', 'id'], 6],
-      'text-size': 12,
+      'text-size': getDynamicTextSize({ fromSize: 12, toSize: 18 }),
       'text-justify': 'center',
       'text-allow-overlap': true,
       'text-ignore-placement': true,

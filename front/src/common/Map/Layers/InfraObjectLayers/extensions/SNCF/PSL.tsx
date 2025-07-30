@@ -7,7 +7,7 @@ import { Source } from 'react-map-gl/maplibre';
 import type { LineLayerSpecification, SymbolLayerSpecification } from 'react-map-gl/maplibre';
 
 import { MAP_URL } from 'common/Map/const';
-import { DEFAULT_HALO_WIDTH } from 'common/Map/Layers/commonLayers';
+import { DEFAULT_HALO_WIDTH, getDynamicTextSize } from 'common/Map/Layers/commonLayers';
 import type { LayersSettings } from 'reducers/globalMap/types';
 import type { MapState } from 'reducers/map';
 import type { Theme, OmitLayer } from 'types';
@@ -51,7 +51,7 @@ export function getPSLSpeedValueLayerProps({
         ['to-string', getSpeedSectionsName(layersSettings)],
         'km/h',
       ],
-      'text-size': 10,
+      'text-size': getDynamicTextSize(),
       'text-justify': 'left',
       'text-allow-overlap': false,
       'text-ignore-placement': false,

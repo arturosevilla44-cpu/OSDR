@@ -3,6 +3,7 @@ import { isNil } from 'lodash';
 import { Source, type LayerProps } from 'react-map-gl/maplibre';
 
 import { MAP_URL } from 'common/Map/const';
+import { getDynamicTextSize } from 'common/Map/Layers/commonLayers';
 import type { Theme } from 'types';
 
 import { DEFAULT_HALO_WIDTH } from '../commonLayers';
@@ -63,7 +64,7 @@ const OperationalPointsLayer = ({
         ['literal', ['IBMPlexSans-Bold']],
         ['literal', ['IBMPlexSansCondensed-Regular']],
       ],
-      'text-size': 12,
+      'text-size': getDynamicTextSize({ fromSize: 12, toSize: 18 }),
       'text-anchor': 'left',
       'text-justify': 'left',
       'text-allow-overlap': false,
@@ -88,7 +89,7 @@ const OperationalPointsLayer = ({
     layout: {
       'text-field': '{extensions_sncf_ch_long_label}',
       'text-font': ['IBMPlexSansCondensed-Regular'],
-      'text-size': 10,
+      'text-size': getDynamicTextSize(),
       'text-anchor': 'left',
       'text-justify': 'left',
       'text-allow-overlap': false,
@@ -128,7 +129,7 @@ const OperationalPointsLayer = ({
         ['literal', ['IBMPlexSans-Bold']],
         ['literal', ['IBMPlexSansCondensed-Regular']],
       ],
-      'text-size': 11,
+      'text-size': getDynamicTextSize({ fromSize: 11, toSize: 17 }),
       'text-anchor': 'left',
       'text-allow-overlap': false,
       'text-ignore-placement': false,

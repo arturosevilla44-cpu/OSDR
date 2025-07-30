@@ -6,7 +6,7 @@ import type { CircleLayerSpecification, SymbolLayerSpecification } from 'react-m
 import { MAP_URL } from 'common/Map/const';
 import type { Theme, OmitLayer } from 'types';
 
-import { DEFAULT_HALO_WIDTH } from '../commonLayers';
+import { DEFAULT_HALO_WIDTH, getDynamicTextSize } from '../commonLayers';
 import OrderedLayer from '../OrderedLayer';
 
 export function getDetectorsLayerProps(params: {
@@ -40,7 +40,7 @@ export function getDetectorsNameLayerProps(params: {
     layout: {
       'text-field': '{extensions_sncf_kp}',
       'text-font': ['IBMPlexSansCondensed-Regular'],
-      'text-size': 10,
+      'text-size': getDynamicTextSize(),
       'text-anchor': 'left',
       'text-allow-overlap': false,
       'text-ignore-placement': false,

@@ -54,7 +54,7 @@ const RoundTripsModalPairingColumn = ({
             {suggestions
               .filter((item) => item.name.toLowerCase().includes(filter.toLowerCase()))
               .map((item) => (
-                <RoundTripsModalCard key={item.id} pairingItem={item} />
+                <RoundTripsModalCard key={item.id} pairingItem={item} isCandidate />
               ))}
           </section>
         )}
@@ -64,7 +64,7 @@ const RoundTripsModalPairingColumn = ({
             {others
               .filter((item) => item.name.toLowerCase().includes(filter.toLowerCase()))
               .map((item) => (
-                <RoundTripsModalCard key={item.id} pairingItem={item} />
+                <RoundTripsModalCard key={item.id} pairingItem={item} isCandidate />
               ))}
           </section>
         )}

@@ -19,6 +19,7 @@ type RoundTripsModalCardProps = {
   restoreItems?: () => void;
   moveItemToOneWays?: (item: PairingItem) => void;
   openPairingMode?: (itemId: TimetableItemId) => void | undefined;
+  isCandidate?: boolean;
 };
 
 const RoundTripsModalCard = ({
@@ -27,6 +28,7 @@ const RoundTripsModalCard = ({
   restoreItems,
   moveItemToOneWays,
   openPairingMode,
+  isCandidate,
 }: RoundTripsModalCardProps) => {
   const { t } = useTranslation('operational-studies', { keyPrefix: 'main.roundTripsModal' });
   const menuRef = useRef<HTMLDivElement>(null);
@@ -132,6 +134,7 @@ const RoundTripsModalCard = ({
           type="button"
           className="card-menu"
           title={t('openRoundTripsMenu')}
+          disabled={isCandidate}
           onClick={(e) => {
             e.stopPropagation();
             setIsMenuOpen(true);

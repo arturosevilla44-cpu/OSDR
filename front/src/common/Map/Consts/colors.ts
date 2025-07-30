@@ -144,6 +144,7 @@ const normal = {
   },
   switches: {
     circle: '#a1006b',
+    circleFill: 'rgba(231, 182, 255, 0.5)',
     halo: DEFAULT_HALO_COLOR.normal,
     text: '#a1006b',
   },
@@ -300,9 +301,10 @@ const dark: typeof normal = {
     text: '#e0e1dd',
   },
   switches: {
-    circle: '#555555',
+    circle: '#a1006b',
+    circleFill: 'rgba(231, 182, 255, 0.5)',
     halo: DEFAULT_HALO_COLOR.dark,
-    text: '#555555',
+    text: '#a1006b',
   },
   track: {
     minor: '#3a86ff',
@@ -458,6 +460,7 @@ const minimal: typeof normal = {
   },
   switches: {
     circle: '#a1006b',
+    circleFill: 'rgba(231, 182, 255, 0.5)',
     halo: DEFAULT_HALO_COLOR.normal,
     text: '#a1006b',
   },

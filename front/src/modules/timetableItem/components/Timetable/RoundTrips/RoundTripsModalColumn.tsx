@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { TimetableItemId } from 'reducers/osrdconf/types';
 
-import type { PairingItem } from '../types';
+import type { PairingCandidates, PairingItem } from '../types';
 import RoundTripsModalCard from './RoundTripsModalCard';
 import RoundTripsModalPairingColumn from './RoundTripsModalPairingColumn';
 
@@ -18,6 +18,10 @@ type RoundTripsModalColumnProps = {
   itemIdToPair?: TimetableItemId;
   setItemIdToPair?: (itemToPair?: TimetableItemId) => void;
   hideColumn?: boolean;
+  getPairingCandidates?: (itemIdToPair: TimetableItemId) => {
+    suggestions: PairingItem[];
+    others: PairingItem[];
+  };
 } & (
   | {
       type: 'todo' | 'oneWays';
@@ -34,6 +38,7 @@ const RoundTripsModalColumn = ({
   itemIdToPair,
   setItemIdToPair,
   hideColumn = false,
+  getPairingCandidates,
   type,
   pairingItems,
 }: RoundTripsModalColumnProps) => {
@@ -41,6 +46,7 @@ const RoundTripsModalColumn = ({
 
   const columnWrapperRef = useRef<HTMLDivElement>(null);
   const [pairingIndicatorTop, setPairingIndicatorTop] = useState<number | undefined>();
+  const [pairingCandidates, setPairingCandidates] = useState<PairingCandidates>();
 
   const restoreItems = (itemsToMove: [PairingItem, PairingItem | null]) => {
     const formattedItems: PairingItem[] = itemsToMove
@@ -63,7 +69,10 @@ const RoundTripsModalColumn = ({
     ]);
   };
 
-  const openPairingMode = (itemId: TimetableItemId) => setItemIdToPair?.(itemId);
+  const openPairingMode = (itemId: TimetableItemId) => {
+    setItemIdToPair?.(itemId);
+    setPairingCandidates(getPairingCandidates?.(itemId));
+  };
 
   // Logic to check if the pairing item is the first visible item of the column
   // and display a round effect above the pairing item to visually connect it
@@ -187,14 +196,14 @@ const RoundTripsModalColumn = ({
           </div>
         </div>
       </div>
-      {itemIdToPair && (
+      {itemIdToPair && pairingCandidates && (
         <RoundTripsModalPairingColumn
           closePairingMode={() => {
             setItemIdToPair?.(undefined);
             setPairingIndicatorTop(undefined);
           }}
-          suggestions={[]}
-          others={[]}
+          suggestions={pairingCandidates.suggestions}
+          others={pairingCandidates.others}
         />
       )}
     </section>

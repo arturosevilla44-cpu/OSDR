@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@osrd-project/ui-core';
 import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
 
 import useTimetableItemsWithPathOps from 'applications/operationalStudies/hooks/useTimetableItemsWithPathOps';
+import { checkRoundTripCompatible } from 'applications/operationalStudies/utils';
 import type { TimetableItem, TimetableItemId } from 'reducers/osrdconf/types';
 import useModalFocusTrap from 'utils/hooks/useModalFocusTrap';
+import { isPacedTrainId } from 'utils/trainId';
+import { mapBy } from 'utils/types';
 
 import RoundTripsModalColumn from './RoundTripsModalColumn';
 import formatPairingItems from './utils';
@@ -38,6 +41,41 @@ const RoundTripsModal = ({
   const [itemIdToPair, setItemIdToPair] = useState<TimetableItemId>();
 
   const timetableItemsWithOps = useTimetableItemsWithPathOps(infraId, timetableItems);
+
+  const timetableItemsWithOpsById = useMemo(
+    () => mapBy(timetableItemsWithOps, 'id'),
+    [timetableItemsWithOps]
+  );
+
+  const pairingItemsById = useMemo(() => mapBy(pairingItems, 'id'), [pairingItems]);
+
+  const getPairingCandidates = useCallback(
+    (itemId: TimetableItemId) =>
+      timetableItemsWithOps
+        .values()
+        .filter(
+          // We only want to see the same type of timetable items in the list
+          (item) => item.id !== itemId && isPacedTrainId(item.id) === isPacedTrainId(itemId)
+        )
+        .reduce<{
+          suggestions: PairingItem[];
+          others: PairingItem[];
+        }>(
+          (acc, candidate) => {
+            const matchingPairingItem = pairingItemsById.get(candidate.id)!;
+            const timetableItemToPair = timetableItemsWithOpsById.get(itemId)!;
+
+            if (checkRoundTripCompatible(timetableItemToPair, candidate)) {
+              acc.suggestions.push(matchingPairingItem);
+            } else {
+              acc.others.push(matchingPairingItem);
+            }
+            return acc;
+          },
+          { suggestions: [], others: [] }
+        ),
+    [timetableItemsWithOps, timetableItemsWithOpsById, pairingItemsById, itemIdToPair]
+  );
 
   const openModal = () => {
     modalRef.current?.showModal();
@@ -73,6 +111,7 @@ const RoundTripsModal = ({
           setPairingItems={setPairingItems}
           itemIdToPair={itemIdToPair}
           setItemIdToPair={setItemIdToPair}
+          getPairingCandidates={getPairingCandidates}
         />
         <RoundTripsModalColumn
           type="oneWays"

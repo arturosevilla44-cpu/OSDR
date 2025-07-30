@@ -488,7 +488,7 @@ export default function getOSMNormalStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'LineString'], ['==', 'class', 'motorway']],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': 'rgba(236, 217, 149, 1)',
+        'line-color': 'rgba(242, 227, 175, 1)',
         'line-offset': 0,
         'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 8, 1, 16, 10],
         'line-opacity': ['interpolate', ['exponential', 1], ['zoom'], 4, 0.2, 14, 1],

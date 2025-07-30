@@ -14,7 +14,7 @@ export function trackNameLayer(
   return {
     type: 'symbol',
     layout: {
-      'text-font': ['Roboto Condensed'],
+      'text-font': ['IBMPlexSansCondensed-Regular'],
       'symbol-placement': 'line',
       'text-size': 12,
       // [jacomyal]
@@ -49,7 +49,7 @@ export function lineNameLayer(
   return {
     type: 'symbol',
     layout: {
-      'text-font': ['Roboto Condensed'],
+      'text-font': ['IBMPlexSansCondensed-Regular'],
       'symbol-placement': 'line-center',
       'text-field': '{line_name}',
       'text-size': 10,
@@ -74,7 +74,7 @@ export function lineNumberLayer(
     type: 'symbol',
     minzoom: 11,
     layout: {
-      'text-font': ['Roboto Condensed'],
+      'text-font': ['IBMPlexSansCondensed-Regular'],
       'symbol-placement': 'line',
       'text-size': 10,
       'text-offset': [0, 0.5],

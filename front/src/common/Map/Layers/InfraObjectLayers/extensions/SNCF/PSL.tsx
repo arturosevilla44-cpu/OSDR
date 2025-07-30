@@ -41,7 +41,7 @@ export function getPSLSpeedValueLayerProps({
     maxzoom: 24,
     layout: {
       visibility: 'visible',
-      'text-font': ['Roboto Bold'],
+      'text-font': ['IBMPlexSans-Bold'],
       'symbol-placement': 'line-center',
       'text-field': [
         'concat',

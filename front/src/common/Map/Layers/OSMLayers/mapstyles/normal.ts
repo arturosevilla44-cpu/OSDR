@@ -294,7 +294,7 @@ export default function getOSMNormalStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['==', '$type', 'Point'],
       layout: {
         'text-field': '{housenumber}',
-        'text-font': ['Roboto Regular'],
+        'text-font': ['IBMPlexSerif-Regular'],
         'text-size': 10,
       },
       paint: { 'text-color': 'rgba(212, 177, 146, 1)' },
@@ -671,7 +671,7 @@ export default function getOSMNormalStyle(_mapStyle: MapStyle): LayerProps[] {
         'icon-size': 1,
         'text-anchor': 'top',
         'text-field': '{name:latin}\n{name:nonlatin}',
-        'text-font': ['Roboto Regular'],
+        'text-font': ['IBMPlexSerif-Regular'],
         'text-max-width': 8,
         'text-offset': [0, 0.5],
         'text-size': 11,
@@ -695,7 +695,7 @@ export default function getOSMNormalStyle(_mapStyle: MapStyle): LayerProps[] {
         'icon-size': 1,
         'text-anchor': 'top',
         'text-field': '{name:latin}\n{name:nonlatin}',
-        'text-font': ['Roboto Regular'],
+        'text-font': ['IBMPlexSerif-Regular'],
         'text-max-width': 8,
         'text-offset': [0, 0.5],
         'text-size': 11,
@@ -718,7 +718,7 @@ export default function getOSMNormalStyle(_mapStyle: MapStyle): LayerProps[] {
       layout: {
         'symbol-placement': 'line',
         'text-field': '{name:latin} {name:nonlatin}',
-        'text-font': ['Roboto Regular'],
+        'text-font': ['IBMPlexSerif-Regular'],
         'text-letter-spacing': 0.1,
         'text-rotation-alignment': 'map',
         'text-size': ['interpolate', ['exponential', 1.4], ['zoom'], 10, 8, 20, 14],
@@ -746,7 +746,7 @@ export default function getOSMNormalStyle(_mapStyle: MapStyle): LayerProps[] {
       layout: {
         'text-anchor': 'center',
         'text-field': '{name:latin}\n{name:nonlatin}',
-        'text-font': ['Roboto Italic'],
+        'text-font': ['IBMPlexSerif-Italic'],
         'text-max-width': 6,
         'text-size': ['interpolate', ['exponential', 1], ['zoom'], 6, 8, 12, 12],
         visibility: 'visible',
@@ -768,7 +768,7 @@ export default function getOSMNormalStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'Point'], ['==', 'class', 'city']],
       layout: {
         'text-field': '{name:latin}\n{name:nonlatin}',
-        'text-font': ['Roboto Regular'],
+        'text-font': ['IBMPlexSerif-Regular'],
         'text-max-width': 10,
         'text-size': ['interpolate', ['exponential', 1], ['zoom'], 3, 8, 8, 14],
         'text-letter-spacing': 0.06,
@@ -789,7 +789,7 @@ export default function getOSMNormalStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'Point'], ['==', 'class', 'country'], ['!has', 'iso_a2']],
       layout: {
         'text-field': '{name:latin}',
-        'text-font': ['Roboto Condensed'],
+        'text-font': ['IBMPlexSerif-Regular'],
         'text-max-width': 10,
         'text-size': ['interpolate', ['exponential', 1], ['zoom'], 3, 12, 8, 22],
         visibility: 'visible',
@@ -810,7 +810,7 @@ export default function getOSMNormalStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'Point'], ['==', 'class', 'country'], ['has', 'iso_a2']],
       layout: {
         'text-field': '{name:latin}',
-        'text-font': ['Roboto Condensed'],
+        'text-font': ['IBMPlexSerif-Regular'],
         'text-max-width': 10,
         'text-size': ['interpolate', ['exponential', 1], ['zoom'], 3, 8, 8, 16],
         visibility: 'visible',

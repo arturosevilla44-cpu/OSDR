@@ -84,7 +84,7 @@ export function getElectrificationsTextParams({
     maxzoom: 24,
     layout: {
       visibility: 'visible',
-      'text-font': ['Roboto Medium'],
+      'text-font': ['IBMPlexSans'],
       'symbol-placement': 'line-center',
       'text-field': '{voltage}',
       'text-offset': [0, -1],

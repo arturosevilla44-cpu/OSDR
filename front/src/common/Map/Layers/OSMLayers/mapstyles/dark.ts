@@ -71,7 +71,7 @@ export default function getOSMDarkStyle(_mapStyle: MapStyle): LayerProps[] {
       layout: {
         'text-field': '{housenumber}',
         'text-size': 10,
-        'text-font': ['Roboto Regular'],
+        'text-font': ['IBMPlexSerif-Regular'],
       },
       paint: {
         'text-color': '#e0e1dd',
@@ -85,7 +85,7 @@ export default function getOSMDarkStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', 'class', 'stream']],
       layout: {
         'text-field': '{name}',
-        'text-font': ['Roboto Condensed'],
+        'text-font': ['IBMPlexSerif-Regular'],
         'symbol-placement': 'line',
         'text-size': 10,
       },
@@ -106,7 +106,7 @@ export default function getOSMDarkStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', 'class', 'river']],
       layout: {
         'text-field': '{name}',
-        'text-font': ['Roboto Bold'],
+        'text-font': ['IBMPlexSerif-Bold'],
         'symbol-placement': 'line-center',
         'text-size': 12,
         'text-pitch-alignment': 'auto',
@@ -346,7 +346,7 @@ export default function getOSMDarkStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'Point'], ['==', 'rank', 1], ['!=', 'class', 'railway']],
       layout: {
         'text-size': 12,
-        'text-font': ['Roboto Semibold'],
+        'text-font': ['IBMPlexSerif-SemiBold'],
         visibility: 'visible',
         'text-offset': [0, 0.5],
         'icon-size': 1,
@@ -370,7 +370,7 @@ export default function getOSMDarkStyle(_mapStyle: MapStyle): LayerProps[] {
       layout: {
         'symbol-placement': 'line',
         'text-field': '{name:latin} {name:nonlatin} {ref}',
-        'text-font': ['Roboto Regular'],
+        'text-font': ['IBMPlexSerif-Regular'],
         'text-transform': 'uppercase',
         'text-letter-spacing': 0,
         'text-size': ['interpolate', ['exponential', 1.4], ['zoom'], 10, 8, 20, 13],
@@ -391,7 +391,7 @@ export default function getOSMDarkStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'Point'], ['!=', 'class', 'city']],
       layout: {
         'text-field': '{name:latin}\n{name:nonlatin}',
-        'text-font': ['Roboto Medium'],
+        'text-font': ['IBMPlexSerif-Medium'],
         'text-max-width': 6,
         'text-size': ['interpolate', ['exponential', 1], ['zoom'], 6, 8, 12, 11, 14, 15],
         visibility: 'visible',
@@ -415,7 +415,7 @@ export default function getOSMDarkStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'Point'], ['==', 'class', 'country']],
       layout: {
         'text-field': '{name:latin}\n{name:nonlatin}',
-        'text-font': ['Roboto Regular'],
+        'text-font': ['IBMPlexSerif-Regular'],
         'text-max-width': 10,
         'text-size': ['interpolate', ['exponential', 1], ['zoom'], 3, 12, 8, 22],
         'text-allow-overlap': false,
@@ -448,7 +448,7 @@ export default function getOSMDarkStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'Point'], ['==', 'class', 'city']],
       layout: {
         'text-field': '{name:latin}\n{name:nonlatin}',
-        'text-font': ['Roboto Bold'],
+        'text-font': ['IBMPlexSerif-Bold'],
         'text-max-width': 10,
         'text-size': ['interpolate', ['exponential', 1], ['zoom'], 3, 12, 8, 16],
         'text-transform': 'uppercase',

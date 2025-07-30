@@ -932,7 +932,7 @@ export default function getOSMMinimalStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'LineString']],
       layout: {
         'text-field': '{name}',
-        'text-font': ['Roboto Italic'],
+        'text-font': ['IBMPlexSerif-Italic'],
         'text-max-width': 5,
         'text-size': 11,
         'symbol-placement': 'line',
@@ -953,7 +953,7 @@ export default function getOSMMinimalStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['==', '$type', 'Point'],
       layout: {
         'text-field': '{name}',
-        'text-font': ['Roboto Condensed Italic'],
+        'text-font': ['IBMPlexSerif-Italic'],
         'text-max-width': 5,
         'text-size': 12,
         visibility: 'visible',
@@ -975,7 +975,7 @@ export default function getOSMMinimalStyle(_mapStyle: MapStyle): LayerProps[] {
         'symbol-placement': 'line',
         'text-anchor': 'center',
         'text-field': '{name}',
-        'text-font': ['Roboto Regular'],
+        'text-font': ['IBMPlexSerif-Regular'],
         'text-offset': [0, 0.15],
         'text-size': ['interpolate', ['exponential', 1], ['zoom'], 13, 10, 14, 11],
         visibility: 'visible',
@@ -1000,7 +1000,7 @@ export default function getOSMMinimalStyle(_mapStyle: MapStyle): LayerProps[] {
         'symbol-placement': ['step', ['zoom'], 'point', 10, 'point', 11, 'line'],
         'symbol-spacing': 500,
         'text-field': '{ref}',
-        'text-font': ['Roboto Regular'],
+        'text-font': ['IBMPlexSerif-Regular'],
         'text-offset': [0, 0.1],
         'text-rotation-alignment': 'viewport',
         'text-size': 10,
@@ -1019,7 +1019,7 @@ export default function getOSMMinimalStyle(_mapStyle: MapStyle): LayerProps[] {
       ],
       layout: {
         'text-field': '{name_en}',
-        'text-font': ['Roboto Italic'],
+        'text-font': ['IBMPlexSerif-Italic'],
         'text-letter-spacing': 0.06,
         'text-max-width': 9,
         'text-size': ['interpolate', ['exponential', 1.2], ['zoom'], 12, 10, 15, 14],
@@ -1039,7 +1039,7 @@ export default function getOSMMinimalStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', 'class', 'village']],
       layout: {
         'text-field': '{name_en}',
-        'text-font': ['Roboto Italic'],
+        'text-font': ['IBMPlexSerif-Italic'],
         'text-max-width': 8,
         'text-size': ['interpolate', ['exponential', 1.2], ['zoom'], 10, 11, 15, 22],
         'text-letter-spacing': 0.05,
@@ -1059,7 +1059,7 @@ export default function getOSMMinimalStyle(_mapStyle: MapStyle): LayerProps[] {
       layout: {
         'text-anchor': 'bottom',
         'text-field': '{name_en}',
-        'text-font': ['Roboto Regular'],
+        'text-font': ['IBMPlexSerif-Regular'],
         'text-max-width': 8,
         'text-offset': [0, 0],
         'text-size': ['interpolate', ['exponential', 1.2], ['zoom'], 7, 10, 11, 14],
@@ -1081,7 +1081,7 @@ export default function getOSMMinimalStyle(_mapStyle: MapStyle): LayerProps[] {
       layout: {
         'text-anchor': 'bottom',
         'text-field': '{name_en}',
-        'text-font': ['Roboto Regular'],
+        'text-font': ['IBMPlexSerif-Regular'],
         'text-max-width': 8,
         'text-offset': [0, 0],
         'text-size': ['interpolate', ['exponential', 1.2], ['zoom'], 7, 10, 11, 14],
@@ -1105,7 +1105,7 @@ export default function getOSMMinimalStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', 'class', 'state']],
       layout: {
         'text-field': '{name_en}',
-        'text-font': ['Roboto Condensed Italic'],
+        'text-font': ['IBMPlexSerif-Italic'],
         'text-size': ['interpolate', ['exponential', 1], ['zoom'], 4, 11, 6, 15],
         'text-transform': 'uppercase',
         visibility: 'none',
@@ -1124,7 +1124,7 @@ export default function getOSMMinimalStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['>=', 'rank', 3], ['==', 'class', 'country']],
       layout: {
         'text-field': '{name_en}',
-        'text-font': ['Roboto Condensed Italic'],
+        'text-font': ['IBMPlexSerif-Italic'],
         'text-max-width': 6.25,
         'text-size': ['interpolate', ['exponential', 1], ['zoom'], 3, 10, 7, 14],
         'text-transform': 'uppercase',
@@ -1145,7 +1145,7 @@ export default function getOSMMinimalStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', 'rank', 2], ['==', 'class', 'country']],
       layout: {
         'text-field': '{name_en}',
-        'text-font': ['Roboto Italic'],
+        'text-font': ['IBMPlexSerif-Italic'],
         'text-max-width': 6.25,
         'text-size': ['interpolate', ['exponential', 1], ['zoom'], 2, 8, 5, 12],
         'text-transform': 'uppercase',
@@ -1166,7 +1166,7 @@ export default function getOSMMinimalStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', 'rank', 1], ['==', 'class', 'country']],
       layout: {
         'text-field': '{name_en}',
-        'text-font': ['Roboto Bold'],
+        'text-font': ['IBMPlexSerif-Bold'],
         'text-max-width': 6.25,
         'text-size': ['interpolate', ['exponential', 1], ['zoom'], 1, 10, 4, 14],
         'text-transform': 'uppercase',
@@ -1188,7 +1188,7 @@ export default function getOSMMinimalStyle(_mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', 'class', 'continent']],
       layout: {
         'text-field': '{name_en}',
-        'text-font': ['Roboto Condensed Italic'],
+        'text-font': ['IBMPlexSerif-Italic'],
         'text-size': 13,
         'text-transform': 'uppercase',
         'text-justify': 'center',

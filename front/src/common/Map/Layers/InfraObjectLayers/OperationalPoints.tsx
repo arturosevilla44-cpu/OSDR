@@ -59,8 +59,8 @@ const OperationalPointsLayer = ({
       'text-font': [
         'case',
         ['==', ['get', 'id'], operationnalPointId || ''],
-        ['literal', ['Roboto Bold']],
-        ['literal', ['Roboto Condensed']],
+        ['literal', ['IBMPlexSans-Bold']],
+        ['literal', ['IBMPlexSansCondensed-Regular']],
       ],
       'text-size': 12,
       'text-anchor': 'left',
@@ -87,7 +87,7 @@ const OperationalPointsLayer = ({
     filter: ['!', ['in', ['get', 'extensions_sncf_ch'], ['literal', ['BV', '00']]]],
     layout: {
       'text-field': '{extensions_sncf_ch_long_label}',
-      'text-font': ['Roboto Condensed'],
+      'text-font': ['IBMPlexSansCondensed-Regular'],
       'text-size': 10,
       'text-anchor': 'left',
       'text-justify': 'left',
@@ -126,8 +126,8 @@ const OperationalPointsLayer = ({
       'text-font': [
         'case',
         ['==', ['get', 'id'], operationnalPointId || ''],
-        ['literal', ['Roboto Bold']],
-        ['literal', ['Roboto Condensed']],
+        ['literal', ['IBMPlexSans-Bold']],
+        ['literal', ['IBMPlexSansCondensed-Regular']],
       ],
       'text-size': 11,
       'text-anchor': 'left',

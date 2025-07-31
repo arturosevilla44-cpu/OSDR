@@ -13,7 +13,7 @@ import { mapBy } from 'utils/types';
 
 import RoundTripsModalColumn from './RoundTripsModalColumn';
 import formatPairingItems from './utils';
-import type { PairingItem } from '../types';
+import type { PairingItem, RoundTripsColumnPair } from '../types';
 
 type RoundTripsModalProps = {
   roundTripsModalIsOpen: boolean;
@@ -48,6 +48,28 @@ const RoundTripsModal = ({
   );
 
   const pairingItemsById = useMemo(() => mapBy(pairingItems, 'id'), [pairingItems]);
+
+  const roundTripsPairingItems: RoundTripsColumnPair[] = useMemo(() => {
+    if (pairingItems.length === 0) return [];
+
+    return pairingItems.reduce<RoundTripsColumnPair[]>((acc, pairingItemA) => {
+      if (
+        pairingItemA.status !== 'roundTrips' ||
+        acc.some(
+          ({ pair: [pairA, pairB] }) => pairA.id === pairingItemA.id || pairB.id === pairingItemA.id
+        )
+      )
+        return acc;
+
+      const timetableItemA = timetableItemsWithOpsById.get(pairingItemA.id)!;
+      const timetableItemB = timetableItemsWithOpsById.get(pairingItemA.pairedItemId)!;
+      const pairingItemB = pairingItemsById.get(pairingItemA.pairedItemId)!;
+      const isValid = checkRoundTripCompatible(timetableItemA, timetableItemB);
+
+      acc.push({ pair: [pairingItemA, pairingItemB], isValid });
+      return acc;
+    }, []);
+  }, [pairingItems]);
 
   const getPairingCandidates = useCallback(
     (itemId: TimetableItemId) =>
@@ -112,6 +134,8 @@ const RoundTripsModal = ({
           itemIdToPair={itemIdToPair}
           setItemIdToPair={setItemIdToPair}
           getPairingCandidates={getPairingCandidates}
+          timetableItemsById={timetableItemsWithOpsById}
+          pairingItemsById={pairingItemsById}
         />
         <RoundTripsModalColumn
           type="oneWays"
@@ -121,7 +145,7 @@ const RoundTripsModal = ({
         />
         <RoundTripsModalColumn
           type="roundTrips"
-          pairingItems={[]}
+          pairingItems={roundTripsPairingItems}
           setPairingItems={setPairingItems}
           hideColumn={!!itemIdToPair}
         />

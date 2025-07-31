@@ -4,9 +4,10 @@ import { ArrowRight, ArrowSwitch } from '@osrd-project/ui-icons';
 import cx from 'classnames';
 import { useTranslation } from 'react-i18next';
 
-import type { TimetableItemId } from 'reducers/osrdconf/types';
+import { checkRoundTripCompatible } from 'applications/operationalStudies/utils';
+import type { TimetableItemId, TimetableItemWithPathOps } from 'reducers/osrdconf/types';
 
-import type { PairingCandidates, PairingItem } from '../types';
+import type { PairingCandidates, PairingItem, RoundTripsColumnPair } from '../types';
 import RoundTripsModalCard from './RoundTripsModalCard';
 import RoundTripsModalPairingColumn from './RoundTripsModalPairingColumn';
 
@@ -22,6 +23,8 @@ type RoundTripsModalColumnProps = {
     suggestions: PairingItem[];
     others: PairingItem[];
   };
+  timetableItemsById?: Map<TimetableItemId, TimetableItemWithPathOps>;
+  pairingItemsById?: Map<TimetableItemId, PairingItem>;
 } & (
   | {
       type: 'todo' | 'oneWays';
@@ -29,7 +32,7 @@ type RoundTripsModalColumnProps = {
     }
   | {
       type: 'roundTrips';
-      pairingItems: { pair: [PairingItem, PairingItem]; isValid: boolean }[];
+      pairingItems: RoundTripsColumnPair[];
     }
 );
 
@@ -39,6 +42,8 @@ const RoundTripsModalColumn = ({
   setItemIdToPair,
   hideColumn = false,
   getPairingCandidates,
+  timetableItemsById,
+  pairingItemsById,
   type,
   pairingItems,
 }: RoundTripsModalColumnProps) => {
@@ -72,6 +77,65 @@ const RoundTripsModalColumn = ({
   const openPairingMode = (itemId: TimetableItemId) => {
     setItemIdToPair?.(itemId);
     setPairingCandidates(getPairingCandidates?.(itemId));
+  };
+
+  const pairItems = (candidateItem: PairingItem) => {
+    if (!itemIdToPair || !setPairingItems || type !== 'todo') return;
+    // This item is always in todo
+    const matchingItem = pairingItemsById?.get(itemIdToPair);
+    const timetableItemToPair = timetableItemsById?.get(itemIdToPair);
+    const candidateItemToPair = timetableItemsById?.get(candidateItem.id);
+    const candidateTimetableItem = timetableItemsById?.get(candidateItem.id);
+
+    if (!matchingItem || !timetableItemToPair || !candidateItemToPair || !candidateTimetableItem) {
+      throw new Error('Item to pair not found in todo column');
+    }
+
+    const isValidPair = checkRoundTripCompatible(timetableItemToPair, candidateTimetableItem);
+
+    setPairingItems((prevData) => {
+      const formattedMatchingItem: PairingItem = {
+        ...matchingItem,
+        status: 'roundTrips' as const,
+        pairedItemId: candidateItem.id,
+        isValidPair,
+      };
+
+      const formattedCandidateItem: PairingItem = {
+        ...candidateItem,
+        status: 'roundTrips' as const,
+        pairedItemId: itemIdToPair,
+        isValidPair,
+      };
+
+      // If the candidate item is already paired, we need to move its old pair to todo column
+      let formattedOrphanItem: PairingItem | undefined;
+
+      if (candidateItem.status === 'roundTrips' && pairingItemsById) {
+        const orphanPairingItem = pairingItemsById.get(candidateItem.pairedItemId)!;
+        if (!orphanPairingItem || orphanPairingItem.status !== 'roundTrips')
+          throw new Error('Orphan pairing item not found or wrong status');
+        const { pairedItemId: _, isValidPair: __, ...orphanItem } = orphanPairingItem;
+        formattedOrphanItem = { ...orphanItem, status: 'todo' as const };
+      }
+
+      const updatedPairingItems: PairingItem[] = [
+        formattedMatchingItem,
+        formattedCandidateItem,
+        ...prevData.filter(
+          (item) =>
+            item.id !== formattedOrphanItem?.id &&
+            item.id !== formattedMatchingItem.id &&
+            item.id !== formattedCandidateItem.id
+        ),
+      ];
+
+      return formattedOrphanItem
+        ? [formattedOrphanItem, ...updatedPairingItems]
+        : updatedPairingItems;
+    });
+
+    setItemIdToPair?.(undefined);
   };
 
   // Logic to check if the pairing item is the first visible item of the column
@@ -204,6 +268,7 @@ const RoundTripsModalColumn = ({
           }}
           suggestions={pairingCandidates.suggestions}
           others={pairingCandidates.others}
+          pairItems={pairItems}
         />
       )}
     </section>

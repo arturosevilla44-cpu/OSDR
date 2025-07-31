@@ -13,12 +13,14 @@ type RoundTripsModalPairingColumnProps = {
   closePairingMode: () => void;
   suggestions: PairingItem[];
   others: PairingItem[];
+  pairItems: (candidate: PairingItem) => void;
 };
 
 const RoundTripsModalPairingColumn = ({
   closePairingMode,
   suggestions,
   others,
+  pairItems,
 }: RoundTripsModalPairingColumnProps) => {
   const { t } = useTranslation('operational-studies', {
     keyPrefix: 'main.roundTripsModal',
@@ -53,8 +55,15 @@ const RoundTripsModalPairingColumn = ({
             <h3 className="title">{t('suggestions')}</h3>
             {suggestions
               .filter((item) => item.name.toLowerCase().includes(filter.toLowerCase()))
-              .map((item) => (
-                <RoundTripsModalCard key={item.id} pairingItem={item} isCandidate />
+              .map((item, index) => (
+                <div
+                  key={item.id}
+                  role="button"
+                  tabIndex={index + 1}
+                  onClick={() => pairItems(item)}
+                >
+                  <RoundTripsModalCard pairingItem={item} isCandidate />
+                </div>
               ))}
           </section>
         )}
@@ -63,8 +72,15 @@ const RoundTripsModalPairingColumn = ({
             <h3 className="title">{t('others')}</h3>
             {others
               .filter((item) => item.name.toLowerCase().includes(filter.toLowerCase()))
-              .map((item) => (
-                <RoundTripsModalCard key={item.id} pairingItem={item} isCandidate />
+              .map((item, index) => (
+                <div
+                  key={item.id}
+                  role="button"
+                  tabIndex={suggestions.length + index}
+                  onClick={() => pairItems(item)}
+                >
+                  <RoundTripsModalCard pairingItem={item} isCandidate />
+                </div>
               ))}
           </section>
         )}

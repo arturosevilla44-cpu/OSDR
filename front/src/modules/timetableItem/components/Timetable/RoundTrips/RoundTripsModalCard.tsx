@@ -14,14 +14,12 @@ import type { PairingItem } from '../types';
 
 type RoundTripsModalCardProps = {
   pairingItem: PairingItem;
-  status: 'todo' | 'oneWays' | 'roundTrips';
   restoreItems: () => void;
   moveItemToOneWays?: (item: PairingItem) => void;
 };
 
 const RoundTripsModalCard = ({
   pairingItem,
-  status,
   restoreItems,
   moveItemToOneWays,
 }: RoundTripsModalCardProps) => {
@@ -31,8 +29,17 @@ const RoundTripsModalCard = ({
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const { name, category, interval, origin, stops, destination, startTime, requestedArrivalTime } =
-    pairingItem;
+  const {
+    name,
+    category,
+    interval,
+    origin,
+    stops,
+    destination,
+    startTime,
+    requestedArrivalTime,
+    status,
+  } = pairingItem;
 
   const getStatusIcon = (itemStatus: 'todo' | 'oneWays' | 'roundTrips') => {
     if (itemStatus === 'todo') {

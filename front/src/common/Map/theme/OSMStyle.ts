@@ -27,7 +27,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       paint: { 'fill-color': 'rgba(228, 226, 220, 1)', 'fill-opacity': 0.7 },
     },
     {
-      id: 'landcover_grass',
+      id: 'landcover-grass',
       type: 'fill',
       source: 'openmaptiles',
       'source-layer': 'landcover',
@@ -36,7 +36,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       paint: { 'fill-color': 'hsl(82, 46%, 72%)', 'fill-opacity': 0.25 },
     },
     {
-      id: 'landcover_wood',
+      id: 'landcover-wood',
       type: 'fill',
       source: 'openmaptiles',
       'source-layer': 'landcover',
@@ -142,7 +142,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'water_intermittent',
+      id: 'water-intermittent',
       type: 'fill',
       source: 'openmaptiles',
       'source-layer': 'water',
@@ -172,7 +172,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'landcover_sand',
+      id: 'landcover-sand',
       type: 'fill',
       metadata: {},
       source: 'openmaptiles',
@@ -194,7 +194,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       paint: { 'fill-color': '#eae0d0' },
     },
     {
-      id: 'landuse_overlay_national_park',
+      id: 'landuse-overlay-national-park',
       type: 'fill',
       source: 'openmaptiles',
       'source-layer': 'landcover',
@@ -238,7 +238,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'waterway_intermittent',
+      id: 'waterway-intermittent',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'waterway',
@@ -257,7 +257,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'tunnel_railway_transit',
+      id: 'tunnel-railway-transit',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'transportation',
@@ -303,7 +303,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       paint: { 'text-color': 'rgba(212, 177, 146, 1)' },
     },
     {
-      id: 'road_area_pier',
+      id: 'road-area-pier',
       type: 'fill',
       metadata: {},
       source: 'openmaptiles',
@@ -314,7 +314,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       paint: { 'fill-antialias': true, 'fill-color': 'hsl(47, 26%, 88%)' },
     },
     {
-      id: 'road_pier',
+      id: 'road-pier',
       type: 'line',
       metadata: {},
       source: 'openmaptiles',
@@ -328,7 +328,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'road_bridge_area',
+      id: 'road-bridge-area',
       type: 'fill',
       source: 'openmaptiles',
       'source-layer': 'transportation',
@@ -338,7 +338,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       paint: { 'fill-color': 'hsl(47, 26%, 88%)', 'fill-opacity': 0.5 },
     },
     {
-      id: 'road_path',
+      id: 'road-path',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'transportation',
@@ -352,7 +352,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'road_minor',
+      id: 'road-minor',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'transportation',
@@ -365,7 +365,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'tunnel_minor',
+      id: 'tunnel-minor',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'transportation',
@@ -384,7 +384,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'tunnel_major',
+      id: 'tunnel-major',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'transportation',
@@ -455,7 +455,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'road_trunk_primary',
+      id: 'road-trunk-primary',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'transportation',
@@ -469,7 +469,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'road_secondary_tertiary',
+      id: 'road-secondary-tertiary',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'transportation',
@@ -483,7 +483,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'road_major_motorway',
+      id: 'road-major-motorway',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'transportation',
@@ -510,7 +510,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'waterway-bridge-case',
+      id: 'waterway-bridge',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'waterway',
@@ -524,23 +524,11 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'waterway-bridge',
-      type: 'line',
-      source: 'openmaptiles',
-      'source-layer': 'waterway',
-      filter: ['all', ['==', '$type', 'LineString'], ['==', 'brunnel', 'bridge']],
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: {
-        'line-color': 'hsl(205, 56%, 73%)',
-        'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 4, 0.25, 20, 30],
-      },
-    },
-    {
-      id: 'bridge_minor case',
+      id: 'bridge-minor',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'transportation',
-      minzoom: 7,
+      minzoom: 8,
       filter: [
         'all',
         ['==', '$type', 'LineString'],
@@ -555,7 +543,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'bridge_major case',
+      id: 'bridge-major',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'transportation',
@@ -574,43 +562,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'bridge_minor',
-      type: 'line',
-      source: 'openmaptiles',
-      'source-layer': 'transportation',
-      minzoom: 8,
-      filter: [
-        'all',
-        ['==', '$type', 'LineString'],
-        ['==', 'brunnel', 'bridge'],
-        ['==', 'class', 'minor_road'],
-      ],
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: {
-        'line-color': '#efefef',
-        'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 4, 0.25, 20, 30],
-      },
-    },
-    {
-      id: 'bridge_major',
-      type: 'line',
-      source: 'openmaptiles',
-      'source-layer': 'transportation',
-      minzoom: 8,
-      filter: [
-        'all',
-        ['==', '$type', 'LineString'],
-        ['==', 'brunnel', 'bridge'],
-        ['in', 'class', 'primary', 'secondary', 'tertiary', 'trunk'],
-      ],
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: {
-        'line-color': '#fff',
-        'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 6, 0.5, 20, 30],
-      },
-    },
-    {
-      id: 'admin_sub',
+      id: 'admin-sub',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'boundary',
@@ -623,7 +575,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'admin_country_z0-4',
+      id: 'admin-country-z4',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'boundary',
@@ -647,7 +599,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'admin_country_z5-',
+      id: 'admin-country-z5',
       type: 'line',
       source: 'openmaptiles',
       'source-layer': 'boundary',
@@ -712,7 +664,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'road_major_label',
+      id: 'road-major-label',
       type: 'symbol',
       source: 'openmaptiles',
       'source-layer': 'transportation_name',
@@ -732,11 +684,10 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         'text-color': 'rgba(121, 118, 113, 1)',
         'text-halo-color': 'hsl(0, 0%, 100%)',
         'text-halo-width': 2,
-        'icon-halo-color': 'rgba(121, 118, 113, 1)',
       },
     },
     {
-      id: 'place_label_country',
+      id: 'place-label-country',
       type: 'symbol',
       source: 'openmaptiles',
       'source-layer': 'place',
@@ -761,7 +712,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'place_label_state',
+      id: 'place-label-state',
       type: 'symbol',
       source: 'openmaptiles',
       'source-layer': 'place',
@@ -786,7 +737,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'place_label_city',
+      id: 'place-label-city',
       type: 'symbol',
       source: 'openmaptiles',
       'source-layer': 'place',
@@ -809,7 +760,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'place_label_town',
+      id: 'place-label-town',
       type: 'symbol',
       source: 'openmaptiles',
       'source-layer': 'place',
@@ -832,7 +783,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'place_label_village',
+      id: 'place-label-village',
       type: 'symbol',
       source: 'openmaptiles',
       'source-layer': 'place',
@@ -855,7 +806,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'place_label_hamlet',
+      id: 'place-label-hamlet',
       type: 'symbol',
       source: 'openmaptiles',
       'source-layer': 'place',
@@ -879,7 +830,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       },
     },
     {
-      id: 'place_label_suburb',
+      id: 'place-label-suburb',
       type: 'symbol',
       source: 'openmaptiles',
       'source-layer': 'place',

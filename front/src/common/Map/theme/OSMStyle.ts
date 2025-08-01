@@ -4,13 +4,14 @@ import theme from 'common/Map/theme/colors';
 import type { MapStyle } from 'reducers/globalMap/types';
 
 export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
-  const colors = theme[mapStyle];
+  const background = theme[mapStyle].background.color;
+  const colors = theme[mapStyle].osmstyle;
 
   return [
     {
       id: 'background',
       type: 'background',
-      paint: { 'background-color': colors.background.color },
+      paint: { 'background-color': background },
     },
     {
       id: 'landuse-residential',
@@ -24,7 +25,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         ['in', 'class', 'residential', 'suburb', 'neighbourhood'],
       ],
       layout: { visibility: 'visible' },
-      paint: { 'fill-color': 'rgba(228, 226, 220, 1)', 'fill-opacity': 0.7 },
+      paint: { 'fill-color': colors.landuseResidentialFill, 'fill-opacity': 0.7 },
     },
     {
       id: 'landcover-grass',
@@ -33,7 +34,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       'source-layer': 'landcover',
       minzoom: 12,
       filter: ['==', 'class', 'grass'],
-      paint: { 'fill-color': 'hsl(82, 46%, 72%)', 'fill-opacity': 0.25 },
+      paint: { 'fill-color': colors.landcoverGrassFill, 'fill-opacity': 0.25 },
     },
     {
       id: 'landcover-wood',
@@ -43,7 +44,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       minzoom: 7,
       filter: ['==', 'class', 'wood'],
       paint: {
-        'fill-color': 'rgba(192, 216, 151, 0.3)',
+        'fill-color': colors.landcoverWoodFill,
         'fill-opacity': ['interpolate', ['exponential', 1], ['zoom'], 8, 0.6, 22, 1],
       },
     },
@@ -60,7 +61,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       ],
       layout: { visibility: 'visible' },
       paint: {
-        'fill-color': '#D9ECF2',
+        'fill-color': colors.waterFill,
         'fill-antialias': true,
       },
     },
@@ -79,7 +80,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       layout: { visibility: 'visible' },
       minzoom: 8,
       paint: {
-        'line-color': '#CDE6EE',
+        'line-color': colors.waterBorder2Line,
         'line-width': 4,
         'line-offset': 3.5,
       },
@@ -98,7 +99,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       ],
       layout: { visibility: 'visible' },
       paint: {
-        'line-color': '#B0D1DB',
+        'line-color': colors.waterBorder1Line,
         'line-width': 1.5,
         'line-offset': 0.75,
       },
@@ -117,7 +118,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       ],
       layout: { visibility: 'visible' },
       paint: {
-        'line-color': '#80A1AB',
+        'line-color': colors.waterBorderLine,
         'line-width': 0.5,
         'line-offset': -0.25,
       },
@@ -136,7 +137,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       ],
       layout: { visibility: 'visible' },
       paint: {
-        'line-color': '#FFFFFF',
+        'line-color': colors.waterBorderCoastLine,
         'line-width': 1,
         'line-offset': -1.25,
       },
@@ -148,7 +149,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       'source-layer': 'water',
       filter: ['all', ['==', '$type', 'Polygon'], ['==', 'intermittent', 1]],
       layout: { visibility: 'visible' },
-      paint: { 'fill-color': 'rgba(217, 236, 242, 1)', 'fill-opacity': 0.7 },
+      paint: { 'fill-color': colors.waterIntermittentFill, 'fill-opacity': 0.7 },
     },
     {
       id: 'landcover-ice-shelf',
@@ -157,7 +158,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       'source-layer': 'landcover',
       filter: ['==', 'subclass', 'ice_shelf'],
       layout: { visibility: 'visible' },
-      paint: { 'fill-color': 'hsl(47, 26%, 88%)', 'fill-opacity': 0.8 },
+      paint: { 'fill-color': colors.landcoverIceShelfFill, 'fill-opacity': 0.8 },
     },
     {
       id: 'landcover-glacier',
@@ -167,7 +168,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       filter: ['==', 'subclass', 'glacier'],
       layout: { visibility: 'visible' },
       paint: {
-        'fill-color': 'hsl(47, 22%, 94%)',
+        'fill-color': colors.landcoverGlacierFill,
         'fill-opacity': ['interpolate', ['exponential', 1], ['zoom'], 0, 1, 8, 0.5],
       },
     },
@@ -180,7 +181,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['in', 'class', 'sand']],
       paint: {
         'fill-antialias': false,
-        'fill-color': 'rgba(232, 214, 38, 1)',
+        'fill-color': colors.landcoverSandFill,
         'fill-opacity': 0.3,
       },
     },
@@ -191,7 +192,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       'source-layer': 'landuse',
       filter: ['==', 'class', 'agriculture'],
       layout: { visibility: 'visible' },
-      paint: { 'fill-color': '#eae0d0' },
+      paint: { 'fill-color': colors.landuseFill },
     },
     {
       id: 'landuse-overlay-national-park',
@@ -200,7 +201,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       'source-layer': 'landcover',
       filter: ['==', 'class', 'national_park'],
       paint: {
-        'fill-color': '#E1EBB0',
+        'fill-color': colors.landuseOverlayNationalParkFill,
         'fill-opacity': ['interpolate', ['exponential', 1], ['zoom'], 5, 0, 9, 0.75],
       },
     },
@@ -212,7 +213,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'LineString'], ['==', 'brunnel', 'tunnel']],
       layout: { visibility: 'visible' },
       paint: {
-        'line-color': 'hsl(205, 56%, 73%)',
+        'line-color': colors.waterwayTunnelLine,
         'line-dasharray': [3, 3],
         'line-gap-width': ['interpolate', ['exponential', 1], ['zoom'], 12, 0, 20, 6],
         'line-opacity': 1,
@@ -232,7 +233,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       ],
       layout: { visibility: 'visible' },
       paint: {
-        'line-color': 'rgba(203, 232, 241, 1)',
+        'line-color': colors.waterwayLine,
         'line-opacity': 1,
         'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 8, 1, 20, 8],
       },
@@ -250,7 +251,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       ],
       layout: { visibility: 'visible' },
       paint: {
-        'line-color': 'hsl(205, 56%, 73%)',
+        'line-color': colors.waterwayIntermittentLine,
         'line-dasharray': [2, 1],
         'line-opacity': 1,
         'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 8, 1, 20, 8],
@@ -270,7 +271,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       ],
       layout: { 'line-cap': 'butt', 'line-join': 'miter' },
       paint: {
-        'line-color': 'hsl(34, 12%, 66%)',
+        'line-color': colors.tunnelRailwayTransitLine,
         'line-dasharray': [3, 3],
         'line-opacity': ['interpolate', ['exponential', 1], ['zoom'], 11, 0, 16, 1],
       },
@@ -283,9 +284,9 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       minzoom: 16,
       paint: {
         'fill-antialias': true,
-        'fill-color': 'rgba(210, 210, 202, 1)',
+        'fill-color': colors.buildingFill,
         'fill-opacity': ['interpolate', ['exponential', 1], ['zoom'], 13, 0, 15, 1],
-        'fill-outline-color': 'rgba(212, 177, 146, 0.5)',
+        'fill-outline-color': colors.buildingOutline,
       },
     },
     {
@@ -300,7 +301,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         'text-font': ['IBMPlexSerif-Regular'],
         'text-size': 10,
       },
-      paint: { 'text-color': 'rgba(212, 177, 146, 1)' },
+      paint: { 'text-color': colors.housenumberText },
     },
     {
       id: 'road-area-pier',
@@ -311,7 +312,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       minzoom: 8,
       filter: ['all', ['==', '$type', 'Polygon'], ['==', 'class', 'pier']],
       layout: { visibility: 'visible' },
-      paint: { 'fill-antialias': true, 'fill-color': 'hsl(47, 26%, 88%)' },
+      paint: { 'fill-antialias': true, 'fill-color': colors.roadAreaPierFill },
     },
     {
       id: 'road-pier',
@@ -323,7 +324,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'LineString'], ['in', 'class', 'pier']],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': 'hsl(47, 26%, 88%)',
+        'line-color': colors.roadPierLine,
         'line-width': ['interpolate', ['exponential', 1.2], ['zoom'], 15, 1, 17, 4],
       },
     },
@@ -335,7 +336,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       minzoom: 8,
       filter: ['all', ['==', '$type', 'Polygon'], ['in', 'brunnel', 'bridge']],
       layout: {},
-      paint: { 'fill-color': 'hsl(47, 26%, 88%)', 'fill-opacity': 0.5 },
+      paint: { 'fill-color': colors.roadBridgeAreaFill, 'fill-opacity': 0.5 },
     },
     {
       id: 'road-path',
@@ -346,7 +347,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'LineString'], ['in', 'class', 'path', 'track']],
       layout: { 'line-cap': 'square', 'line-join': 'bevel' },
       paint: {
-        'line-color': 'hsl(0, 0%, 97%)',
+        'line-color': colors.roadPathLine,
         'line-dasharray': [1, 1],
         'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 4, 0.25, 20, 10],
       },
@@ -360,7 +361,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'LineString'], ['in', 'class', 'minor', 'service']],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': 'hsl(0, 0%, 97%)',
+        'line-color': colors.roadMinorLine,
         'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 4, 0.25, 20, 30],
       },
     },
@@ -378,7 +379,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       ],
       layout: { 'line-cap': 'butt', 'line-join': 'miter' },
       paint: {
-        'line-color': '#efefef',
+        'line-color': colors.tunnelMinorLine,
         'line-dasharray': [0.36, 0.18],
         'line-width': ['interpolate', ['exponential', 1.55], ['zoom'], 4, 0.25, 20, 30],
       },
@@ -397,7 +398,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       ],
       layout: { 'line-cap': 'butt', 'line-join': 'miter' },
       paint: {
-        'line-color': '#fff',
+        'line-color': colors.tunnelMajorLine,
         'line-dasharray': [0.28, 0.14],
         'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 6, 0.5, 20, 30],
       },
@@ -412,7 +413,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'Polygon'], ['in', 'class', 'runway', 'taxiway']],
       layout: { visibility: 'visible' },
       paint: {
-        'fill-color': 'rgba(255, 255, 255, 1)',
+        'fill-color': colors.aerowayAreaFill,
         'fill-opacity': ['interpolate', ['exponential', 1], ['zoom'], 13, 0, 14, 1],
       },
     },
@@ -430,7 +431,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         visibility: 'visible',
       },
       paint: {
-        'line-color': 'rgba(255, 255, 255, 1)',
+        'line-color': colors.aerowayTaxiwayLine,
         'line-opacity': 1,
         'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 12, 1, 17, 10],
       },
@@ -449,7 +450,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         visibility: 'visible',
       },
       paint: {
-        'line-color': 'rgba(231, 217, 243, 1)',
+        'line-color': colors.aerowayRunwayLine,
         'line-opacity': 1,
         'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 11, 4, 17, 50],
       },
@@ -463,7 +464,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'LineString'], ['in', 'class', 'trunk', 'primary']],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': '#fff',
+        'line-color': colors.roadTrunkPrimaryLine,
         'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 6, 0.5, 20, 30],
         'line-opacity': 0.7,
       },
@@ -477,7 +478,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'LineString'], ['in', 'class', 'secondary', 'tertiary']],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': '#fff',
+        'line-color': colors.roadSecondaryTertiaryLine,
         'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 6, 0.5, 20, 20],
         'line-opacity': 0.7,
       },
@@ -491,7 +492,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'LineString'], ['==', 'class', 'motorway']],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': 'rgba(242, 227, 175, 1)',
+        'line-color': colors.roadMajorMotorwayLine,
         'line-offset': 0,
         'line-width': ['interpolate', ['exponential', 1.4], ['zoom'], 8, 1, 16, 10],
         'line-opacity': ['interpolate', ['exponential', 1], ['zoom'], 4, 0.2, 14, 1],
@@ -505,7 +506,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', 'class', 'transit'], ['!=', 'brunnel', 'tunnel']],
       layout: { visibility: 'visible' },
       paint: {
-        'line-color': 'hsl(34, 12%, 66%)',
+        'line-color': colors.railwayTransitLine,
         'line-opacity': ['interpolate', ['exponential', 1], ['zoom'], 11, 1, 16, 1],
       },
     },
@@ -518,7 +519,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       filter: ['all', ['==', '$type', 'LineString'], ['==', 'brunnel', 'bridge']],
       layout: { 'line-cap': 'butt', 'line-join': 'miter' },
       paint: {
-        'line-color': '#bbbbbb',
+        'line-color': colors.waterwayBridgeLine,
         'line-gap-width': ['interpolate', ['exponential', 1.55], ['zoom'], 4, 0.25, 20, 30],
         'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 12, 0.5, 20, 10],
       },
@@ -537,7 +538,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       ],
       layout: { 'line-cap': 'butt', 'line-join': 'miter' },
       paint: {
-        'line-color': '#dedede',
+        'line-color': colors.bridgeMinorLine,
         'line-gap-width': ['interpolate', ['exponential', 1.55], ['zoom'], 4, 0.25, 20, 30],
         'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 12, 0.5, 20, 10],
       },
@@ -556,7 +557,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       ],
       layout: { 'line-cap': 'butt', 'line-join': 'miter' },
       paint: {
-        'line-color': '#dedede',
+        'line-color': colors.bridgeMajorLine,
         'line-gap-width': ['interpolate', ['exponential', 1.55], ['zoom'], 4, 0.25, 20, 30],
         'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 12, 0.5, 20, 10],
       },
@@ -570,7 +571,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
       filter: ['in', 'admin_level', 4, 6, 8],
       layout: { visibility: 'visible' },
       paint: {
-        'line-color': 'rgba(153, 153, 153, 0.3)',
+        'line-color': colors.adminSubLine,
         'line-dasharray': [2, 1],
       },
     },
@@ -593,7 +594,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         visibility: 'visible',
       },
       paint: {
-        'line-color': 'rgba(72, 157, 185, 1)',
+        'line-color': colors.adminCountryZ04Line,
         'line-width': ['interpolate', ['exponential', 1.3], ['zoom'], 3, 0.5, 22, 15],
         'line-opacity': 0.3,
       },
@@ -609,7 +610,7 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         'line-join': 'round',
       },
       paint: {
-        'line-color': 'rgba(187, 70, 37, 1)',
+        'line-color': colors.adminCountryZ05Line,
         'line-dasharray': [0, 2],
         'line-opacity': 0.3,
         'line-width': ['interpolate', ['exponential', 1.3], ['zoom'], 5, 1, 22, 15],
@@ -633,9 +634,9 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         visibility: 'visible',
       },
       paint: {
-        'text-color': '#666',
+        'text-color': colors.poiText,
         'text-halo-blur': 1,
-        'text-halo-color': 'rgba(255,255,255,0.75)',
+        'text-halo-color': colors.poiHalo,
         'text-halo-width': 1,
       },
     },
@@ -657,9 +658,9 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         visibility: 'visible',
       },
       paint: {
-        'text-color': '#666',
+        'text-color': colors.airportLabelText,
         'text-halo-blur': 1,
-        'text-halo-color': 'rgba(255,255,255,0.75)',
+        'text-halo-color': colors.airportLabelHalo,
         'text-halo-width': 1,
       },
     },
@@ -681,8 +682,8 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         visibility: 'visible',
       },
       paint: {
-        'text-color': 'rgba(121, 118, 113, 1)',
-        'text-halo-color': 'hsl(0, 0%, 100%)',
+        'text-color': colors.roadMajorLabelText,
+        'text-halo-color': colors.roadMajorLabelHalo,
         'text-halo-width': 2,
       },
     },
@@ -705,9 +706,9 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         visibility: 'visible',
       },
       paint: {
-        'text-color': 'rgba(148, 145, 142, 1)',
+        'text-color': colors.placeLabelCountryText,
         'text-halo-blur': 0,
-        'text-halo-color': 'rgba(255, 255, 255, 1)',
+        'text-halo-color': colors.placeLabelCountryHalo,
         'text-halo-width': 1,
       },
     },
@@ -730,9 +731,9 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         visibility: 'visible',
       },
       paint: {
-        'text-color': 'rgba(148, 145, 142, 1)',
+        'text-color': colors.placeLabelStateText,
         'text-halo-blur': 0,
-        'text-halo-color': 'rgba(255, 255, 255, 1)',
+        'text-halo-color': colors.placeLabelStateHalo,
         'text-halo-width': 1,
       },
     },
@@ -753,9 +754,9 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         visibility: 'visible',
       },
       paint: {
-        'text-color': 'rgba(92,89,85, 1)',
+        'text-color': colors.placeLabelCityText,
         'text-halo-blur': 0,
-        'text-halo-color': 'rgba(255, 255, 255, 1)',
+        'text-halo-color': colors.placeLabelCityHalo,
         'text-halo-width': 1,
       },
     },
@@ -776,9 +777,9 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         visibility: 'visible',
       },
       paint: {
-        'text-color': 'rgba(121,118,113, 1)',
+        'text-color': colors.placeLabelTownText,
         'text-halo-blur': 0,
-        'text-halo-color': 'rgba(255, 255, 255, 1)',
+        'text-halo-color': colors.placeLabelTownHalo,
         'text-halo-width': 1,
       },
     },
@@ -799,9 +800,9 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         visibility: 'visible',
       },
       paint: {
-        'text-color': 'rgba(121, 118, 113, 1)',
+        'text-color': colors.placeLabelVillageText,
         'text-halo-blur': 0,
-        'text-halo-color': 'rgba(255, 255, 255, 1)',
+        'text-halo-color': colors.placeLabelVillageHalo,
         'text-halo-width': 1,
       },
     },
@@ -823,9 +824,9 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         visibility: 'visible',
       },
       paint: {
-        'text-color': 'rgba(121,118,113, 1)',
+        'text-color': colors.placeLabelHamletText,
         'text-halo-blur': 0,
-        'text-halo-color': 'rgba(255, 255, 255, 1)',
+        'text-halo-color': colors.placeLabelHamletHalo,
         'text-halo-width': 1,
       },
     },
@@ -846,9 +847,9 @@ export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
         visibility: 'visible',
       },
       paint: {
-        'text-color': 'rgba(121,118,113, 1)',
+        'text-color': colors.placeLabelSuburbText,
         'text-halo-blur': 0,
-        'text-halo-color': 'rgba(255, 255, 255, 1)',
+        'text-halo-color': colors.placeLabelSuburbHalo,
         'text-halo-width': 1,
       },
     },

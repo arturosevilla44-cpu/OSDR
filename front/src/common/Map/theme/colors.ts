@@ -19,38 +19,38 @@ const normal = {
     text: '#333333',
     halo: DEFAULT_HALO_COLOR.normal,
   },
-  chantier: {
-    text: '#2c457a',
-    halo: DEFAULT_HALO_COLOR.normal,
-  },
-  dbc: {
-    text: '#c16b00',
-    circle: '#c16b00',
-  },
+  // chantier: {
+  //   text: '#2c457a',
+  //   halo: DEFAULT_HALO_COLOR.normal,
+  // },
+  // dbc: {
+  //   text: '#c16b00',
+  //   circle: '#c16b00',
+  // },
   detectors: {
     circle: '#0058cf',
     circleOther: '#FFFFFF',
     halo: DEFAULT_HALO_COLOR.normal,
     text: 'rgba(0, 71, 168, 1)',
   },
-  electricbox: {
-    text: '#b42222',
-  },
+  // electricbox: {
+  //   text: '#b42222',
+  // },
   error: {
     color: '#ff0000',
     text: '#ff0000',
   },
   kp: {
-    circle: '#162873',
+    // circle: '#162873',
     text: '#4d4f53',
   },
-  kvb: {
-    color: '#ffc700',
-  },
+  // kvb: {
+  //   color: '#ffc700',
+  // },
   line: {
-    color: '#555555',
+    // color: '#555555',
     halo: DEFAULT_HALO_COLOR.normal,
-    off: '#888888',
+    // off: '#888888',
     text: '#0088ce',
   },
   linename: {
@@ -77,12 +77,12 @@ const normal = {
   platform: {
     fill: '#e9b996',
   },
-  pn: {
-    text: '#712b2b',
-    halo: DEFAULT_HALO_COLOR.normal,
-    pk: '#333333',
-    halopk: DEFAULT_HALO_COLOR.normal,
-  },
+  // pn: {
+  //   text: '#712b2b',
+  //   halo: DEFAULT_HALO_COLOR.normal,
+  //   pk: '#333333',
+  //   halopk: DEFAULT_HALO_COLOR.normal,
+  // },
   powerline: {
     color25000V: '#8700ff',
     color15000V1623: '#00cf65',
@@ -94,36 +94,36 @@ const normal = {
     colorOther: '#000000',
   },
   psl: {
-    pointtext: '#5b5b5b',
-    pointhalo: DEFAULT_HALO_COLOR.normal,
-    detailtext: '#555555',
-    detailhalo: DEFAULT_HALO_COLOR.normal,
+    // pointtext: '#5b5b5b',
+    // pointhalo: DEFAULT_HALO_COLOR.normal,
+    // detailtext: '#555555',
+    // detailhalo: DEFAULT_HALO_COLOR.normal,
     text: '#4d4f53',
     halo: DEFAULT_HALO_COLOR.normal,
     color: '#747678',
   },
-  radio: {
-    text: '#5596c8',
-  },
-  radioline: {
-    gsmr: '#00a3d6',
-    gsmr2: '#008515',
-    rst: '#a47500',
-  },
-  railaccess: {
-    halo: DEFAULT_HALO_COLOR.normal,
-  },
-  railyard: {
-    text: '#2c457a',
-  },
+  // radio: {
+  //   text: '#5596c8',
+  // },
+  // radioline: {
+  //   gsmr: '#00a3d6',
+  //   gsmr2: '#008515',
+  //   rst: '#a47500',
+  // },
+  // railaccess: {
+  //   halo: DEFAULT_HALO_COLOR.normal,
+  // },
+  // railyard: {
+  //   text: '#2c457a',
+  // },
   routes: {
     text: '#e05206',
     halo: DEFAULT_HALO_COLOR.normal,
   },
-  sign: {
-    text: '#333333',
-    halo: DEFAULT_HALO_COLOR.normal,
-  },
+  // sign: {
+  //   text: '#333333',
+  //   halo: DEFAULT_HALO_COLOR.normal,
+  // },
   signal: {
     text: '#333333',
     halo: DEFAULT_HALO_COLOR.normal,
@@ -145,11 +145,11 @@ const normal = {
     speed220,
     speedOver220,
   },
-  station: {
-    circle: '#555555',
-    halo: DEFAULT_HALO_COLOR.normal,
-    text: '#555555',
-  },
+  // station: {
+  //   circle: '#555555',
+  //   halo: DEFAULT_HALO_COLOR.normal,
+  //   text: '#555555',
+  // },
   switches: {
     circle: '#a1006b',
     circleFill: 'rgba(231, 182, 255, 0.5)',
@@ -157,7 +157,7 @@ const normal = {
     text: '#a1006b',
   },
   track: {
-    minor: '#bfbfbf',
+    // minor: '#bfbfbf',
     major: '#404040',
   },
   trackname: {
@@ -168,10 +168,10 @@ const normal = {
     minor: '#2a686c',
     major: '#009aa6',
   },
-  tunnel: {
-    color: '#4b4b4b',
-    text: '#164721',
-  },
+  // tunnel: {
+  //   color: '#4b4b4b',
+  //   text: '#164721',
+  // },
   warning: {
     color: '#FF8C00',
     text: '#FF8C00',
@@ -187,38 +187,38 @@ const dark: Theme = {
     text: '#999999',
     halo: DEFAULT_HALO_COLOR.dark,
   },
-  chantier: {
-    text: '#aacc00',
-    halo: DEFAULT_HALO_COLOR.dark,
-  },
-  dbc: {
-    text: '#c16b00',
-    circle: '#c16b00',
-  },
+  // chantier: {
+  //   text: '#aacc00',
+  //   halo: DEFAULT_HALO_COLOR.dark,
+  // },
+  // dbc: {
+  //   text: '#c16b00',
+  //   circle: '#c16b00',
+  // },
   detectors: {
     circle: '#0058cf',
     circleOther: '#000000',
     halo: DEFAULT_HALO_COLOR.dark,
     text: 'rgba(177, 190, 201, 1)',
   },
-  electricbox: {
-    text: '#b42222',
-  },
+  // electricbox: {
+  //   text: '#b42222',
+  // },
   error: {
     color: '#ff0000',
     text: '#ff0000',
   },
   kp: {
-    circle: '#8338ec',
+    // circle: '#8338ec',
     text: '#8338ec',
   },
-  kvb: {
-    color: '#ffc700',
-  },
+  // kvb: {
+  //   color: '#ffc700',
+  // },
   line: {
-    color: '#3a86ff',
+    // color: '#3a86ff',
     halo: DEFAULT_HALO_COLOR.dark,
-    off: '#3472d5',
+    // off: '#3472d5',
     text: '#0f0',
   },
   linename: {
@@ -245,12 +245,12 @@ const dark: Theme = {
   platform: {
     fill: '#f1c453',
   },
-  pn: {
-    text: '#fb5607',
-    halo: DEFAULT_HALO_COLOR.dark,
-    pk: '#fb5607',
-    halopk: DEFAULT_HALO_COLOR.dark,
-  },
+  // pn: {
+  //   text: '#fb5607',
+  //   halo: DEFAULT_HALO_COLOR.dark,
+  //   pk: '#fb5607',
+  //   halopk: DEFAULT_HALO_COLOR.dark,
+  // },
   powerline: {
     color25000V: '#8700ff',
     color15000V1623: '#00cf65',
@@ -262,36 +262,36 @@ const dark: Theme = {
     colorOther: '#FFFFFF',
   },
   psl: {
-    pointtext: '#eeeeee',
-    pointhalo: '#3a86ff',
-    detailtext: '#3a86ff',
-    detailhalo: DEFAULT_HALO_COLOR.dark,
+    // pointtext: '#eeeeee',
+    // pointhalo: '#3a86ff',
+    // detailtext: '#3a86ff',
+    // detailhalo: DEFAULT_HALO_COLOR.dark,
     text: '#3a86ff',
     halo: DEFAULT_HALO_COLOR.dark,
     color: '#747678',
   },
-  radio: {
-    text: '#5596c8',
-  },
-  radioline: {
-    gsmr: '#63009f',
-    gsmr2: '#97009f',
-    rst: '#a47500',
-  },
-  railaccess: {
-    halo: DEFAULT_HALO_COLOR.dark,
-  },
-  railyard: {
-    text: '#8095c3',
-  },
+  // radio: {
+  //   text: '#5596c8',
+  // },
+  // radioline: {
+  //   gsmr: '#63009f',
+  //   gsmr2: '#97009f',
+  //   rst: '#a47500',
+  // },
+  // railaccess: {
+  //   halo: DEFAULT_HALO_COLOR.dark,
+  // },
+  // railyard: {
+  //   text: '#8095c3',
+  // },
   routes: {
     text: '#e05206',
     halo: DEFAULT_HALO_COLOR.dark,
   },
-  sign: {
-    text: '#eeeeee',
-    halo: DEFAULT_HALO_COLOR.dark,
-  },
+  // sign: {
+  //   text: '#eeeeee',
+  //   halo: DEFAULT_HALO_COLOR.dark,
+  // },
   signal: {
     text: '#eeeeee',
     halo: DEFAULT_HALO_COLOR.dark,
@@ -313,11 +313,11 @@ const dark: Theme = {
     speed220,
     speedOver220,
   },
-  station: {
-    circle: '#3a86ff',
-    halo: DEFAULT_HALO_COLOR.dark,
-    text: '#e0e1dd',
-  },
+  // station: {
+  //   circle: '#3a86ff',
+  //   halo: DEFAULT_HALO_COLOR.dark,
+  //   text: '#e0e1dd',
+  // },
   switches: {
     circle: '#a1006b',
     circleFill: 'rgba(231, 182, 255, 0.5)',
@@ -325,7 +325,7 @@ const dark: Theme = {
     text: '#a1006b',
   },
   track: {
-    minor: '#3a86ff',
+    // minor: '#3a86ff',
     major: '#3a86ff',
   },
   trackname: {
@@ -336,10 +336,10 @@ const dark: Theme = {
     minor: '#3a86ff',
     major: '#3a86ff',
   },
-  tunnel: {
-    color: '#ffbe0b',
-    text: '#ffbe0b',
-  },
+  // tunnel: {
+  //   color: '#ffbe0b',
+  //   text: '#ffbe0b',
+  // },
   warning: {
     color: '#FF8C00',
     text: '#FF8C00',
@@ -353,38 +353,38 @@ const minimal: Theme = {
     text: '#333333',
     halo: DEFAULT_HALO_COLOR.normal,
   },
-  chantier: {
-    text: '#2c457a',
-    halo: DEFAULT_HALO_COLOR.normal,
-  },
-  dbc: {
-    text: '#c16b00',
-    circle: '#c16b00',
-  },
+  // chantier: {
+  //   text: '#2c457a',
+  //   halo: DEFAULT_HALO_COLOR.normal,
+  // },
+  // dbc: {
+  //   text: '#c16b00',
+  //   circle: '#c16b00',
+  // },
   detectors: {
     circle: '#0058cf',
     circleOther: '#FFFFFF',
     halo: DEFAULT_HALO_COLOR.normal,
     text: 'rgba(0, 71, 168, 1)',
   },
-  electricbox: {
-    text: '#b42222',
-  },
+  // electricbox: {
+  //   text: '#b42222',
+  // },
   error: {
     color: '#ff0000',
     text: '#ff0000',
   },
   kp: {
-    circle: '#162873',
+    // circle: '#162873',
     text: '#4d4f53',
   },
-  kvb: {
-    color: '#ffc700',
-  },
+  // kvb: {
+  //   color: '#ffc700',
+  // },
   line: {
-    color: '#555555',
+    // color: '#555555',
     halo: DEFAULT_HALO_COLOR.normal,
-    off: '#888888',
+    // off: '#888888',
     text: '#0088ce',
   },
   linename: {
@@ -411,12 +411,12 @@ const minimal: Theme = {
   platform: {
     fill: '#d2e5ef',
   },
-  pn: {
-    text: '#712b2b',
-    halo: DEFAULT_HALO_COLOR.normal,
-    pk: '#333333',
-    halopk: '#ffffff',
-  },
+  // pn: {
+  //   text: '#712b2b',
+  //   halo: DEFAULT_HALO_COLOR.normal,
+  //   pk: '#333333',
+  //   halopk: '#ffffff',
+  // },
   powerline: {
     color25000V: '#8700ff',
     color15000V1623: '#00cf65',
@@ -428,36 +428,36 @@ const minimal: Theme = {
     colorOther: '#000000',
   },
   psl: {
-    pointtext: '#5b5b5b',
-    pointhalo: DEFAULT_HALO_COLOR.normal,
-    detailtext: '#555555',
-    detailhalo: DEFAULT_HALO_COLOR.normal,
+    // pointtext: '#5b5b5b',
+    // pointhalo: DEFAULT_HALO_COLOR.normal,
+    // detailtext: '#555555',
+    // detailhalo: DEFAULT_HALO_COLOR.normal,
     text: '#4d4f53',
     halo: DEFAULT_HALO_COLOR.normal,
     color: '#747678',
   },
-  radio: {
-    text: '#5596c8',
-  },
-  radioline: {
-    gsmr: '#00a3d6',
-    gsmr2: '#008515',
-    rst: '#a47500',
-  },
-  railaccess: {
-    halo: '#fff',
-  },
-  railyard: {
-    text: '#2c457a',
-  },
+  // radio: {
+  //   text: '#5596c8',
+  // },
+  // radioline: {
+  //   gsmr: '#00a3d6',
+  //   gsmr2: '#008515',
+  //   rst: '#a47500',
+  // },
+  // railaccess: {
+  //   halo: '#fff',
+  // },
+  // railyard: {
+  //   text: '#2c457a',
+  // },
   routes: {
     text: '#e05206',
     halo: DEFAULT_HALO_COLOR.normal,
   },
-  sign: {
-    text: '#333333',
-    halo: DEFAULT_HALO_COLOR.normal,
-  },
+  // sign: {
+  //   text: '#333333',
+  //   halo: DEFAULT_HALO_COLOR.normal,
+  // },
   signal: {
     text: '#333333',
     halo: DEFAULT_HALO_COLOR.normal,
@@ -479,11 +479,11 @@ const minimal: Theme = {
     speed220,
     speedOver220,
   },
-  station: {
-    circle: '#555555',
-    halo: DEFAULT_HALO_COLOR.normal,
-    text: '#555555',
-  },
+  // station: {
+  //   circle: '#555555',
+  //   halo: DEFAULT_HALO_COLOR.normal,
+  //   text: '#555555',
+  // },
   switches: {
     circle: '#a1006b',
     circleFill: 'rgba(231, 182, 255, 0.5)',
@@ -491,7 +491,7 @@ const minimal: Theme = {
     text: '#a1006b',
   },
   track: {
-    minor: '#777777',
+    // minor: '#777777',
     major: '#003377',
   },
   trackname: {
@@ -502,10 +502,10 @@ const minimal: Theme = {
     minor: '#2a686c',
     major: '#009aa6',
   },
-  tunnel: {
-    color: '#4b4b4b',
-    text: '#164721',
-  },
+  // tunnel: {
+  //   color: '#4b4b4b',
+  //   text: '#164721',
+  // },
   warning: {
     color: '#FF8C00',
     text: '#FF8C00',

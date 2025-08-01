@@ -1,4 +1,4 @@
-import type { Theme } from 'types';
+import type { MapStyle } from 'reducers/globalMap/types';
 
 const speedNone = '#b9b9b9';
 const speed30 = '#ef5151';
@@ -178,7 +178,9 @@ const normal = {
   },
 };
 
-const dark: typeof normal = {
+export type Theme = typeof normal;
+
+const dark: Theme = {
   muted: { color: '#d0d1d1' },
   background: { color: '#0b011d' },
   bufferstop: {
@@ -344,7 +346,7 @@ const dark: typeof normal = {
   },
 };
 
-const minimal: typeof normal = {
+const minimal: Theme = {
   muted: { color: '#d0d1d1' },
   background: { color: '#eeeeee' },
   bufferstop: {
@@ -510,7 +512,7 @@ const minimal: typeof normal = {
   },
 };
 
-const colors: Record<string, Theme> = {
+const colors: Record<MapStyle, Theme> = {
   normal,
   minimal,
   dark,

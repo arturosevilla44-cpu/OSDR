@@ -1,13 +1,16 @@
 import type { LayerProps } from 'react-map-gl/maplibre';
 
-import type { MapStyle } from 'reducers/map';
+import theme from 'common/Map/theme/colors';
+import type { MapStyle } from 'reducers/globalMap/types';
 
-export default function getOSMNormalStyle(_mapStyle: MapStyle): LayerProps[] {
+export default function getOSMStyle(mapStyle: MapStyle): LayerProps[] {
+  const colors = theme[mapStyle];
+
   return [
     {
       id: 'background',
       type: 'background',
-      paint: { 'background-color': 'rgba(246, 245, 241, 1)' },
+      paint: { 'background-color': colors.background.color },
     },
     {
       id: 'landuse-residential',

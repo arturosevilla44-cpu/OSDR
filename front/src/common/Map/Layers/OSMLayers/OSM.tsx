@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
 
 import { get } from 'lodash';
-import { type LayerProps } from 'react-map-gl/maplibre';
 
 import OrderedLayer, { type OrderedLayerProps } from 'common/Map/Layers/OrderedLayer';
 import type { MapStyle } from 'reducers/globalMap/types';
 
-import getOSMDarkStyle from './mapstyles/dark';
-import getOSMMinimalStyle from './mapstyles/minimal';
-import getOSMNormalStyle from './mapstyles/normal';
+import getOSMStyle from '../../theme/OSMStyle';
 
 type OSMProps = {
   mapIsLoaded?: boolean;
@@ -16,17 +13,6 @@ type OSMProps = {
   mapStyle: MapStyle;
   showOSM3dBuildings?: boolean;
 };
-
-function getMapStyle(mapStyle: MapStyle): LayerProps[] {
-  switch (mapStyle) {
-    case 'dark':
-      return getOSMDarkStyle(mapStyle);
-    case 'minimal':
-      return getOSMMinimalStyle(mapStyle);
-    default:
-      return getOSMNormalStyle(mapStyle);
-  }
-}
 
 type FullLayerProps = OrderedLayerProps & { key?: string };
 type ToggledLayers = {
@@ -43,7 +29,7 @@ export function genOSMLayerProps(
   toggledLayers: ToggledLayers,
   layerOrder?: number
 ): FullLayerProps[] {
-  const osmStyle = getMapStyle(mapStyle);
+  const osmStyle = getOSMStyle(mapStyle);
   return osmStyle.reduce<FullLayerProps[]>((acc, layer) => {
     const isShown = get(toggledLayers, filters[layer.id || ''], true);
     if (!isShown) {

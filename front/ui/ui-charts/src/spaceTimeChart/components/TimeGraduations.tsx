@@ -1,17 +1,17 @@
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 
 import { useDraw } from '../hooks/useCanvas';
 import { MINUTE } from '../lib/consts';
 import { type DrawingFunction } from '../lib/types';
 import { computeVisibleTimeMarkers, getCrispLineCoordinate } from '../utils/canvas';
 import { BLACK_ALPHA_25, GREY_50 } from '../utils/colors';
+import {
+  MouseContext,
+} from '@osrd-project/ui-charts';
 
-type TimeGraduationsProps = {
-  mouseX: number | null;
-  isHover: boolean;
-};
-
-const TimeGraduations = ({ mouseX, isHover }: TimeGraduationsProps) => {
+const TimeGraduations = () => {
+  const { position, isHover } = useContext(MouseContext);
+  const mouseX = position.x;
   const drawingFunction = useCallback<DrawingFunction>(
     (
       ctx,
@@ -75,6 +75,8 @@ const TimeGraduations = ({ mouseX, isHover }: TimeGraduationsProps) => {
         const timeValue = getTime(crispX);
         const timeLabel = new Date(timeValue).toLocaleTimeString();
 
+        ctx.globalAlpha = 1;
+
         // Vertical line:
         ctx.strokeStyle = BLACK_ALPHA_25;
         ctx.lineWidth = 1;
@@ -86,10 +88,10 @@ const TimeGraduations = ({ mouseX, isHover }: TimeGraduationsProps) => {
 
         // Label
         const padding = 4;
-        const fontSize = 16;
+        const fontSize = 12;
         const fontWeight = '400';
         const fontFamily = 'IBM Plex Sans, sans-regular';
-        ctx.font = `${fontSize}px ${fontWeight} ${fontFamily}`;
+        ctx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
         const textWidth = ctx.measureText(timeLabel).width;
 
         const labelX = Math.min(
@@ -100,7 +102,7 @@ const TimeGraduations = ({ mouseX, isHover }: TimeGraduationsProps) => {
         const labelY = spaceAxisSize - 50;
 
         // Label background
-        ctx.fillStyle = 'rgba(255, 255, 255, 1)';
+        ctx.fillStyle = "#FFFFFF";
         ctx.fillRect(labelX, labelY - fontSize - 2, textWidth + padding * 2, fontSize + 4);
 
         // Text

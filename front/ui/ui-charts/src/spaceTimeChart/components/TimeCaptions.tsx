@@ -112,7 +112,10 @@ export const TimeCaptions = () => {
       if (!swapAxis) {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
         ctx.fillRect(0, 0, width, 24);
+        ctx.fillStyle = background;
+        ctx.fillRect(0, spaceAxisSize, timeAxisSize, captionSize);
       } else {
+        ctx.fillStyle = background;
         ctx.fillRect(0, 0, captionSize, timeAxisSize);
       }
 

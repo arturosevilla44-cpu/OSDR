@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 
-import cx from 'classnames';
+import { useSelector } from 'react-redux';
 
 import type { Conflict } from 'common/api/osrdEditoastApi';
 import type { TimetableItemWithDetails } from 'modules/timetableItem/components/Timetable/types';
+import { getSelectedTrainId } from 'reducers/simulationResults/selectors';
 
 import ConflictCard from './ConflictCard';
 import type { ConflictWithTrainNames } from '../types';
@@ -13,19 +14,74 @@ type ConflictsListProps = {
   conflicts: Conflict[];
   timetableItems: TimetableItemWithDetails[];
   onConflictClick: (conflict: ConflictWithTrainNames) => void;
+  showOnlySelectedTrain?: boolean;
 };
 
-const ConflictsList = ({ conflicts, timetableItems, onConflictClick }: ConflictsListProps) => {
+const ConflictsList = ({
+  conflicts,
+  timetableItems,
+  onConflictClick,
+  showOnlySelectedTrain = false,
+}: ConflictsListProps) => {
+  const selectedTrainId = useSelector(getSelectedTrainId);
+
   const enrichedConflicts = useMemo(
     () => addTrainNamesToConflicts(conflicts, timetableItems),
     [conflicts, timetableItems]
   );
+
+  const selectedTrainName = useMemo(() => {
+    if (!selectedTrainId) return null;
+
+    let selectedTrain = timetableItems.find((item) => item.id === selectedTrainId);
+
+    if (!selectedTrain && selectedTrainId.startsWith('indexedoccurrence_')) {
+      const pacedTrainId = `paced_${selectedTrainId.split('_')[1]}`;
+      selectedTrain = timetableItems.find((item) => item.id === pacedTrainId);
+    }
+
+    return selectedTrain?.name || null;
+  }, [selectedTrainId, timetableItems]);
+
+  const displayedConflicts = useMemo(() => {
+    if (!showOnlySelectedTrain || !selectedTrainName) {
+      return enrichedConflicts;
+    }
+
+    return enrichedConflicts.filter((conflict) => {
+      if (
+        selectedTrainId?.includes('paced_train_') ||
+        selectedTrainId?.startsWith('indexedoccurrence_')
+      ) {
+        return conflict.trainNames.some((trainName) => {
+          if (trainName.startsWith(`${selectedTrainName} `)) {
+            return true;
+          }
+          if (trainName === selectedTrainName) {
+            return true;
+          }
+          if (!Number.isNaN(Number(selectedTrainName)) && !Number.isNaN(Number(trainName))) {
+            const baseNumber = Number(selectedTrainName);
+            const occurrenceNumber = Number(trainName);
+            const isOccurrence =
+              (occurrenceNumber - baseNumber) % 2 === 0 && occurrenceNumber > baseNumber;
+            return isOccurrence;
+          }
+          return false;
+        });
+      }
+
+      return conflict.trainNames.includes(selectedTrainName);
+    });
+  }, [enrichedConflicts, showOnlySelectedTrain, selectedTrainName, selectedTrainId]);
+
   if (conflicts.length === 0) {
     return null;
   }
+
   return (
-    <div className={cx('conflicts-container')}>
-      {enrichedConflicts.map((conflict, index) => (
+    <div className="conflicts-container">
+      {displayedConflicts.map((conflict, index) => (
         <ConflictCard key={index} conflict={conflict} onConflictClick={onConflictClick} />
       ))}
     </div>

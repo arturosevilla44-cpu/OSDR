@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 
 import { ChevronRight } from '@osrd-project/ui-icons';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 
 import { useScenarioContext } from 'applications/operationalStudies/hooks/useScenarioContext';
 import useScenarioData from 'applications/operationalStudies/hooks/useScenarioData';
@@ -10,7 +11,8 @@ import ManageTimetableItemModal from 'applications/operationalStudies/views/Scen
 import SimulationResults from 'applications/operationalStudies/views/Scenario/components/SimulationResults';
 import type { Conflict } from 'common/api/osrdEditoastApi';
 import { Loader } from 'common/Loaders';
-import ConflictsList from 'modules/conflict/components/ConflictsList';
+import Conflicts from 'modules/conflict/components/Conflicts';
+import useConflictsFilter from 'modules/conflict/hooks/useConflictsFilter';
 import ScenarioLoaderMessage from 'modules/scenario/components/ScenarioLoaderMessage';
 import TimetableBoardWrapper from 'modules/timetableItem/components/Timetable/TimetableBoardWrapper';
 import type {
@@ -19,6 +21,7 @@ import type {
   TimetableItemToEditData,
 } from 'reducers/osrdconf/types';
 import { updateSelectedTrainId } from 'reducers/simulationResults';
+import { getSelectedTrainId } from 'reducers/simulationResults/selectors';
 import { useAppDispatch } from 'store';
 import { formatEditoastIdToTrainScheduleId } from 'utils/trainId';
 
@@ -44,6 +47,7 @@ const ScenarioContent = ({ activeBoards }: ScenarioContentProps) => {
 
   const { infra, isInfraLoaded } = useScenarioContext();
 
+  const selectedTrainId = useSelector(getSelectedTrainId);
   const [displayTimetableItemManagement, setDisplayTimetableItemManagement] = useState<string>(
     MANAGE_TIMETABLE_ITEM_TYPES.none
   );
@@ -60,6 +64,14 @@ const ScenarioContent = ({ activeBoards }: ScenarioContentProps) => {
     removeTimetableItems,
     updateTrainDepartureTime,
   } = useScenarioData(scenario, infra);
+
+  const {
+    showOnlySelectedTrain,
+    handleToggleConflictsFilter,
+    selectedTrainName,
+    totalConflictsCount,
+    selectedTrainConflictsCount,
+  } = useConflictsFilter(selectedTrainId || null, timetableItemsWithDetails, conflicts);
 
   const macroEditorState = useRef<MacroEditorState>(null);
   const [ngeDto, setNgeDto] = useState<NetzgrafikDto>();
@@ -232,7 +244,7 @@ const ScenarioContent = ({ activeBoards }: ScenarioContentProps) => {
         >
           <BoardWrapper
             hidden={!activeBoards.has('conflicts')}
-            name={t('main.conflictsCount', { count: conflicts?.length ?? 0 })}
+            name={t('main.conflictsCount', { count: totalConflictsCount })}
             withFooter
           >
             <div className="conflicts-wrapper">
@@ -243,10 +255,14 @@ const ScenarioContent = ({ activeBoards }: ScenarioContentProps) => {
                   childClass="scenario-loader-msg"
                 />
               ) : (
-                <ConflictsList
+                <Conflicts
                   conflicts={conflicts ?? []}
                   timetableItems={timetableItemsWithDetails}
                   onConflictClick={handleConflictClick}
+                  showOnlySelectedTrain={showOnlySelectedTrain}
+                  onToggleFilter={handleToggleConflictsFilter}
+                  selectedTrainName={selectedTrainName}
+                  conflictsCount={selectedTrainConflictsCount}
                 />
               )}
             </div>

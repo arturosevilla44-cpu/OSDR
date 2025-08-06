@@ -1,0 +1,16 @@
+.scenario-conflicts {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background-color: var(--ambientB10);
+
+  .scenario-conflicts-content {
+    font-family: 'IBM Plex Sans';
+    background: var(--ambientB15);
+    overflow: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+}

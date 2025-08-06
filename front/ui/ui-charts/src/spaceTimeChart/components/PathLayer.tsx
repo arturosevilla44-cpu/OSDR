@@ -699,6 +699,8 @@ export const PathLayer = ({
     },
     [getPathLines, getSnapPoints, level, path.id, path.points, pickingTolerance]
   );
+
+  
   usePicking('paths', drawPicking);
 
   return null;

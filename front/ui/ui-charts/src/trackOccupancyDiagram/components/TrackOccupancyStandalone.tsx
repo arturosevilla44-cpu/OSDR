@@ -93,33 +93,24 @@ const TrackOccupancyStandalone = ({
         <KebabHorizontal />
       </div>
       <div className="manchette-space-time-chart-wrapper" style={{ maxHeight: height }}>
+           <div ref={setCanvasesRoot} className="absolute inset-0" />
+
         <div
           ref={manchetteWithSpaceTimeChartRef}
           className="manchette flex h-100"
           onScroll={handleScroll}
           style={{ height }}
         >
-          <Manchette {...manchetteProps} />
-          <div className="space-time-chart-container w-full sticky" ref={spaceTimeChartRef}>
-            <SpaceTimeChart
-              className="inset-0 absolute h-full"
-              {...spaceTimeChartProps}
-              onClick={
-                onSelectedTrainIdChange &&
-                (({ hoveredItem }) => {
-                  if (
-                    hoveredItem?.layer === 'overlay' &&
-                    isOccupancyPickingElement(hoveredItem.element)
-                  ) {
-                    const newId = hoveredItem.element.pathId;
-                    onSelectedTrainIdChange(newId === selectedTrainId ? undefined : newId);
-                  } else {
-                    onSelectedTrainIdChange(undefined);
-                  }
-                })
-              }
-            />
-          </div>
+          <TrackOccupancyManchette />
+          <SpaceTimeChartContext.Provider value={contextState}>
+            <TrackOccupancyCanvasContext.Provider value={canvasContext}>
+              <MouseContext.Provider value={mouseContext}>
+                <TrackOccupancyCanvas
+                />
+                {onClose && <CloseButton position={position} onClose={onClose} />}
+              </MouseContext.Provider>
+            </TrackOccupancyCanvasContext.Provider>
+          </SpaceTimeChartContext.Provider>
         </div>
       </div>
     </div>

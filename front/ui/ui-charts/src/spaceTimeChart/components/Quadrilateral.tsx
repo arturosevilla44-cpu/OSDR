@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 
 import { useDraw } from '../hooks/useCanvas';
-import { type DataPoint, type DrawingFunction } from '../lib/types';
+import { type DataPoint, type DrawingFunction, type SpaceTimeChartContextType } from '../lib/types';
 
 export type QuadrilateralProps = {
   vertices: [DataPoint, DataPoint, DataPoint, DataPoint];
@@ -22,7 +22,7 @@ export type QuadrilateralProps = {
  *
  */
 export const Quadrilateral = ({ vertices, style }: QuadrilateralProps) => {
-  const drawRegion = useCallback<DrawingFunction>(
+  const drawRegion = useCallback<DrawingFunction<SpaceTimeChartContextType>>(
     (ctx, { getSpacePixel, getTimePixel }) => {
       ctx.save();
 

@@ -10,7 +10,7 @@ import { useMouseInteractions } from '../hooks/useMouseInteractions';
 import { useMouseTracking } from '../hooks/useMouseTracking';
 import { useSize } from '../hooks/useSize';
 import { DEFAULT_THEME } from '../lib/consts';
-import { CanvasContext, MouseContext, SpaceTimeChartContext } from '../lib/context';
+import { CanvasContext, MouseContext, SpaceTimeChartCanvasContext, SpaceTimeChartContext } from '../lib/context';
 import { validateTheme } from '../lib/theme';
 import {
   type MouseContextType,
@@ -176,7 +176,7 @@ export const SpaceTimeChart = (props: SpaceTimeChartProps) => {
 
   const mouseState = useMouseTracking(root);
   const { position, down, isHover } = mouseState;
-  const { canvasContext, hoveredItem } = useCanvas(canvasesRoot, contextState, position);
+  const { canvasContext, hoveredItem } = useCanvas(canvasesRoot, contextState, contextState.fingerprint, position);
 
   const mouseContext = useMemo<MouseContextType>(() => {
     const snappedPosition = enableSnapping
@@ -217,7 +217,8 @@ export const SpaceTimeChart = (props: SpaceTimeChartProps) => {
     >
       <div ref={setCanvasesRoot} className="absolute inset-0" />
       <SpaceTimeChartContext.Provider value={contextState}>
-        <CanvasContext.Provider value={canvasContext}>
+        <SpaceTimeChartCanvasContext.Provider value={canvasContext}>
+        <TrackOccupancyCanvasContext.Provider value={canvasContext}>
           <MouseContext.Provider value={mouseContext}>
             {!hideGrid && (
               <>
@@ -229,7 +230,8 @@ export const SpaceTimeChart = (props: SpaceTimeChartProps) => {
             {children}
             {additionalChildren}
           </MouseContext.Provider>
-        </CanvasContext.Provider>
+        </TrackOccupancyCanvasContext.Provider>
+        </SpaceTimeChartCanvasContext.Provider>
       </SpaceTimeChartContext.Provider>
     </div>
   );

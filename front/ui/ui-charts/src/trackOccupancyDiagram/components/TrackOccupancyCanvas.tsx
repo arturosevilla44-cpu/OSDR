@@ -42,22 +42,28 @@ const TrackOccupancyCanvas = ({
   topPadding?: number;
   hideBorders?: boolean;
 }) => (
-  <>
-    <TracksLayer
-      position={position}
-      tracks={tracks}
-      topPadding={topPadding}
-      drawBorders={!hideBorders}
-    />
-    <OccupancyZonesLayer
-      tracks={tracks}
-      position={position}
-      topPadding={topPadding}
-      occupancyZones={occupancyZones}
-      selectedTrainId={selectedTrainId}
-    />
-    {onClose && <CloseButton position={position} onClose={onClose} />}
-  </>
+  <SpaceTimeChartContext.Provider value={contextState}>
+    <TrackOccupancyCanvasContext.Provider value={canvasContext}>
+      <MouseContext.Provider value={mouseContext}>
+        <TracksLayer
+          position={position}
+          tracks={tracks}
+          topPadding={topPadding}
+          drawBorders={!hideBorders}
+        />
+        <OccupancyZonesLayer
+          tracks={tracks}
+          position={position}
+          topPadding={topPadding}
+          occupancyZones={occupancyZones}
+          selectedTrainId={selectedTrainId}
+        />
+        {onClose && <CloseButton position={position} onClose={onClose} />}
+      </MouseContext.Provider>
+    </TrackOccupancyCanvasContext.Provider>
+  </SpaceTimeChartContext.Provider>
+
+
 );
 
 export default TrackOccupancyCanvas;

@@ -1,12 +1,12 @@
 import { useCallback } from 'react';
 
 import { useDraw } from '../hooks/useCanvas';
-import { type DrawingFunction } from '../lib/types';
+import { type DrawingFunction, type SpaceTimeChartContextType } from '../lib/types';
 import { getCrispLineCoordinate } from '../utils/canvas';
 import { getSpacePixels } from '../utils/paths';
 
 const SpaceGraduations = () => {
-  const drawingFunction = useCallback<DrawingFunction>(
+  const drawingFunction = useCallback<DrawingFunction<SpaceTimeChartContextType>>(
     (
       ctx,
       {

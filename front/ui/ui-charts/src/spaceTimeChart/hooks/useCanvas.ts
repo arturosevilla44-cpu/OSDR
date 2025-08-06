@@ -16,7 +16,6 @@ import {
   type PickingDrawingFunction,
   type PickingLayerType,
   type Point,
-  type SpaceTimeChartContextType,
 } from '../lib/types';
 import { getPickingScalingRatio } from '../utils/canvas';
 import { colorToIndex, rgbToHex } from '../utils/colors';
@@ -29,22 +28,23 @@ const RENDERING = 'rendering';
  * This hook handles the internal canvas drawing logic of the SpaceTimeChart component.
  * It is an internal hook, and should only be used inside SpaceTimeChart.
  */
-export function useCanvas(
+export function useCanvas<T>(
   dom: HTMLElement | null,
-  inputStcContext: SpaceTimeChartContextType,
+  chartContext: T,
+  fingerprint: string,
   position?: Point
 ) {
   // Most things are handled through refs here so that we have a very precise control on when to
   // render anything:
   const canvasesRef = useRef<Record<string, HTMLCanvasElement>>({});
   const contextsRef = useRef<Record<string, CanvasRenderingContext2D>>({});
-  const pickingFunctions = useRef<Record<string, Set<PickingDrawingFunction>>>(
+  const pickingFunctions = useRef<Record<string, Set<PickingDrawingFunction<T>>>>(
     PICKING_LAYERS.reduce((iter, layer) => ({ ...iter, [layer]: new Set() }), {})
   );
-  const drawingFunctions = useRef<Record<string, Set<DrawingFunction>>>(
+  const drawingFunctions = useRef<Record<string, Set<DrawingFunction<T>>>>(
     LAYERS.reduce((iter, layer) => ({ ...iter, [layer]: new Set() }), {})
   );
-  const stcContextRef = useRef(inputStcContext);
+  const stcContextRef = useRef(chartContext);
   const scheduledRef = useRef<null | { frameId: number }>(null);
 
   const [hoveredItem, setHoveredItem] = useState<HoveredItem | null>(null);
@@ -66,8 +66,8 @@ export function useCanvas(
    * This function renders all picking layers:
    */
   const drawPicking = useCallback(
-    (stcContext: SpaceTimeChartContextType, layers?: Set<LayerType>) => {
-      stcContext.resetPickingElements();
+    (stcContext: T, layers?: Set<LayerType>) => {
+      // stcContext.resetPickingElements();
       PICKING_LAYERS.forEach((layer) => {
         if (layers && !layers.has(layer)) return;
 
@@ -92,7 +92,7 @@ export function useCanvas(
    * This function renders all visible / rendering layers:
    */
   const drawRendering = useCallback(
-    (stcContext: SpaceTimeChartContextType, layers?: Set<LayerType>) => {
+    (stcContext: T, layers?: Set<LayerType>) => {
       LAYERS.forEach((layer) => {
         if (layers && !layers.has(layer)) return;
 
@@ -138,7 +138,7 @@ export function useCanvas(
   /**
    * This function helpers registering a drawing function on a given layer:
    */
-  const register = useCallback<DrawingFunctionHandler>(({ type, layer, fn }) => {
+  const register = useCallback<DrawingFunctionHandler<T>>(({ type, layer, fn }) => {
     if (type === 'picking') {
       const set = pickingFunctions.current[layer];
       if (set.has(fn)) throw new Error('This picking function has already been registered.');
@@ -158,7 +158,7 @@ export function useCanvas(
   /**
    * This function helpers unregistering a drawing function from a given layer:
    */
-  const unregister = useCallback<DrawingFunctionHandler>(({ type, layer, fn }) => {
+  const unregister = useCallback<DrawingFunctionHandler<T>>(({ type, layer, fn }) => {
     if (type === 'picking') {
       const set = pickingFunctions.current[layer];
       if (!set.has(fn)) throw new Error('This picking function has not been registered.');
@@ -221,11 +221,11 @@ export function useCanvas(
   // Redraw all layers when fingerprint changes:
   useEffect(() => {
     // Cache latest context in ref:
-    stcContextRef.current = inputStcContext;
+    stcContextRef.current = chartContext;
 
     draw();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inputStcContext.fingerprint]);
+  }, [fingerprint]);
 
   // Handle resizing:
   useEffect(() => {
@@ -291,7 +291,7 @@ export function useCanvas(
   }, [position, hoveredItem]);
 
   // Keep the canvas context up to date:
-  const canvasContext = useMemo<CanvasContextType>(
+  const canvasContext = useMemo<CanvasContextType<T>>(
     () => ({ register, unregister, captureCanvases }),
     [register, unregister, captureCanvases]
   );
@@ -306,8 +306,8 @@ export function useCanvas(
  * This hook helps to bind a picking function to a layer in the SpaceTimeChart.
  * It is public and can be used outside SpaceTimeChart.
  */
-export function usePicking(layer: PickingLayerType, fn: PickingDrawingFunction) {
-  const { register, unregister } = useContext(CanvasContext);
+export function usePicking<T>(contextKey: React.Context<CanvasContextType<T>>, layer: PickingLayerType, fn: PickingDrawingFunction<T>) {
+  const { register, unregister } = useContext(contextKey);
 
   useEffect(() => {
     register({ type: 'picking', layer, fn });
@@ -322,8 +322,8 @@ export function usePicking(layer: PickingLayerType, fn: PickingDrawingFunction) 
  * This hook helps to bind a drawing function to a layer in the SpaceTimeChart.
  * It is public and can be used outside SpaceTimeChart.
  */
-export function useDraw(layer: LayerType, fn: DrawingFunction) {
-  const { register, unregister } = useContext(CanvasContext);
+export function useDraw<T>(contextKey: React.Context<CanvasContextType<T>>, layer: LayerType, fn: DrawingFunction<T>) {
+  const { register, unregister } = useContext(contextKey);
 
   useEffect(() => {
     register({ type: 'rendering', layer, fn });

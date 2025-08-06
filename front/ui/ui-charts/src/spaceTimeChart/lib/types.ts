@@ -1,5 +1,7 @@
 import { type HTMLProps, type ReactNode } from 'react';
 
+import type { CanvasContext } from '../hooks/useCanvas';
+
 // GLOBAL UTILITY TYPES:
 export type Point = {
   x: number;
@@ -102,26 +104,26 @@ export type LayerType = (typeof LAYERS)[number];
 export type PickingElement = { type: string };
 export type HoveredItem = { layer: PickingLayerType; element: PickingElement };
 
-export type DrawingFunction = (
+export type DrawingFunction<T> =(
   canvasContext: CanvasRenderingContext2D,
-  stcContext: SpaceTimeChartContextType
+  stcContext: T
 ) => void;
 
-export type PickingDrawingFunction = (
+export type PickingDrawingFunction<T> = (
   imageData: ImageData,
-  stcContext: SpaceTimeChartContextType,
+  stcContext: T,
   scalingRatio: number
 ) => void;
 
-export type DrawingFunctionHandler = (
+export type DrawingFunctionHandler<T> = (
   arg:
-    | { type: 'picking'; layer: PickingLayerType; fn: PickingDrawingFunction }
-    | { type: 'rendering'; layer: LayerType; fn: DrawingFunction }
+    | { type: 'picking'; layer: PickingLayerType; fn: PickingDrawingFunction<T> }
+    | { type: 'rendering'; layer: LayerType; fn: DrawingFunction<T> }
 ) => void;
 
-export type CanvasContextType = {
-  register: DrawingFunctionHandler;
-  unregister: DrawingFunctionHandler;
+export type CanvasContextType<T> = {
+  register: DrawingFunctionHandler<T>;
+  unregister: DrawingFunctionHandler<T>;
   captureCanvases: () => Promise<Blob>;
 };
 

@@ -5,9 +5,7 @@ import { MINUTE } from '../lib/consts';
 import { type DrawingFunction } from '../lib/types';
 import { computeVisibleTimeMarkers, getCrispLineCoordinate } from '../utils/canvas';
 import { BLACK_ALPHA_25, GREY_50 } from '../utils/colors';
-import {
-  MouseContext,
-} from '@osrd-project/ui-charts';
+import { MouseContext } from '@osrd-project/ui-charts';
 
 const TimeGraduations = () => {
   const { position, isHover } = useContext(MouseContext);
@@ -102,7 +100,7 @@ const TimeGraduations = () => {
         const labelY = spaceAxisSize - 50;
 
         // Label background
-        ctx.fillStyle = "#FFFFFF";
+        ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(labelX, labelY - fontSize - 2, textWidth + padding * 2, fontSize + 4);
 
         // Text

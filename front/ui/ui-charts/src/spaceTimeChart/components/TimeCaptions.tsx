@@ -142,8 +142,6 @@ export const TimeCaptions = () => {
             tickHeight = 8;
           } else if (mod % (30 * 60 * 1000) === 0) {
             tickHeight = 6;
-          } else if (mod % (15 * 60 * 1000) === 0) {
-            tickHeight = 4;
           }
 
           ctx.moveTo(timePixel, spaceAxisSize);

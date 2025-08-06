@@ -48,7 +48,7 @@ const ConflictsList = ({
       return enrichedConflicts;
     }
 
-    return enrichedConflicts.filter((conflict) => {
+    const filteredConflicts = enrichedConflicts.filter((conflict) => {
       if (
         selectedTrainId?.includes('paced_train_') ||
         selectedTrainId?.startsWith('indexedoccurrence_')
@@ -72,6 +72,58 @@ const ConflictsList = ({
       }
 
       return conflict.trainNames.includes(selectedTrainName);
+    });
+
+    // Reorganize train order in each conflict to show selected train first
+    return filteredConflicts.map((conflict) => {
+      const trainNames = [...conflict.trainNames];
+      const trainCategories = [...conflict.trainCategories];
+
+      let selectedTrainIndex = -1;
+
+      if (
+        selectedTrainId?.includes('paced_train_') ||
+        selectedTrainId?.startsWith('indexedoccurrence_')
+      ) {
+        selectedTrainIndex = trainNames.findIndex((trainName) => {
+          if (trainName.startsWith(`${selectedTrainName} `)) {
+            return true;
+          }
+          if (trainName === selectedTrainName) {
+            return true;
+          }
+          if (!Number.isNaN(Number(selectedTrainName)) && !Number.isNaN(Number(trainName))) {
+            const baseNumber = Number(selectedTrainName);
+            const occurrenceNumber = Number(trainName);
+            const isOccurrence =
+              (occurrenceNumber - baseNumber) % 2 === 0 && occurrenceNumber > baseNumber;
+            return isOccurrence;
+          }
+          return false;
+        });
+      } else {
+        selectedTrainIndex = trainNames.indexOf(selectedTrainName);
+      }
+
+      // If the selected train is found, move it to the front
+      if (selectedTrainIndex > 0) {
+        const trainNameToMove = trainNames[selectedTrainIndex];
+        const trainCategoryToMove = trainCategories[selectedTrainIndex];
+
+        // Remove the selected train from its current position
+        trainNames.splice(selectedTrainIndex, 1);
+        trainCategories.splice(selectedTrainIndex, 1);
+
+        // Add it to the front
+        trainNames.unshift(trainNameToMove);
+        trainCategories.unshift(trainCategoryToMove);
+      }
+
+      return {
+        ...conflict,
+        trainNames,
+        trainCategories,
+      };
     });
   }, [enrichedConflicts, showOnlySelectedTrain, selectedTrainName, selectedTrainId]);
 

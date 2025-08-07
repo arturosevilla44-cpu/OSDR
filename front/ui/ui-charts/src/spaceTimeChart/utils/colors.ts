@@ -5,6 +5,7 @@ import { type RGBAColor } from '../lib/types';
 const COLORS_TO_INDICES: Record<string, number> = {};
 const INDICES_TO_COLORS: Record<number, string> = {};
 
+export const WHITE_ALPHA_75 = '#ffffffbf';
 export const BLACK_ALPHA_25 = '#00000025';
 export const GREY_50 = '#797671';
 

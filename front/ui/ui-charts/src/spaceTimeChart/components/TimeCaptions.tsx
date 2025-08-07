@@ -4,6 +4,7 @@ import { useDraw } from '../hooks/useCanvas';
 import { HOUR, MINUTE } from '../lib/consts';
 import { type DrawingFunction } from '../lib/types';
 import { computeVisibleTimeMarkers, getCrispLineCoordinate } from '../utils/canvas';
+import { WHITE_ALPHA_75 } from '../utils/colors';
 
 const MARGIN = 100;
 const MINUTES_FORMATTER = (t: number) => `:${new Date(t).getMinutes().toString().padStart(2, '0')}`;
@@ -110,7 +111,7 @@ export const TimeCaptions = () => {
       // Render caption background:
       ctx.fillStyle = background;
       if (!swapAxis) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.fillStyle = WHITE_ALPHA_75;
         ctx.fillRect(0, 0, width, 24);
         ctx.fillStyle = background;
         ctx.fillRect(0, spaceAxisSize, timeAxisSize, captionSize);

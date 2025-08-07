@@ -1,6 +1,7 @@
 mod authz;
 mod documents;
 pub mod electrical_profiles;
+mod error;
 pub mod fonts;
 pub mod infra;
 mod layers;
@@ -83,7 +84,6 @@ use url::Url;
 use crate::ValkeyClient;
 use crate::client::get_app_version;
 use crate::error::Result;
-use crate::error::{self};
 use crate::generated_data;
 use crate::generated_data::speed_limit_tags_config::SpeedLimitTagIds;
 use crate::infra_cache::InfraCache;
@@ -131,7 +131,7 @@ editoast_common::schemas! {
     authz::schemas(),
     documents::schemas(),
     electrical_profiles::schemas(),
-    error::schemas(),
+    crate::error::schemas(),
     infra::schemas(),
     operation::schemas(),
     operational_studies::schemas(),

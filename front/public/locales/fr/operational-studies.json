@@ -59,6 +59,7 @@
       "filterWithSelectedTrain": "filtrer la liste avec le train sélectionné",
       "forTrainWithOneConflict": "pour {{trainName}} ({{count}} conflit)",
       "forTrainWithConflicts": "pour {{trainName}} ({{count}} conflits)",
+      "trainsInConflictTitle": "TRAIN(S) EN CONFLIT",
       "otherTrains": "+{{count}} autres",
       "toggleFilter": "Basculer le filtre des conflits"
     },

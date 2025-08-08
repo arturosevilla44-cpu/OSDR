@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useSubCategoryContext } from 'common/SubCategoryContext';
 import isMainCategory from 'modules/rollingStock/helpers/category';
 import { getTrainCategoryClassName } from 'modules/timetableItem/components/Timetable/utils';
+import OSRDTooltip from 'common/OSRDTooltip';
 
 import type { ConflictWithTrainNames } from '../types';
 
@@ -21,9 +22,11 @@ const ConflictCard = ({
   const { t } = useTranslation('operational-studies', { keyPrefix: 'main' });
   const [visibleTrains, setVisibleTrains] = useState<number[]>([]);
   const [showOthers, setShowOthers] = useState(false);
+  const [isOthersTooltipOpen, setIsOthersTooltipOpen] = useState(false);
 
   const initialVisibleTrains = [...Array(conflict.trainNames.length).keys()];
   const trainsContainerRef = useRef<HTMLDivElement>(null);
+  const othersTagRef = useRef<HTMLDivElement>(null);
 
   const start_time = formatToLocalTime(conflict.start_time);
   const end_time = formatToLocalTime(conflict.end_time);
@@ -84,7 +87,7 @@ const ConflictCard = ({
         </div>
       </div>
 
-      <div className="trains-name" ref={trainsContainerRef} title={conflict.trainNames.join(', ')}>
+      <div className="trains-name" ref={trainsContainerRef}>
         {conflict.trainNames.map((trainName, idx) => {
           const trainsToDisplay = visibleTrains.length === 0 ? initialVisibleTrains : visibleTrains;
 
@@ -114,10 +117,10 @@ const ConflictCard = ({
         {/* Show the "Others" card if there are more trains than visible */}
         {showOthers && (
           <div
+            ref={othersTagRef}
             className="train-name-card train-category-text-None other-trains"
-            title={conflict.trainNames
-              .filter((_, index) => !visibleTrains.includes(index))
-              .join(',\n')}
+            onMouseEnter={() => setIsOthersTooltipOpen(true)}
+            onMouseLeave={() => setIsOthersTooltipOpen(false)}
           >
             <span>
               {t('conflicts.otherTrains', {
@@ -125,6 +128,16 @@ const ConflictCard = ({
               })}
             </span>
           </div>
+        )}
+        {isOthersTooltipOpen && showOthers && (
+          <OSRDTooltip
+            containerRef={othersTagRef}
+            isOpen={isOthersTooltipOpen}
+            header={t('conflicts.trainsInConflictTitle')}
+            items={conflict.trainNames.filter((_, index) => !visibleTrains.includes(index))}
+            offsetRatio={{ top: 1.2 }}
+            reverseIfOverflow
+          />
         )}
       </div>
 

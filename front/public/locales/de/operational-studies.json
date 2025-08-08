@@ -47,6 +47,7 @@
       "filterWithSelectedTrain": "liste mit ausgewähltem Zug filtern",
       "forTrainWithOneConflict": "für {{trainName}} ({{count}} Konflikt)",
       "forTrainWithConflicts": "für {{trainName}} ({{count}} Konflikte)",
+      "trainsInConflictTitle": "ZUG(E) IM KONFLIKT",
       "otherTrains": "+{{count}} weitere",
       "toggleFilter": "Konfliktfilter umschalten"
     },

@@ -30,6 +30,9 @@
     .tooltip-item {
       margin-inline: 4px;
       margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
 }

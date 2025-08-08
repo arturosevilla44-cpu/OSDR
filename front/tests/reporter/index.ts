@@ -1,5 +1,4 @@
 import Convert from 'ansi-to-html';
-import stripAnsi from 'strip-ansi';
 
 /**
  * Converts an ANSI-formatted console message to safe HTML.
@@ -14,9 +13,9 @@ export function formatAnsiMessageToHtml(text: string): string {
   if (!text) return 'No message available';
 
   const converter = new Convert();
-  const cleanText = stripAnsi(text);
-  const htmlText = converter.toHtml(cleanText);
+  const htmlText = converter.toHtml(text);
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return htmlText.replace(/\n/g, '<br>');
 }
 

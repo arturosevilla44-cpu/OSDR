@@ -1,5 +1,4 @@
 import fs from 'fs';
-import https from 'https';
 
 import { formatDuration } from '.';
 import type { Artifact, GithubSummaryReport, ArtifactResponse } from './playwright-report-types';
@@ -25,37 +24,39 @@ const ICONS = {
   TARGET: '🎯',
 };
 
-function fetchArtifacts(repo: string, runId: string, token: string): Promise<ArtifactResponse> {
-  const url = `https://api.github.com/repos/${repo}/actions/runs/${runId}/artifacts`;
+async function fetchArtifacts(
+  repo: string,
+  runId: string,
+  token: string
+): Promise<ArtifactResponse> {
+  const [owner, repoName] = repo.split('/');
+  if (!owner || !repoName) {
+    throw new Error(`Invalid repository format: ${repo}`);
+  }
 
-  return new Promise((resolve, reject) => {
-    const req = https.get(
-      url,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'User-Agent': 'node.js',
-          Accept: 'application/vnd.github+json',
-        },
-      },
-      (res) => {
-        let data = '';
-        res.on('data', (chunk: Buffer) => {
-          data += chunk.toString();
-        });
-        res.on('end', () => {
-          try {
-            const parsed = JSON.parse(data) as ArtifactResponse;
-            resolve(parsed);
-          } catch {
-            reject(new Error('Failed to parse artifact response'));
-          }
-        });
-      }
-    );
+  const encodedOwner = encodeURIComponent(owner);
+  const encodedRepo = encodeURIComponent(repoName);
+  const encodedRunId = encodeURIComponent(runId);
 
-    req.on('error', reject);
+  const url = `https://api.github.com/repos/${encodedOwner}/${encodedRepo}/actions/runs/${encodedRunId}/artifacts`;
+
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'User-Agent': 'node.js',
+      Accept: 'application/vnd.github+json',
+    },
   });
+
+  if (!response.ok) {
+    throw new Error(`GitHub API request failed: ${response.status} ${response.statusText}`);
+  }
+
+  try {
+    return (await response.json()) as ArtifactResponse;
+  } catch {
+    throw new Error('Failed to parse artifact response');
+  }
 }
 
 function getArtifactIdByName(artifacts: Artifact[], name: string): string | null {

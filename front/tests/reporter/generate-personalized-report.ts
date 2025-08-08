@@ -41,10 +41,9 @@ class GenerateReport implements Reporter {
    */
   constructor(config?: Partial<ReporterOptions>) {
     this.reporterConfigOptions = {
-      outputFile: config?.outputFile ?? this.defaultOutputFile,
-      outputDir: config?.outputDir ?? this.defaultOutputDir,
+      outputFile: this.defaultOutputFile,
+      outputDir: this.defaultOutputDir,
       minimal: config?.minimal ?? false,
-      annotations: config?.annotations ?? false,
       testType: config?.testType ?? 'e2e',
     };
 
@@ -80,8 +79,6 @@ class GenerateReport implements Reporter {
     if (!fs.existsSync(outputDir)) {
       fs.mkdirSync(outputDir, { recursive: true });
     }
-
-    this.setOutputFilename(this.reporterConfigOptions.outputFile!);
   }
 
   /**
@@ -133,8 +130,8 @@ class GenerateReport implements Reporter {
 
   // Add detailed metadata to the test result: timestamps, logs, retries, suite path, etc.
   private enrichTestData(test: PersonalizedTest, testCase: TestCase, result: TestResult) {
-    test.start = GenerateReport.dateToUnix(result.startTime);
-    test.stop = GenerateReport.dateToUnix(result.startTime, result.duration);
+    test.start = GenerateReport.addDurationToDateAndConvertToUnix(result.startTime);
+    test.stop = GenerateReport.addDurationToDateAndConvertToUnix(result.startTime, result.duration);
     test.rawStatus = result.status;
     test.filePath = testCase.location.file;
     test.retries = result.retry;
@@ -154,13 +151,9 @@ class GenerateReport implements Reporter {
       test.browser = `${metadata.name ?? ''} ${metadata.version ?? ''}`.trim();
     }
 
-    test.stdout = result.stdout.map((item) =>
-      Buffer.isBuffer(item) ? item.toString() : String(item)
-    );
+    test.stdout = result.stdout.map((item) => item.toString());
 
-    test.stderr = result.stderr.map((item) =>
-      Buffer.isBuffer(item) ? item.toString() : String(item)
-    );
+    test.stderr = result.stderr.map((item) => item.toString());
   }
 
   // Update the overall test summary counts (passed, failed, etc.)
@@ -174,12 +167,6 @@ class GenerateReport implements Reporter {
     } else {
       summary.other += 1;
     }
-  }
-
-  private setOutputFilename(filename: string) {
-    this.reporterConfigOptions.outputFile = filename.endsWith('.json')
-      ? filename
-      : `${filename}.json`;
   }
 
   // Write the final report JSON to the configured output file.
@@ -231,7 +218,7 @@ class GenerateReport implements Reporter {
     }
   }
 
-  private static dateToUnix(start: Date, duration = 0): number {
+  private static addDurationToDateAndConvertToUnix(start: Date, duration = 0): number {
     return Math.floor(new Date(start).getTime() + duration) / 1000;
   }
 

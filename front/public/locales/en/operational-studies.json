@@ -59,6 +59,7 @@
       "filterWithSelectedTrain": "filter list with selected train",
       "forTrainWithOneConflict": "for {{trainName}} ({{count}} conflict)",
       "forTrainWithConflicts": "for {{trainName}} ({{count}} conflicts)",
+      "otherTrains": "+{{count}} others",
       "toggleFilter": "Toggle conflicts filter"
     },
     "conflictsCount_one": "1 conflict",

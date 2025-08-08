@@ -1,3 +1,5 @@
+import { useRef, useState, useLayoutEffect } from 'react';
+
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 
@@ -17,11 +19,48 @@ const ConflictCard = ({
   onConflictClick: (conflict: ConflictWithTrainNames) => void;
 }) => {
   const { t } = useTranslation('operational-studies', { keyPrefix: 'main' });
+  const [visibleTrains, setVisibleTrains] = useState<number[]>([]);
+  const [showOthers, setShowOthers] = useState(false);
+
+  const initialVisibleTrains = [...Array(conflict.trainNames.length).keys()];
+  const trainsContainerRef = useRef<HTMLDivElement>(null);
+
   const start_time = formatToLocalTime(conflict.start_time);
   const end_time = formatToLocalTime(conflict.end_time);
   const start_date = dayjs(conflict.start_time).format('DD/MM/YYYY');
 
   const subCategories = useSubCategoryContext();
+
+  useLayoutEffect(() => {
+    if (!trainsContainerRef.current) return;
+
+    const container = trainsContainerRef.current;
+    const trainCardElements = container.querySelectorAll('.train-name-card:not(.other-trains)');
+    const visibleTrainIndices: number[] = [];
+
+    trainCardElements.forEach((cardElement, trainIndex) => {
+      const trainCardElement = cardElement as HTMLElement;
+
+      const trainCardBounds = trainCardElement.getBoundingClientRect();
+      const containerBounds = container.getBoundingClientRect();
+
+      // Check if the train card is fully visible within the container
+      const isHorizontallyVisible =
+        trainCardBounds.right <= containerBounds.right &&
+        trainCardBounds.left >= containerBounds.left;
+      const isVerticallyVisible =
+        trainCardBounds.bottom <= containerBounds.bottom &&
+        trainCardBounds.top >= containerBounds.top;
+      const isTrainCardFullyVisible = isHorizontallyVisible && isVerticallyVisible;
+
+      if (isTrainCardFullyVisible) {
+        visibleTrainIndices.push(trainIndex);
+      }
+    });
+
+    setVisibleTrains(visibleTrainIndices);
+    setShowOthers(visibleTrainIndices.length < conflict.trainNames.length);
+  }, [conflict.trainNames]);
 
   return (
     <div
@@ -45,8 +84,13 @@ const ConflictCard = ({
         </div>
       </div>
 
-      <div className="trains-name" title={conflict.trainNames.join(', ')}>
+      <div className="trains-name" ref={trainsContainerRef} title={conflict.trainNames.join(', ')}>
         {conflict.trainNames.map((trainName, idx) => {
+          const trainsToDisplay = visibleTrains.length === 0 ? initialVisibleTrains : visibleTrains;
+
+          if (!trainsToDisplay.includes(idx)) {
+            return null;
+          }
           const category = conflict.trainCategories[idx];
 
           const currentSubCategory =
@@ -67,6 +111,21 @@ const ConflictCard = ({
             </div>
           );
         })}
+        {/* Show the "Others" card if there are more trains than visible */}
+        {showOthers && (
+          <div
+            className="train-name-card train-category-text-None other-trains"
+            title={conflict.trainNames
+              .filter((_, index) => !visibleTrains.includes(index))
+              .join(',\n')}
+          >
+            <span>
+              {t('conflicts.otherTrains', {
+                count: conflict.trainNames.length - visibleTrains.length,
+              })}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="conflict-separator" />

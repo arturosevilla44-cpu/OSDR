@@ -519,12 +519,8 @@ fun findStopPositionOnNextSignalConsideringRollingStock(
     // point (waypointBlock) position
     val maxTailOffset = waypointBlock.offset.distance + rollingStockLength.meters
 
-    // If there is no signal in the block after the operational point (waypointBlock), we consider
-    // the end of the block as the new stop position
-    val nextSignalPosition =
-        findNextSignalPositionFromBlockOffset(infra, waypointBlock.edge, waypointBlock.offset)
-    val maxHeadOffset =
-        nextSignalPosition?.distance ?: infra.blockInfra.getBlockLength(waypointBlock.edge).distance
+    // Can't go further than the end of the block, which is delimited by a block-delimiting signal
+    val maxHeadOffset = infra.blockInfra.getBlockLength(waypointBlock.edge).distance
 
     return PathfindingEdgeLocationId(waypointBlock.edge, Offset(min(maxTailOffset, maxHeadOffset)))
 }

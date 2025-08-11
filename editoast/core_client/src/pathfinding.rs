@@ -36,7 +36,7 @@ pub struct PathfindingRequest {
     pub speed_limit_tag: Option<String>,
     /// Stops the train at a new stop position: near next signal,
     /// staying in the same block and keeping the tail on the initial position
-    pub stops_at_next_signal: bool,
+    pub stops_at_next_signal: Option<bool>,
 }
 
 #[editoast_derive::openapi_schema]

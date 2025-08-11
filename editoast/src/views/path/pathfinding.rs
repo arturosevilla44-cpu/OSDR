@@ -70,7 +70,7 @@ pub(in crate::views) struct PathfindingInput {
     speed_limit_tag: Option<String>,
     /// Stops the train at a new stop position: near next signal,
     /// staying in the same block and keeping the tail on the initial position
-    stops_at_next_signal: bool,
+    stops_at_next_signal: Option<bool>,
 }
 
 impl PathfindingInput {
@@ -392,7 +392,7 @@ fn build_pathfinding_request(
         rolling_stock_maximum_speed: pathfinding_input.rolling_stock_maximum_speed.0,
         rolling_stock_length: pathfinding_input.rolling_stock_length.0,
         speed_limit_tag: pathfinding_input.speed_limit_tag.clone(),
-        stops_at_next_signal: pathfinding_input.stops_at_next_signal,
+        stops_at_next_signal: pathfinding_input.stops_at_next_signal.clone(),
     })
 }
 
@@ -475,7 +475,7 @@ pub async fn pathfinding_from_train_batch<T: TrainScheduleLike>(
                 .map(|item| item.location.clone())
                 .collect(),
             speed_limit_tag: train_schedule.speed_limit_tag().cloned(),
-            stops_at_next_signal: train_schedule.options().stops_at_next_signal(),
+            stops_at_next_signal: Some(train_schedule.options().stops_at_next_signal()),
         };
         to_compute.push(path_input);
         to_compute_index.push(index);
@@ -546,8 +546,7 @@ pub mod tests {
                 "rolling_stock_supported_electrifications":[],
                 "rolling_stock_supported_signaling_systems":["BAL","BAPR"],
                 "rolling_stock_maximum_speed":22.00,
-                "rolling_stock_length":26.00,
-                "stops_at_next_signal":false
+                "rolling_stock_length":26.00
             }));
 
         let pathfinding_result: PathfindingResult =
@@ -579,8 +578,7 @@ pub mod tests {
                 "rolling_stock_supported_electrifications":[],
                 "rolling_stock_supported_signaling_systems":["BAL","BAPR"],
                 "rolling_stock_maximum_speed":22.00,
-                "rolling_stock_length":26.00,
-                "stops_at_next_signal":false
+                "rolling_stock_length":26.00
             }));
 
         let pathfinding_result: PathfindingResult =
@@ -625,8 +623,7 @@ pub mod tests {
                 "rolling_stock_supported_electrifications":[],
                 "rolling_stock_supported_signaling_systems":["BAL","BAPR"],
                 "rolling_stock_maximum_speed":22.00,
-                "rolling_stock_length":26.00,
-                "stops_at_next_signal":false
+                "rolling_stock_length":26.00
             }));
 
         let pathfinding_result: PathfindingResult =
@@ -688,8 +685,7 @@ pub mod tests {
                 "rolling_stock_supported_electrifications":[],
                 "rolling_stock_supported_signaling_systems":["BAL","BAPR"],
                 "rolling_stock_maximum_speed":22.00,
-                "rolling_stock_length":26.00,
-                "stops_at_next_signal":false
+                "rolling_stock_length":26.00
             }));
 
         let pathfinding_result: PathfindingResult =

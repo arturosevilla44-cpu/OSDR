@@ -3455,7 +3455,7 @@ export type PathfindingInput = {
   speed_limit_tag?: string | null;
   /** Stops the train at a new stop position: near next signal,
     staying in the same block and keeping the tail on the initial position */
-  stops_at_next_signal: boolean;
+  stops_at_next_signal?: boolean | null;
 };
 export type RoutePath = {
   switches_directions: (string & string)[][];

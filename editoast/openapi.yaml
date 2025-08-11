@@ -10768,7 +10768,6 @@ components:
       - path_items
       - rolling_stock_maximum_speed
       - rolling_stock_length
-      - stops_at_next_signal
       properties:
         path_items:
           type: array
@@ -10809,6 +10808,7 @@ components:
           description: |-
             Stops the train at a new stop position: near next signal,
             staying in the same block and keeping the tail on the initial position
+          nullable: true
     PathfindingInputError:
       oneOf:
       - type: object

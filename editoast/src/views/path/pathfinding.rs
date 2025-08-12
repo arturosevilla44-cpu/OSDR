@@ -392,7 +392,7 @@ fn build_pathfinding_request(
         rolling_stock_maximum_speed: pathfinding_input.rolling_stock_maximum_speed.0,
         rolling_stock_length: pathfinding_input.rolling_stock_length.0,
         speed_limit_tag: pathfinding_input.speed_limit_tag.clone(),
-        stops_at_end_of_block: pathfinding_input.stops_at_end_of_block.clone(),
+        stops_at_end_of_block: pathfinding_input.stops_at_end_of_block,
     })
 }
 

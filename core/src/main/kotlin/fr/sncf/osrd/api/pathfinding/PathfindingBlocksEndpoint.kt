@@ -516,10 +516,10 @@ fun findStopPositionAtEndOfBlockConsideringRollingStock(
 ): PathfindingEdgeLocationId<Block> {
     // To ensure that the tail of the rolling stock is not further than the initial operational
     // point (waypointBlock) position
-    val maxTailOffset = waypointBlock.offset.distance + rollingStockLength.meters
+    val maxTailOffset = waypointBlock.offset + rollingStockLength.meters
 
     // Can't go further than the end of the block, which is delimited by a block-delimiting signal
-    val maxHeadOffset = infra.blockInfra.getBlockLength(waypointBlock.edge).distance
+    val maxHeadOffset = infra.blockInfra.getBlockLength(waypointBlock.edge)
 
-    return PathfindingEdgeLocationId(waypointBlock.edge, Offset(min(maxTailOffset, maxHeadOffset)))
+    return PathfindingEdgeLocationId(waypointBlock.edge, Offset.min(maxTailOffset, maxHeadOffset))
 }

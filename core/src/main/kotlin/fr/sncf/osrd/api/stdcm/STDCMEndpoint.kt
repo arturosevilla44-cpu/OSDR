@@ -2,7 +2,7 @@ package fr.sncf.osrd.api.stdcm
 
 import com.google.common.collect.ImmutableRangeMap
 import fr.sncf.osrd.api.*
-import fr.sncf.osrd.api.pathfinding.findStopPositionOnNextSignalConsideringRollingStock
+import fr.sncf.osrd.api.pathfinding.findStopPositionAtEndOfBlockConsideringRollingStock
 import fr.sncf.osrd.api.pathfinding.findWaypointBlocks
 import fr.sncf.osrd.api.pathfinding.hasDuplicateTracks
 import fr.sncf.osrd.api.pathfinding.runPathfindingBlockPostProcessing
@@ -345,7 +345,7 @@ private fun parseSteps(
             STDCMStep(
                 if (index != 0 && index != pathItems.size - 1) {
                     findWaypointBlocks(infra, it.locations).map { waypointBlock ->
-                        findStopPositionOnNextSignalConsideringRollingStock(
+                        findStopPositionAtEndOfBlockConsideringRollingStock(
                             waypointBlock,
                             rollingStockLength,
                             infra,

@@ -151,7 +151,7 @@ class PathfindingTest : ApiTest() {
                     infra = "tiny_infra/infra.json",
                     expectedVersion = 1,
                     pathItems = waypoints,
-                    stopsAtNextSignal = false,
+                    stopsAtEndOfBlock = false,
                 )
             )
         val unconstrainedRawResponse =
@@ -175,7 +175,7 @@ class PathfindingTest : ApiTest() {
                     infra = "tiny_infra/infra.json",
                     expectedVersion = 1,
                     pathItems = waypoints,
-                    stopsAtNextSignal = false,
+                    stopsAtEndOfBlock = false,
                 )
             )
         val rawResponse =
@@ -224,7 +224,7 @@ class PathfindingTest : ApiTest() {
                     infra = "small_infra/infra.json",
                     expectedVersion = 1,
                     pathItems = waypoints,
-                    stopsAtNextSignal = false,
+                    stopsAtEndOfBlock = false,
                 )
             )
         val unconstrainedRawResponse =
@@ -248,7 +248,7 @@ class PathfindingTest : ApiTest() {
                     infra = "small_infra/infra.json",
                     expectedVersion = 1,
                     pathItems = waypoints,
-                    stopsAtNextSignal = false,
+                    stopsAtEndOfBlock = false,
                 )
             )
         val rawResponse =
@@ -628,7 +628,7 @@ class PathfindingTest : ApiTest() {
     }
 }
 
-class PathfindingV2stopsAtNextSignal : ApiTest() {
+class PathfindingV2StopsAtEndOfBlock : ApiTest() {
     private lateinit var waypoints: List<List<TrackLocation>>
     private val startStopDistance = 0.meters
     private val firstIntermediateStopDistance = 12050.meters
@@ -663,7 +663,7 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
     private fun createPathfindingBlockRequest(
         pathItems: List<List<TrackLocation>>,
         rollingStockLength: Double,
-        stopsAtNextSignal: Boolean,
+        stopsAtEndOfBlock: Boolean,
     ): PathfindingBlockRequest {
         return PathfindingBlockRequest(
             rollingStockLoadingGauge = RJSLoadingGaugeType.G1,
@@ -676,7 +676,7 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
             infra = "small_infra/infra.json",
             expectedVersion = 1,
             pathItems = pathItems,
-            stopsAtNextSignal = stopsAtNextSignal,
+            stopsAtEndOfBlock = stopsAtEndOfBlock,
         )
     }
 
@@ -692,10 +692,10 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
     }
 
     @Test
-    fun nonStopsAtNextSignalTest() {
+    fun nonStopsAtEndOfBlockTest() {
         // Stops are not moved - nothing to do here
 
-        val nonStopsAtNextSignalParsed =
+        val nonStopsAtEndOfBlockParsed =
             pathfindingRequest(
                 pathfindingRequestAdapter.toJson(
                     createPathfindingBlockRequest(waypoints, longRollingStockLength, false)
@@ -703,24 +703,24 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
                 infraManager,
             )
 
-        assertEquals(4, nonStopsAtNextSignalParsed.pathItemPositions.size)
-        assertEquals(startStopDistance, nonStopsAtNextSignalParsed.pathItemPositions[0].distance)
+        assertEquals(4, nonStopsAtEndOfBlockParsed.pathItemPositions.size)
+        assertEquals(startStopDistance, nonStopsAtEndOfBlockParsed.pathItemPositions[0].distance)
         assertEquals(
             firstIntermediateStopDistance,
-            nonStopsAtNextSignalParsed.pathItemPositions[1].distance,
+            nonStopsAtEndOfBlockParsed.pathItemPositions[1].distance,
         )
         assertEquals(
             secondIntermediateStopDistance,
-            nonStopsAtNextSignalParsed.pathItemPositions[2].distance,
+            nonStopsAtEndOfBlockParsed.pathItemPositions[2].distance,
         )
-        assertEquals(finalStopDistance, nonStopsAtNextSignalParsed.pathItemPositions[3].distance)
+        assertEquals(finalStopDistance, nonStopsAtEndOfBlockParsed.pathItemPositions[3].distance)
     }
 
     @Test
-    fun reversedNonStopsAtNextSignalTest() {
+    fun reversedNonStopsAtEndOfBlockTest() {
         // Stops are not moved - nothing to do here
 
-        val reversedStopsAtNextSignalParsed =
+        val reversedStopsAtEndOfBlockParsed =
             pathfindingRequest(
                 pathfindingRequestAdapter.toJson(
                     createPathfindingBlockRequest(
@@ -732,28 +732,28 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
                 infraManager,
             )
 
-        assertEquals(4, reversedStopsAtNextSignalParsed.pathItemPositions.size)
+        assertEquals(4, reversedStopsAtEndOfBlockParsed.pathItemPositions.size)
         assertEquals(
             startStopDistance,
-            reversedStopsAtNextSignalParsed.pathItemPositions[0].distance,
+            reversedStopsAtEndOfBlockParsed.pathItemPositions[0].distance,
         )
         assertEquals(
             reversedFirstIntermediateStopDistance,
-            reversedStopsAtNextSignalParsed.pathItemPositions[1].distance,
+            reversedStopsAtEndOfBlockParsed.pathItemPositions[1].distance,
         )
         assertEquals(
             reversedSecondIntermediateStopDistance,
-            reversedStopsAtNextSignalParsed.pathItemPositions[2].distance,
+            reversedStopsAtEndOfBlockParsed.pathItemPositions[2].distance,
         )
         assertEquals(
             finalStopDistance,
-            reversedStopsAtNextSignalParsed.pathItemPositions[3].distance,
+            reversedStopsAtEndOfBlockParsed.pathItemPositions[3].distance,
         )
     }
 
     @Test
     fun shortTrainTest() {
-        // Only intermediate stops are moved to the next signal
+        // Only intermediate stops are moved to the end of their block
         val recalculatedFirstIntermediateStopDistance =
             firstIntermediateStopDistance + shortRollingStockLength.meters
         val recalculatedSecondIntermediateStopDistance =
@@ -782,7 +782,7 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
 
     @Test
     fun reversedShortTrainTest() {
-        // Only intermediate stops are moved to the next signal
+        // Only intermediate stops are moved to the end of their block
         val recalculatedFirstIntermediateStopDistance =
             reversedFirstIntermediateStopDistance + shortRollingStockLength.meters
         val recalculatedSecondIntermediateStopDistance =
@@ -815,14 +815,15 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
 
     @Test
     fun longTrainTest() {
-        // Only intermediate stops are moved to the next signal
+        // Only intermediate stops are moved to the end of their block
         val recalculatedFirstIntermediateStopDistance =
             firstIntermediateStopDistance + longRollingStockLength.meters
-        // The second intermediate stop is moved to the next signal, but the distance available is
-        // less than the length of the train, so it is moved to the end of the block (next signal is
-        // id "SD0_9", 17.5 meters after the second intermediate stop)
+        // The second intermediate stop is moved to the next block-delimiting signal, but the
+        // distance available is less than the length of the train, so it is moved to the end of the
+        // block (at the "DD0_9" detector's position, 37.5 meters after the second intermediate
+        // stop)
         val recalculatedSecondIntermediateStopDistance =
-            secondIntermediateStopDistance + 17.5.meters
+            secondIntermediateStopDistance + 37.5.meters
 
         val longTrainParsed =
             pathfindingRequest(
@@ -847,7 +848,7 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
 
     @Test
     fun reversedLongTrainTest() {
-        // Only intermediate stops are moved to the next signal
+        // Only intermediate stops are moved to the end of their block
         val recalculatedFirstIntermediateStopDistance =
             reversedFirstIntermediateStopDistance + longRollingStockLength.meters
         val recalculatedSecondIntermediateStopDistance =

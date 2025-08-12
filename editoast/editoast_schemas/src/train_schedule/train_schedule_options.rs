@@ -17,7 +17,7 @@ pub struct TrainScheduleOptions {
 
     #[educe(Default = false)]
     #[serde(default)]
-    pub stops_at_next_signal: bool,
+    pub stops_at_end_of_block: bool,
 }
 
 fn default_use_electrical_profiles() -> bool {
@@ -29,7 +29,7 @@ fn default_use_speed_limits_for_simulation() -> bool {
 }
 
 impl TrainScheduleOptions {
-    pub fn stops_at_next_signal(&self) -> bool {
-        self.stops_at_next_signal
+    pub fn stops_at_end_of_block(&self) -> bool {
+        self.stops_at_end_of_block
     }
 }

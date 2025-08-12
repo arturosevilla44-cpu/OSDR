@@ -4,7 +4,6 @@ import fr.sncf.osrd.api.ExceptionHandler
 import fr.sncf.osrd.api.FullInfra
 import fr.sncf.osrd.api.InfraProvider
 import fr.sncf.osrd.api.TrackLocation
-import fr.sncf.osrd.api.pathfinding.*
 import fr.sncf.osrd.graph.*
 import fr.sncf.osrd.pathfinding.*
 import fr.sncf.osrd.pathfinding.Pathfinding.EdgeLocation
@@ -22,7 +21,6 @@ import fr.sncf.osrd.stdcm.STDCMStep
 import fr.sncf.osrd.stdcm.graph.extendLookaheadUntil
 import fr.sncf.osrd.stdcm.infra_exploration.initInfraExplorer
 import fr.sncf.osrd.utils.*
-import fr.sncf.osrd.utils.indexing.*
 import fr.sncf.osrd.utils.units.Distance.Companion.min
 import fr.sncf.osrd.utils.units.Length
 import fr.sncf.osrd.utils.units.Offset
@@ -111,13 +109,13 @@ fun runPathfinding(infra: FullInfra, request: PathfindingBlockRequest): Pathfind
             for (waypoint in step) {
                 val waypointBlocks = findWaypointBlocks(infra, waypoint, direction)
                 if (
-                    request.stopsAtNextSignal &&
+                    request.stopsAtEndOfBlock &&
                         stepIndex != 0 &&
                         stepIndex != request.pathItems.size - 1
                 ) {
                     allStarts.addAll(
                         waypointBlocks.map {
-                            findStopPositionOnNextSignalConsideringRollingStock(
+                            findStopPositionAtEndOfBlockConsideringRollingStock(
                                 it,
                                 request.rollingStockLength,
                                 infra,
@@ -507,10 +505,11 @@ private fun makeHeuristicsForPathfindingEdges(
 
 /**
  * Given a waypoint block (initial position of a train stop), returns the new stop position of a
- * train: next signal, with the constraints of staying in the same block and keeping the tail of the
- * train on the initial position (waypointBlock). Note that nodes of the infra are not considered.
+ * train: end of current block, with the constraints of staying in the same block and keeping the
+ * tail of the train on the initial position (waypointBlock). Note that nodes of the infra are not
+ * considered.
  */
-fun findStopPositionOnNextSignalConsideringRollingStock(
+fun findStopPositionAtEndOfBlockConsideringRollingStock(
     waypointBlock: PathfindingEdgeLocationId<Block>,
     rollingStockLength: Double,
     infra: FullInfra,
@@ -523,13 +522,4 @@ fun findStopPositionOnNextSignalConsideringRollingStock(
     val maxHeadOffset = infra.blockInfra.getBlockLength(waypointBlock.edge).distance
 
     return PathfindingEdgeLocationId(waypointBlock.edge, Offset(min(maxTailOffset, maxHeadOffset)))
-}
-
-private fun findNextSignalPositionFromBlockOffset(
-    infra: FullInfra,
-    blockId: BlockId,
-    blockOffset: Offset<Block>,
-): Offset<Block>? {
-    val signalsPositions = infra.blockInfra.getSignalsPositions(blockId)
-    return signalsPositions.firstOrNull { it.distance >= blockOffset.distance }
 }

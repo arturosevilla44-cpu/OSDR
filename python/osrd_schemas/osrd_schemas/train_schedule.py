@@ -201,7 +201,7 @@ class TrainScheduleOptions(BaseModel):
     - `use_electrical_profiles` : use the electrical profiles for the standalone simulation
     - `use_speed_limits_for_simulation` : use the speed limits coming from the infrastructure for
        the standalone simulation
-    - `stops_at_next_signal` : stops the train at the next signal instead of on the waypoint
+    - `stops_at_end_of_block` : stops the train at the next block-delimiting signal instead of on the waypoint
 
     """
 
@@ -213,9 +213,9 @@ class TrainScheduleOptions(BaseModel):
         default=True,
         description="If false, the speed limits of the infrastructure are ignored in the standalone simulation",
     )
-    stops_at_next_signal: bool = Field(
+    stops_at_end_of_block: bool = Field(
         default=False,
-        description="If true, the train will stop at a new stop position: near next signal, \
+        description="If true, the train will stop at a new stop position: near next block-delimiting signal, \
         staying in the same block and keeping the tail on the initial position",
     )
 

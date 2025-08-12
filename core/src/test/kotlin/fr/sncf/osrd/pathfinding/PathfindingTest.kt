@@ -151,7 +151,6 @@ class PathfindingTest : ApiTest() {
                     infra = "tiny_infra/infra.json",
                     expectedVersion = 1,
                     pathItems = waypoints,
-                    stopsAtEndOfBlock = false,
                 )
             )
         val unconstrainedRawResponse =
@@ -175,7 +174,6 @@ class PathfindingTest : ApiTest() {
                     infra = "tiny_infra/infra.json",
                     expectedVersion = 1,
                     pathItems = waypoints,
-                    stopsAtEndOfBlock = false,
                 )
             )
         val rawResponse =
@@ -224,7 +222,6 @@ class PathfindingTest : ApiTest() {
                     infra = "small_infra/infra.json",
                     expectedVersion = 1,
                     pathItems = waypoints,
-                    stopsAtEndOfBlock = false,
                 )
             )
         val unconstrainedRawResponse =
@@ -248,7 +245,6 @@ class PathfindingTest : ApiTest() {
                     infra = "small_infra/infra.json",
                     expectedVersion = 1,
                     pathItems = waypoints,
-                    stopsAtEndOfBlock = false,
                 )
             )
         val rawResponse =

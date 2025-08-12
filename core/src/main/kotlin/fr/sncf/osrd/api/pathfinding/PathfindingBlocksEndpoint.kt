@@ -109,7 +109,7 @@ fun runPathfinding(infra: FullInfra, request: PathfindingBlockRequest): Pathfind
             for (waypoint in step) {
                 val waypointBlocks = findWaypointBlocks(infra, waypoint, direction)
                 if (
-                    request.stopsAtEndOfBlock &&
+                    request.stopsAtEndOfBlock == true &&
                         stepIndex != 0 &&
                         stepIndex != request.pathItems.size - 1
                 ) {

@@ -274,7 +274,7 @@ def west_to_south_east_path(
                 "ETCS_LEVEL2",
             ],
             "rolling_stock_maximum_speed": 200,
-            "rolling_stock_length": 100000
+            "rolling_stock_length": 100000,
         },
     )
     yield TrainPath(**response.json())

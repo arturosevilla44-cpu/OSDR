@@ -656,7 +656,7 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
                 listOf(startWaypoint),
                 listOf(firstIntermediateWaypoint),
                 listOf(secondIntermediateWaypoint),
-                listOf(endWaypoint)
+                listOf(endWaypoint),
             )
     }
 
@@ -682,7 +682,7 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
 
     private fun pathfindingRequest(
         requestBody: String,
-        infraManager: InfraManager
+        infraManager: InfraManager,
     ): PathfindingBlockSuccess {
         val rawResponse =
             PathfindingBlocksEndpoint(infraManager)
@@ -700,18 +700,18 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
                 pathfindingRequestAdapter.toJson(
                     createPathfindingBlockRequest(waypoints, longRollingStockLength, false)
                 ),
-                infraManager
+                infraManager,
             )
 
         assertEquals(4, nonStopsAtNextSignalParsed.pathItemPositions.size)
         assertEquals(startStopDistance, nonStopsAtNextSignalParsed.pathItemPositions[0].distance)
         assertEquals(
             firstIntermediateStopDistance,
-            nonStopsAtNextSignalParsed.pathItemPositions[1].distance
+            nonStopsAtNextSignalParsed.pathItemPositions[1].distance,
         )
         assertEquals(
             secondIntermediateStopDistance,
-            nonStopsAtNextSignalParsed.pathItemPositions[2].distance
+            nonStopsAtNextSignalParsed.pathItemPositions[2].distance,
         )
         assertEquals(finalStopDistance, nonStopsAtNextSignalParsed.pathItemPositions[3].distance)
     }
@@ -726,28 +726,28 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
                     createPathfindingBlockRequest(
                         waypoints.reversed(),
                         longRollingStockLength,
-                        false
+                        false,
                     )
                 ),
-                infraManager
+                infraManager,
             )
 
         assertEquals(4, reversedStopsAtNextSignalParsed.pathItemPositions.size)
         assertEquals(
             startStopDistance,
-            reversedStopsAtNextSignalParsed.pathItemPositions[0].distance
+            reversedStopsAtNextSignalParsed.pathItemPositions[0].distance,
         )
         assertEquals(
             reversedFirstIntermediateStopDistance,
-            reversedStopsAtNextSignalParsed.pathItemPositions[1].distance
+            reversedStopsAtNextSignalParsed.pathItemPositions[1].distance,
         )
         assertEquals(
             reversedSecondIntermediateStopDistance,
-            reversedStopsAtNextSignalParsed.pathItemPositions[2].distance
+            reversedStopsAtNextSignalParsed.pathItemPositions[2].distance,
         )
         assertEquals(
             finalStopDistance,
-            reversedStopsAtNextSignalParsed.pathItemPositions[3].distance
+            reversedStopsAtNextSignalParsed.pathItemPositions[3].distance,
         )
     }
 
@@ -764,18 +764,18 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
                 pathfindingRequestAdapter.toJson(
                     createPathfindingBlockRequest(waypoints, shortRollingStockLength, true)
                 ),
-                infraManager
+                infraManager,
             )
 
         assertEquals(4, shortTrainParsed.pathItemPositions.size)
         assertEquals(startStopDistance, shortTrainParsed.pathItemPositions[0].distance)
         assertEquals(
             recalculatedFirstIntermediateStopDistance,
-            shortTrainParsed.pathItemPositions[1].distance
+            shortTrainParsed.pathItemPositions[1].distance,
         )
         assertEquals(
             recalculatedSecondIntermediateStopDistance,
-            shortTrainParsed.pathItemPositions[2].distance
+            shortTrainParsed.pathItemPositions[2].distance,
         )
         assertEquals(finalStopDistance, shortTrainParsed.pathItemPositions[3].distance)
     }
@@ -794,21 +794,21 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
                     createPathfindingBlockRequest(
                         waypoints.reversed(),
                         shortRollingStockLength,
-                        true
+                        true,
                     )
                 ),
-                infraManager
+                infraManager,
             )
 
         assertEquals(4, reversedShortTrainParsed.pathItemPositions.size)
         assertEquals(startStopDistance, reversedShortTrainParsed.pathItemPositions[0].distance)
         assertEquals(
             recalculatedFirstIntermediateStopDistance,
-            reversedShortTrainParsed.pathItemPositions[1].distance
+            reversedShortTrainParsed.pathItemPositions[1].distance,
         )
         assertEquals(
             recalculatedSecondIntermediateStopDistance,
-            reversedShortTrainParsed.pathItemPositions[2].distance
+            reversedShortTrainParsed.pathItemPositions[2].distance,
         )
         assertEquals(finalStopDistance, reversedShortTrainParsed.pathItemPositions[3].distance)
     }
@@ -829,18 +829,18 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
                 pathfindingRequestAdapter.toJson(
                     createPathfindingBlockRequest(waypoints, longRollingStockLength, true)
                 ),
-                infraManager
+                infraManager,
             )
 
         assertEquals(4, longTrainParsed.pathItemPositions.size)
         assertEquals(startStopDistance, longTrainParsed.pathItemPositions[0].distance)
         assertEquals(
             recalculatedFirstIntermediateStopDistance,
-            longTrainParsed.pathItemPositions[1].distance
+            longTrainParsed.pathItemPositions[1].distance,
         )
         assertEquals(
             recalculatedSecondIntermediateStopDistance,
-            longTrainParsed.pathItemPositions[2].distance
+            longTrainParsed.pathItemPositions[2].distance,
         )
         assertEquals(finalStopDistance, longTrainParsed.pathItemPositions[3].distance)
     }
@@ -859,21 +859,21 @@ class PathfindingV2stopsAtNextSignal : ApiTest() {
                     createPathfindingBlockRequest(
                         waypoints.reversed(),
                         longRollingStockLength,
-                        true
+                        true,
                     )
                 ),
-                infraManager
+                infraManager,
             )
 
         assertEquals(4, reversedLongTrainParsed.pathItemPositions.size)
         assertEquals(startStopDistance, reversedLongTrainParsed.pathItemPositions[0].distance)
         assertEquals(
             recalculatedFirstIntermediateStopDistance,
-            reversedLongTrainParsed.pathItemPositions[1].distance
+            reversedLongTrainParsed.pathItemPositions[1].distance,
         )
         assertEquals(
             recalculatedSecondIntermediateStopDistance,
-            reversedLongTrainParsed.pathItemPositions[2].distance
+            reversedLongTrainParsed.pathItemPositions[2].distance,
         )
         assertEquals(finalStopDistance, reversedLongTrainParsed.pathItemPositions[3].distance)
     }

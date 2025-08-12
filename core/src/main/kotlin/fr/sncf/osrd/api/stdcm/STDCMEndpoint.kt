@@ -348,7 +348,7 @@ private fun parseSteps(
                         findStopPositionOnNextSignalConsideringRollingStock(
                             waypointBlock,
                             rollingStockLength,
-                            infra
+                            infra,
                         )
                     }
                 } else {

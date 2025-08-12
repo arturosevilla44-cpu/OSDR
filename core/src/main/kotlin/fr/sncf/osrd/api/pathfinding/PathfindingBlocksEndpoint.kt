@@ -120,7 +120,7 @@ fun runPathfinding(infra: FullInfra, request: PathfindingBlockRequest): Pathfind
                             findStopPositionOnNextSignalConsideringRollingStock(
                                 it,
                                 request.rollingStockLength,
-                                infra
+                                infra,
                             )
                         }
                     )
@@ -513,7 +513,7 @@ private fun makeHeuristicsForPathfindingEdges(
 fun findStopPositionOnNextSignalConsideringRollingStock(
     waypointBlock: PathfindingEdgeLocationId<Block>,
     rollingStockLength: Double,
-    infra: FullInfra
+    infra: FullInfra,
 ): PathfindingEdgeLocationId<Block> {
     // To ensure that the tail of the rolling stock is not further than the initial operational
     // point (waypointBlock) position
@@ -528,7 +528,7 @@ fun findStopPositionOnNextSignalConsideringRollingStock(
 private fun findNextSignalPositionFromBlockOffset(
     infra: FullInfra,
     blockId: BlockId,
-    blockOffset: Offset<Block>
+    blockOffset: Offset<Block>,
 ): Offset<Block>? {
     val signalsPositions = infra.blockInfra.getSignalsPositions(blockId)
     return signalsPositions.firstOrNull { it.distance >= blockOffset.distance }

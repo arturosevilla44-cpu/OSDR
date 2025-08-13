@@ -19,20 +19,13 @@ import {
   isPointPickingElement,
   usePaths,
   isInteractiveWaypoint,
-  TrackOccupancyCanvas,
-  TrackOccupancyManchette,
-  WaypointComponent,
   type Track,
   type OccupancyZone,
-  TRACK_HEIGHT_CONTAINER,
-  DEFAULT_THEME,
-  BASE_WAYPOINT_HEIGHT,
   isOccupancyPickingElement,
 } from '@osrd-project/ui-charts';
 import { Slider } from '@osrd-project/ui-core';
 import { Sliders, Iterations, ZoomIn } from '@osrd-project/ui-icons';
 import cx from 'classnames';
-import { keyBy, sortBy } from 'lodash';
 import { createPortal } from 'react-dom';
 
 import upward from 'assets/pictures/workSchedules/ScheduledMaintenanceUp.svg';
@@ -50,6 +43,7 @@ import type { OccurrenceId, PacedTrainId, TrainId, TrainScheduleId } from 'reduc
 import { useAppDispatch } from 'store';
 import { isTrainId, isPacedTrainId, formatPacedTrainIdToIndexedOccurrenceId } from 'utils/trainId';
 
+import { buildSplitPoints } from './buildSplitPoints';
 import getPathStyle from './helpers/getPathStyle';
 import makeProjectedItems from './helpers/makeProjectedItems';
 import { cutSpaceTimeChart, getOccupancyBlocks } from './helpers/utils';
@@ -57,7 +51,6 @@ import ProjectionLoadingMessage from './ProjectionLoadingMessage';
 import SettingsPanel from './SettingsPanel';
 import useWaypointMenu from './useWaypointMenu';
 import WaypointsPanel from './WaypointsPanel';
-import { Spinner } from '../../../../common/Loaders';
 
 type SpaceTimeChartWrapperBaseProps = {
   operationalPoints: PathOperationalPoint[];
@@ -182,86 +175,33 @@ const SpaceTimeChartWrapper = ({
     allTrainsProjected
   );
 
-  const splitPoints = useMemo<SplitPoint[]>(() => {
-    const pathsIndex = keyBy(paths, ({ id }) => id);
-
-    return (
-      sortBy(
-        trackOccupancyDiagramsData || [],
-        ({ operationalPointPosition }) => operationalPointPosition
-      ).map(
-        ({
-          waypointId,
-          operationalPointId,
-          operationalPointName,
-          operationalPointPosition,
-          zones,
-          tracks,
-          loading,
-        }) => ({
-          id: operationalPointId,
-          position: operationalPointPosition,
-          size: (tracks?.length || 0) * TRACK_HEIGHT_CONTAINER + DEFAULT_THEME.timeCaptionsSize,
-          spaceTimeChartNode: (
-            <TrackOccupancyCanvas
-              position={operationalPointPosition}
-              tracks={tracks || []}
-              occupancyZones={(zones || []).map((zone) => {
-                const path = pathsIndex[zone.trainId];
-                if (!path) return zone;
-                const pathStyle = getPathStyle(
-                  hoveredItem,
-                  path,
-                  !!draggingState,
-                  subCategories,
-                  timetableItemsWithDetails,
-                  selectedTrainId
-                );
-                return {
-                  ...zone,
-                  color: pathStyle.color,
-                  size: pathStyle.level === 1 ? 2 : undefined,
-                };
-              })}
-              selectedTrainId={selectedTrainId}
-              onClose={() => onCloseOccupancyLayer?.(waypointId)}
-              topPadding={BASE_WAYPOINT_HEIGHT}
-            />
-          ),
-          manchetteNode: (
-            <TrackOccupancyManchette tracks={tracks || []}>
-              <div className="waypoint-wrapper flex justify-start">
-                <WaypointComponent
-                  waypoint={{
-                    id: waypointId,
-                    name: (
-                      <div className="d-flex flex-row align-items-center">
-                        {operationalPointName || operationalPointId}
-                        {loading && (
-                          <Spinner className="ml-2 small" spinnerClassName="spinner-border-sm" />
-                        )}
-                      </div>
-                    ),
-                    position: operationalPointPosition,
-                    onClick: handleWaypointClick,
-                  }}
-                  waypointRef={activeWaypointRef}
-                  isActive={false}
-                  isMenuActive={false}
-                />
-              </div>
-            </TrackOccupancyManchette>
-          ),
-        })
-      ) || []
-    );
-  }, [
-    trackOccupancyDiagramsData,
-    activeWaypointId,
-    timetableItemsWithDetails,
-    selectedTrainId,
-    hoveredItem,
-  ]);
+  const splitPoints = useMemo<SplitPoint[]>(
+    () =>
+      buildSplitPoints(
+        trackOccupancyDiagramsData,
+        paths,
+        hoveredItem,
+        !!draggingState,
+        subCategories,
+        timetableItemsWithDetails,
+        activeWaypointRef,
+        selectedTrainId,
+        onCloseOccupancyLayer,
+        handleWaypointClick
+      ),
+    [
+      trackOccupancyDiagramsData,
+      paths,
+      hoveredItem,
+      draggingState,
+      subCategories,
+      timetableItemsWithDetails,
+      selectedTrainId,
+      onCloseOccupancyLayer,
+      handleWaypointClick,
+      activeWaypointRef,
+    ]
+  );
 
   const {
     manchetteProps,

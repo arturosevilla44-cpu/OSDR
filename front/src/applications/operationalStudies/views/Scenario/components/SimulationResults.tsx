@@ -8,6 +8,7 @@ import { type Conflict } from 'common/api/osrdEditoastApi';
 import SimulationWarpedMap from 'common/Map/WarpedMap/SimulationWarpedMap';
 import ResizableSection from 'common/ResizableSection';
 import SimulationResultsMap from 'modules/simulationResult/components/SimulationResultsMap';
+import createHandleTrainDrag from 'modules/simulationResult/components/SpaceTimeChartWrapper/helpers/createHandleTrainDrag';
 import SpaceTimeChartWrapper, {
   MANCHETTE_WITH_SPACE_TIME_CHART_DEFAULT_HEIGHT,
 } from 'modules/simulationResult/components/SpaceTimeChartWrapper/SpaceTimeChartWrapper';
@@ -23,7 +24,7 @@ import TimesStopsOutput from 'modules/timesStops/TimesStopsOutput';
 import { findExceptionWithOccurrenceId } from 'modules/timetableItem/helpers/pacedTrain';
 import type { TimetableItemWithDetails } from 'modules/timetableItem/types';
 import { getOperationalStudiesTimetableID } from 'reducers/osrdconf/operationalStudiesConf/selectors';
-import type { TimetableItemId, TrainId } from 'reducers/osrdconf/types';
+import type { TimetableItemId } from 'reducers/osrdconf/types';
 import { updateSelectedTrainId } from 'reducers/simulationResults';
 import { getTrainIdUsedForProjection } from 'reducers/simulationResults/selectors';
 import { useAppDispatch } from 'store';
@@ -142,55 +143,12 @@ const SimulationResults = ({
     return exception?.summary ?? pacedTrain.summary;
   }, [timetableItemsWithDetails, selectedTrainId]);
 
-  const handleTrainDrag = async ({
-    draggedTrainId,
-    newDepartureTime,
-    initialDepartureTime,
-    stopPanning,
-  }: {
-    draggedTrainId: TrainId;
-    newDepartureTime: Date;
-    initialDepartureTime: Date;
-    stopPanning: boolean;
-  }) => {
-    const draggedTimetatbleItemId = isTrainScheduleId(draggedTrainId)
-      ? draggedTrainId
-      : extractPacedTrainIdFromOccurrenceId(draggedTrainId);
-    const draggedTrain = projectPathTrainResult.find(
-      (train) => train.id === draggedTimetatbleItemId
-    );
-    if (!draggedTrain) return;
-
-    const newTrainData = { ...draggedTrain, departureTime: newDepartureTime };
-
-    // Handle updating track occupancy data (with no distant update yet, so with stopPanning: false)
-    await handleTrainDragInTrackOccupancy({
-      draggedTrainId,
-      stopPanning: false,
-      initialDepartureTime,
-      newTrainData,
-    });
-
-    if (stopPanning) {
-      // update in the database
-      await updateTrainDepartureTime(draggedTimetatbleItemId, newDepartureTime);
-
-      // Handle retrieving track occupancy data from server (so with stopPanning: true):
-      await handleTrainDragInTrackOccupancy({
-        draggedTrainId,
-        stopPanning,
-        initialDepartureTime,
-        newTrainData,
-      });
-    } else {
-      // update in the state
-      setProjectPathTrainResult(
-        projectPathTrainResult.map((train) =>
-          train.id === draggedTimetatbleItemId ? newTrainData : train
-        )
-      );
-    }
-  };
+  const handleTrainDrag = createHandleTrainDrag({
+    projectPathTrainResult,
+    setProjectPathTrainResult,
+    handleTrainDragInTrackOccupancy,
+    updateTrainDepartureTime,
+  });
 
   if (!simulationResults && !projectionData) {
     return null;

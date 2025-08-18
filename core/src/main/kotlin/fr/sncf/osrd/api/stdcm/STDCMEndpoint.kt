@@ -2,6 +2,7 @@ package fr.sncf.osrd.api.stdcm
 
 import com.google.common.collect.ImmutableRangeMap
 import fr.sncf.osrd.api.*
+import fr.sncf.osrd.api.pathfinding.findStopPositionAtEndOfBlockConsideringRollingStock
 import fr.sncf.osrd.api.pathfinding.findWaypointBlocks
 import fr.sncf.osrd.api.pathfinding.hasDuplicateTracks
 import fr.sncf.osrd.api.pathfinding.runPathfindingBlockPostProcessing
@@ -124,7 +125,7 @@ class STDCMEndpoint(private val infraManager: InfraProvider) : Take {
                 convertWorkScheduleCollection(infra.rawInfra, request.workSchedules)
             trainsRequirements.add(convertedWorkSchedules)
             val spacingRequirements = trainsRequirements.flatMap { it.spacingRequirements }
-            val steps = parseSteps(infra, request.pathItems, request.startTime)
+            val steps = parseSteps(infra, request.pathItems, request.startTime, rollingStock.length)
 
             // Run the STDCM pathfinding
             val path =
@@ -325,6 +326,7 @@ private fun parseSteps(
     infra: FullInfra,
     pathItems: List<STDCMPathItem>,
     startTime: ZonedDateTime,
+    rollingStockLength: Double,
 ): List<STDCMStep> {
     if (pathItems.last().stopDuration == null) {
         throw OSRDError(ErrorType.MissingLastSTDCMStop)
@@ -339,9 +341,19 @@ private fun parseSteps(
     pathItems.first().stopDuration = null
 
     return pathItems
-        .map {
+        .mapIndexed { index, it ->
             STDCMStep(
-                findWaypointBlocks(infra, it.locations),
+                if (index != 0 && index != pathItems.size - 1) {
+                    findWaypointBlocks(infra, it.locations).map { waypointBlock ->
+                        findStopPositionAtEndOfBlockConsideringRollingStock(
+                            waypointBlock,
+                            rollingStockLength,
+                            infra,
+                        )
+                    }
+                } else {
+                    findWaypointBlocks(infra, it.locations)
+                },
                 it.stopDuration?.seconds,
                 it.stopDuration != null,
                 if (it.stepTimingData != null)

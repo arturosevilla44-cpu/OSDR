@@ -865,6 +865,7 @@ mod tests {
             .options(TrainScheduleOptions {
                 use_electrical_profiles: true,
                 use_speed_limits_for_simulation: true,
+                stops_at_end_of_block: true,
             })
             .speed_limit_tag(speed_limit_tag)
             .create(conn)

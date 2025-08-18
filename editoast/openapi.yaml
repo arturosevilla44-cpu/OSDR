@@ -10883,6 +10883,12 @@ components:
           type: string
           description: Speed limit tag, used to estimate the travel time
           nullable: true
+        stops_at_end_of_block:
+          type: boolean
+          description: |-
+            Stops the train at a new stop position: near next block-delimiting signal,
+            staying in the same block and keeping the tail on the initial position
+          nullable: true
     PathfindingInputError:
       oneOf:
       - type: object
@@ -14457,6 +14463,8 @@ components:
         options:
           type: object
           properties:
+            stops_at_end_of_block:
+              type: boolean
             use_electrical_profiles:
               type: boolean
             use_speed_limits_for_simulation:
@@ -14548,6 +14556,8 @@ components:
     TrainScheduleOptions:
       type: object
       properties:
+        stops_at_end_of_block:
+          type: boolean
         use_electrical_profiles:
           type: boolean
         use_speed_limits_for_simulation:

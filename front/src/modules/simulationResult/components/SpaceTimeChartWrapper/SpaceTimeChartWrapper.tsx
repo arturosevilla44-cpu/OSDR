@@ -15,7 +15,6 @@ import {
   type SplitPoint,
   isSegmentPickingElement,
   isPointPickingElement,
-  usePaths,
   isInteractiveWaypoint,
   type Track,
   type OccupancyZone,
@@ -28,6 +27,7 @@ import upward from 'assets/pictures/workSchedules/ScheduledMaintenanceUp.svg';
 import { type PostWorkSchedulesProjectPathApiResponse } from 'common/api/osrdEditoastApi';
 import { useSubCategoryContext } from 'common/SubCategoryContext';
 import { configureHandlePan } from 'modules/simulationResult/components/SpaceTimeChartWrapper/helpers/configureHandlePan';
+import usePaths from 'modules/simulationResult/hooks/usePaths';
 import type {
   TrainSpaceTimeData,
   WaypointsPanelData,

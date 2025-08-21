@@ -5,12 +5,12 @@ export default defineConfig({
 
   timeout: 60_000,
   expect: {
-    toHaveScreenshot: { maxDiffPixelRatio: 0.01 },
+    toHaveScreenshot: { maxDiffPixelRatio: 0.001 },
     timeout: 10_000,
   },
 
   fullyParallel: true,
-  workers: '50%',
+  workers: 2,
   forbidOnly: !!process.env.CI,
   retries: 1,
   use: {

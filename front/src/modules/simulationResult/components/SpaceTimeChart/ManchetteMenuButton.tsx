@@ -25,6 +25,7 @@ const ManchetteMenuButton = ({ setWaypointsPanelIsOpen }: ManchetteMenuButtonPro
     {
       title: t('manchetteSettings.waypointsVisibility'),
       icon: <Eye />,
+      dataTestID: 'manchette-waypoints-visibility-button',
       onClick: () => {
         closeMenu();
         setWaypointsPanelIsOpen(true);
@@ -45,6 +46,7 @@ const ManchetteMenuButton = ({ setWaypointsPanelIsOpen }: ManchetteMenuButtonPro
       <button
         ref={menuButtonRef}
         type="button"
+        data-testid="manchette-menu-button"
         className={cx('manchette-menu-button', { 'menu-open': isMenuOpen })}
         aria-label={t('toggleManchetteMenu')}
         title={t('toggleManchetteMenu')}

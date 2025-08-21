@@ -49,6 +49,7 @@ const Manchette = ({
                 waypointRef={activeWaypointId === content.id ? activeWaypointRef : undefined}
                 isActive={activeWaypointId === content.id}
                 isMenuActive={!!activeWaypointId}
+                testIdPrefix="waypoint"
               />
             </div>
           ) : (

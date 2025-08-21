@@ -11,7 +11,7 @@ class OpSimulationResultPage extends CommonPage {
 
   private readonly speedSpaceChartCloseSettingsButton: Locator;
 
-  private readonly manchetteSpaceTimeChart: Locator;
+  readonly manchetteSpaceTimeChart: Locator;
 
   private readonly spaceTimeChart: Locator;
 
@@ -20,6 +20,14 @@ class OpSimulationResultPage extends CommonPage {
   readonly timesStopsDataSheet: Locator;
 
   private readonly simulationMap: Locator;
+
+  private readonly spaceTimeChartSettingsButton: Locator;
+
+  private readonly spaceTimeChartCloseSettingsButton: Locator;
+
+  private readonly spaceTimeChartSettingsPanel: Locator;
+
+  private readonly spaceTimeChartCheckboxItems: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -33,6 +41,12 @@ class OpSimulationResultPage extends CommonPage {
     this.speedSpaceChartCheckboxItems = page.locator('#settings-panel .selection .checkmark');
     this.speedSpaceChartTabindexElement = page.locator(
       '#container-SpeedSpaceChart > div[tabindex="0"]'
+    );
+    this.spaceTimeChartSettingsButton = page.getByTestId('settings-button');
+    this.spaceTimeChartCloseSettingsButton = page.getByTestId('settings-panel-close-button');
+    this.spaceTimeChartSettingsPanel = page.getByTestId('settings-panel');
+    this.spaceTimeChartCheckboxItems = this.spaceTimeChartSettingsPanel.locator(
+      '.custom-checkbox .checkmark'
     );
   }
 
@@ -67,6 +81,18 @@ class OpSimulationResultPage extends CommonPage {
     await Promise.all(checkboxes.map((checkbox) => checkbox.setChecked(true, { force: true })));
     await this.closeSettingsPanel();
     await this.speedSpaceChartSettingsButton.hover(); // Hover over the element to prevent the tooltip from displaying
+  }
+
+  async openSpaceTimeChartSettingsPanel(): Promise<void> {
+    await this.spaceTimeChartSettingsButton.click();
+    await expect(this.spaceTimeChartSettingsPanel).toBeVisible();
+  }
+
+  async selectAllSpaceTimeChartCheckboxes(): Promise<void> {
+    await this.openSpaceTimeChartSettingsPanel();
+    const checkboxes = await this.spaceTimeChartCheckboxItems.all();
+    await Promise.all(checkboxes.map((checkbox) => checkbox.click({ force: true })));
+    await this.spaceTimeChartCloseSettingsButton.click();
   }
 }
 

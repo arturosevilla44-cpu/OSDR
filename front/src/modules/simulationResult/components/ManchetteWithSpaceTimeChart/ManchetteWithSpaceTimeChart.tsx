@@ -620,6 +620,7 @@ const ManchetteWithSpaceTimeChartWrapper = ({
             <button
               type="button"
               className="menu-button"
+              data-testid="settings-button"
               onClick={() => setShowSettingsPanel(true)}
             >
               <Sliders />

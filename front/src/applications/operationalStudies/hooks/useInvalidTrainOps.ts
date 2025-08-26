@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 
+import { skipToken } from '@reduxjs/toolkit/query';
+
 import type { PathPropertiesFormatted } from 'applications/operationalStudies/types';
 import {
   osrdEditoastApi,
@@ -28,13 +30,14 @@ const useInvalidTrainOps = (
 
   const { data: operationalPoints } =
     osrdEditoastApi.endpoints.postInfraByInfraIdMatchOperationalPoints.useQuery(
-      {
-        infraId,
-        body: {
-          operational_point_references: operationalPointReferences,
-        },
-      },
-      { skip: operationalPointReferences.length === 0 }
+      operationalPointReferences.length === 0
+        ? {
+            infraId,
+            body: {
+              operational_point_references: operationalPointReferences,
+            },
+          }
+        : skipToken
     );
 
   // Get this type will facilitate the logic in TimesStopsOutput

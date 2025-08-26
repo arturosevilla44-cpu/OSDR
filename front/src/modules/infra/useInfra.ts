@@ -1,3 +1,4 @@
+import { skipToken } from '@reduxjs/toolkit/query';
 import { isNil } from 'lodash';
 
 import { osrdEditoastApi } from 'common/api/osrdEditoastApi';
@@ -8,8 +9,7 @@ import { useInfraID } from 'common/osrdContext';
  */
 export default function useInfra(infraID?: number) {
   const { data, isLoading, error } = osrdEditoastApi.endpoints.getInfraByInfraId.useQuery(
-    { infraId: infraID! },
-    { skip: isNil(infraID) }
+    !isNil(infraID) ? { infraId: infraID } : skipToken
   );
 
   return { data, isLoading, error };

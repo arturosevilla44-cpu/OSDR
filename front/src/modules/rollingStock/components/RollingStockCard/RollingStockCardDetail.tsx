@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 
+import { skipToken } from '@reduxjs/toolkit/query';
 import cx from 'classnames';
 import { isEmpty, uniq } from 'lodash';
 import { useTranslation } from 'react-i18next';
@@ -54,10 +55,7 @@ export default function RollingStockCardDetail({
   // we only fetch the whole rollingStock here, when we open the card and display its details
   const { data: rollingStock, error } =
     osrdEditoastApi.endpoints.getRollingStockByRollingStockId.useQuery(
-      { rollingStockId: id },
-      {
-        skip: !id,
-      }
+      id ? { rollingStockId: id } : skipToken
     );
 
   useEffect(() => {

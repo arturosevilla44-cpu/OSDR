@@ -354,21 +354,31 @@ impl Client {
     }
 
     /// Returns all the tuples of the store [Client::store].
-    pub async fn tuples(&self) -> Result<Vec<RawTuple>, RequestFailure> {
+    pub async fn tuples<'a, R: Relation, U: AsUser<User = R::User> + FromStr>(
+        &self,
+    ) -> Result<Vec<Tuple<'a, R, U>>, RequestFailure>
+    where
+        <R as Relation>::Object: 'a,
+    {
         // TODO PR switch return type to TryStream ?
-        // TODO PR stop using raw tuples
-        let mut tuples = vec![];
+        let mut raw_tuples = vec![];
         let mut token = None;
         loop {
             let (mut response_tuples, continuation_token) = self
                 .get_stores_read(&self.store.id, None, None, None, None, token)
                 .await?;
-            tuples.append(&mut response_tuples);
+            raw_tuples.append(&mut response_tuples);
             if continuation_token.is_empty() {
                 break;
             }
             token = Some(continuation_token);
         }
+        // TODO PR query only tuples matching the correct type instead of filtering out parsing errors
+        let tuples = raw_tuples
+            .into_iter()
+            .map(|raw| raw.try_into())
+            .filter_map(|tuple| tuple.ok())
+            .collect::<Vec<Tuple<'_, R, U>>>();
         Ok(tuples)
     }
 

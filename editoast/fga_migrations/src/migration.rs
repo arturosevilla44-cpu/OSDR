@@ -3,7 +3,9 @@ use fga::client::Client;
 use fga::client::ConnectionSettings;
 use fga::client::tuples::RawTuple;
 use fga::compile_model;
+use fga::model::AsUser;
 use fga::model::Relation;
+use fga::model::Tuple;
 
 const MIGRATIONS_MODEL: &'static str = include_str!("../migrations_model.fga");
 
@@ -21,9 +23,32 @@ struct Migration(pub String);
 #[derive(fga::Type, fga::Object, derive_more::FromStr, Debug, Clone, PartialEq, Eq, Hash)]
 struct Model(pub String);
 
-fga::relations! {
-    Model {
-        apply: Migration
+impl AsUser for Migration {
+    type User = Migration;
+
+    fn fga_user(&self) -> String {
+        self.0.to_string()
+    }
+}
+
+// fga::relations! {
+//     Model {
+//         apply: Migration
+//     }
+// }
+
+#[derive(Debug)]
+struct ApplyRelation {}
+
+impl Relation for ApplyRelation {
+    const NAME: &'static str = "apply";
+    type User = Migration;
+    type Object = Model;
+}
+
+impl Model {
+    pub const fn apply() -> impl fga::model::Relation<User = Migration, Object = Model> {
+        ApplyRelation {}
     }
 }
 
@@ -116,16 +141,20 @@ async fn migrate(settings: MigrationSettings, migration_name: &str) -> anyhow::R
     let model_hash = blake3::hash(new_model.to_string().as_bytes());
 
     // Get existing migration tuples (there should only be one)
-    let existing_migration_tuples = client_migrations_store.tuples().await.unwrap();
-
+    // let existing_migration_tuples =
+    //     client_migrations_store.tuples::<Relation<User = Migration, Object = Model>, Migration>().await.unwrap();
+    let existing_migration_tuples = client_migrations_store
+        .tuples::<ApplyRelation, Migration>()
+        .await
+        .unwrap();
     // Check if the state of the migrations store is correct
     if existing_migration_tuples.len() > 1 {
         panic!("More than one migration tuple found in OpenFGA migrations store");
     }
 
     // Check if the model is up to date (i.e. if the latest migration tuple targets that migration)
-    if let Some(raw_tuple) = existing_migration_tuples.get(0)
-        && raw_tuple.user.split_once(":").unwrap().1 == model_hash.to_string()
+    if let Some(tuple) = existing_migration_tuples.get(0)
+        && tuple.user.fga_user() == model_hash.to_string()
     {
         println!("Already up to date with the target migration");
         return Ok(client_authorization_store);
@@ -139,21 +168,8 @@ async fn migrate(settings: MigrationSettings, migration_name: &str) -> anyhow::R
         .unwrap();
 
     // Delete the existing migration tuple (i.e. delete all existing migration tuples)
-    let casted = existing_migration_tuples
-        .into_iter()
-        .map(|RawTuple { user, object, .. }| {
-            (
-                Migration(user.strip_prefix("migration:").unwrap().to_string()),
-                Model(object.strip_prefix("model:").unwrap().to_string()),
-            )
-        })
-        .collect::<Vec<_>>();
-    let existing_tuples = casted
-        .iter()
-        .map(|(migration, model)| Model::apply().tuple(migration, model))
-        .collect::<Vec<_>>();
     client_migrations_store
-        .delete_tuples(existing_tuples.as_slice())
+        .delete_tuples(existing_migration_tuples.as_slice())
         .await
         .unwrap();
 
@@ -222,11 +238,14 @@ pub mod test_utilities {
 #[cfg(test)]
 mod tests {
     use super::run_migrations;
+    use super::{ApplyRelation, Migration};
     use crate::client::Migration as TargetMigration;
     use crate::setup_stores;
     use fga::Client;
     use fga::client::InitializationError;
     use fga::compile_model;
+    use fga::model::Tuple;
+    use fga::model::{AsUser, Object, Type};
     use fga::test_utilities::connection_settings;
 
     use super::MigrationSettings;
@@ -265,14 +284,15 @@ mod tests {
         assert_eq!(latest_model, expected_latest_model);
 
         // Check that the migration store's migration tuple is up to date:
-        let migration_tuples = client_migrations.tuples().await.unwrap();
+        let migration_tuples: Vec<Tuple<'_, ApplyRelation, Migration>> =
+            client_migrations.tuples().await.unwrap();
         assert_eq!(migration_tuples.len(), 1);
         let migration_tuple = &migration_tuples[0];
 
         let expected_model = compile_model(include_str!("../tests/migrations/3_latest_model.fga"));
         let expected_model_hash = blake3::hash(expected_model.to_string().as_bytes()).to_string();
         assert_eq!(
-            migration_tuple.user,
+            migration_tuple.user.fga_user(),
             format!("migration:{expected_model_hash}"),
             "Migration tuple not up to date with the latest model",
         );
@@ -282,7 +302,10 @@ mod tests {
             .unwrap()
             .unwrap()
             .id;
-        assert_eq!(format!("model:{model_id}"), migration_tuple.object);
+        assert_eq!(
+            format!("model:{model_id}"),
+            migration_tuple.object.fga_object()
+        );
     }
 
     #[tokio::test]
@@ -301,14 +324,17 @@ mod tests {
         let latest_model = get_latest_model(&client_authz.store.id);
         assert_eq!(latest_model, expected_latest_model);
 
-        let migration_tuples = client_migrations.tuples().await.unwrap();
+        let migration_tuples = client_migrations
+            .tuples::<ApplyRelation, Migration>()
+            .await
+            .unwrap();
         assert_eq!(migration_tuples.len(), 1);
         let migration_tuple = &migration_tuples[0];
         let expected_model =
             compile_model(include_str!("../tests/migrations/2_intermediate_model.fga"));
         let expected_model_hash = blake3::hash(expected_model.to_string().as_bytes()).to_string();
         assert_eq!(
-            migration_tuple.user,
+            migration_tuple.user.fga_user(),
             format!("migration:{expected_model_hash}"),
             "Migration tuple not up to date with the latest model",
         );

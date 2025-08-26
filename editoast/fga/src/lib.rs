@@ -76,7 +76,7 @@
 //!     }
 //! }
 //!
-//! #[derive(Debug)]
+//! #[derive(Debug, Clone)]
 //! struct Document(String);
 //!
 //! // how a Document is identified in OpenFGA's space
@@ -102,7 +102,7 @@
 //! // Relations
 //! // -----------
 //!
-//! #[derive(Debug)]
+//! #[derive(Debug, Clone)]
 //! struct DocumentReader;
 //!
 //! impl fga::model::Relation for DocumentReader {
@@ -128,7 +128,7 @@
 //! # #[derive(Debug, derive_more::FromStr)] struct Person(String);
 //! # impl Type for Person { const NAMESPACE: &'static str = "person"; fn id(&self) -> impl ToString { &self.0 } }
 //! # impl User for Person {}
-//! # #[derive(Debug, derive_more::FromStr)] struct Document(String);
+//! # #[derive(Debug, Clone, derive_more::FromStr)] struct Document(String);
 //! # impl Type for Document { const NAMESPACE: &'static str = "document"; fn id(&self) -> impl ToString { &self.0 } }
 //! # impl Object for Document {}
 //! # #[derive(Debug)] struct DocumentReader;
@@ -168,10 +168,10 @@
 //! macro to generate the `FromStr` implementation required by [`trait User`](model::User) and [`trait Object`](model::Object).
 //!
 //! ```
-//! #[derive(fga::Type, fga::User, derive_more::FromStr, Debug)]
+//! #[derive(fga::Type, fga::User, Clone, derive_more::FromStr, Debug)]
 //! struct Person(String);
 //!
-//! #[derive(fga::Type, fga::Object, derive_more::FromStr, Debug)]
+//! #[derive(fga::Type, fga::Object, Clone, derive_more::FromStr, Debug)]
 //! struct Document(String);
 //!
 //! fga::relations! {

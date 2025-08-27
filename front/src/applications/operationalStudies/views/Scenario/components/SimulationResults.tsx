@@ -63,7 +63,7 @@ const SimulationResults = ({
   const dispatch = useAppDispatch();
   const { infraId, timetableId } = useScenarioContext();
 
-  const simulationResults = useSimulationResults(infraId);
+  const simulationResults = useSimulationResults();
   const selectedTrainId = simulationResults?.train.id;
 
   const trainIdUsedForProjection = useSelector(getTrainIdUsedForProjection);

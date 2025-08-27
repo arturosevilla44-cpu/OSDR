@@ -11,7 +11,6 @@ import {
   findExceptionWithOccurrenceId,
 } from 'modules/timetableItem/helpers/pacedTrain';
 import useSelectedTimetableItem from 'modules/timetableItem/hooks/useSelectedTimetableItem';
-import { getOperationalStudiesElectricalProfileSetId } from 'reducers/osrdconf/operationalStudiesConf/selectors';
 import { getSelectedTrainId } from 'reducers/simulationResults/selectors';
 import { Duration } from 'utils/duration';
 import {
@@ -22,14 +21,15 @@ import {
 
 import type { SimulationResults } from '../types';
 import { preparePathPropertiesData } from '../utils';
+import { useScenarioContext } from './useScenarioContext';
 
 /**
  * Prepare data to be used in simulation results
  */
-const useSimulationResults = (infraId: number): SimulationResults | undefined => {
+const useSimulationResults = (): SimulationResults | undefined => {
   const { t } = useTranslation('operational-studies');
 
-  const electricalProfileSetId = useSelector(getOperationalStudiesElectricalProfileSetId);
+  const { infraId, electricalProfileSetId } = useScenarioContext();
   const selectedTrainId = useSelector(getSelectedTrainId);
 
   const timetableItem = useSelectedTimetableItem();

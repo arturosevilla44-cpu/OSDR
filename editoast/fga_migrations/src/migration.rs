@@ -10,7 +10,11 @@ use fga::model::User;
 
 const MIGRATIONS_MODEL: &'static str = include_str!("../migrations_model.fga");
 
-const OPENFGA_MIGRATIONS: [&'static str; 1] = [include_str!("../migrations/1_initial_model.fga")];
+const OPENFGA_MIGRATIONS: [&'static str; 3] = [
+    include_str!("../migrations/1_initial_model.fga"),
+    include_str!("../migrations/2_latest_model.fga"),
+    include_str!("../migrations/3_latest_model.fga"),
+];
 
 #[derive(Debug, Clone)]
 pub struct MigrationSettings {
@@ -33,12 +37,6 @@ impl AsUser for Migration {
         self.0.to_string()
     }
 }
-
-// fga::relations! {
-//     Model {
-//         apply: Migration
-//     }
-// }
 
 #[derive(Debug)]
 struct ApplyRelation {}
@@ -94,35 +92,48 @@ pub async fn run_migrations(
     let migration_model_hash = blake3::hash(new_model.to_string().as_bytes()).to_string();
 
     // Get existing migration tuples (there should only be one)
-    let migration_wildcard = Migration::wildcard();
-    let query = Model::apply().query_objects(migration_wildcard);
-    let existing_migration_objects = client_migrations_store.list_objects(query).await?;
-    if existing_migration_objects.len() > 1 {
-        panic!("More than one migration tuple found in OpenFGA migrations store");
-    }
+
+    // let migration_wildcard = Migration::wildcard();
+    // let query = Model::apply().query_objects(migration_wildcard);
+    // let existing_migration_objects = client_migrations_store.list_objects(query).await?;
+    // if existing_migration_objects.len() > 1 {
+    //     panic!("More than one migration tuple found in OpenFGA migrations store");
+    // }
+    let mut existing_migration_objects: Vec<Model> = vec![];
+    // for i in 0..OPENFGA_MIGRATIONS.len() {
+    //     let migration = Migration(i as i64);
+    //     let query = Model::apply().query_objects(migration);
+    //     let mut related_objects = client_migrations_store.list_objects(query).await?;
+    //     existing_migration_objects.append(&mut related_objects);
+    // }
+    println!(
+        "{} tuples found in the migrations store",
+        existing_migration_objects.len()
+    );
 
     // Check if the model is up to date (i.e. if the latest migration tuple targets that migration)
-    let current_model = existing_migration_objects.get(0).unwrap();
-    let current_model_hash = current_model.fga_object();
-    if current_model_hash == migration_model_hash {
-        println!("Already up to date with the target migration");
-        return Ok(client_authorization_store);
+    if let Some(current_model) = existing_migration_objects.get(0) {
+        let current_model_hash = current_model.fga_object();
+        if current_model_hash == migration_model_hash {
+            println!("Already up to date with the target migration");
+            return Ok(client_authorization_store);
+        }
+        println!("Deleting previous migration tuples");
+        // Delete the existing migration tuple (i.e. delete all existing migration tuples)
+        let previous_migration_tuple: Tuple<ApplyRelation, Migration> = Tuple {
+            user: Migration(migration_number as i64),
+            object: current_model,
+        };
+        client_migrations_store
+            .delete_tuples(&[previous_migration_tuple])
+            .await
+            .unwrap();
     }
     println!("Applying migration");
 
     // Add the new model to Editoast OpenFGA store
     client_authorization_store
         .update_authorization_model(&new_model)
-        .await
-        .unwrap();
-
-    // Delete the existing migration tuple (i.e. delete all existing migration tuples)
-    let previous_migration_tuple: Tuple<ApplyRelation, Migration> = Tuple {
-        user: Migration(migration_number as i64),
-        object: current_model,
-    };
-    client_migrations_store
-        .delete_tuples(&[previous_migration_tuple])
         .await
         .unwrap();
 

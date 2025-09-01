@@ -1,9 +1,21 @@
 import { useCallback } from 'react';
 
-import { useDraw } from '../hooks/useCanvas';
-import { type DataPoint, type DrawingFunction } from '../lib/types';
+import { useDraw, usePicking } from '../hooks/useCanvas';
+import type { DataPoint, DrawingFunction, PickingDrawingFunction, PickingElement } from '../lib/types';
+
+export type QuadrilaterPickingElement = PickingElement & {
+  type: 'quadrilater';
+  id: string;
+};
+
+export function isConflictPickingElement(
+  element: PickingElement
+): element is QuadrilaterPickingElement {
+  return element.type === 'quadrilater';
+}
 
 export type QuadrilateralProps = {
+  id: string;
   vertices: [DataPoint, DataPoint, DataPoint, DataPoint];
   style: {
     backgroundColor: string;
@@ -21,7 +33,7 @@ export type QuadrilateralProps = {
  *     vertices[3] /________/ vertices[2]
  *
  */
-export const Quadrilateral = ({ vertices, style }: QuadrilateralProps) => {
+export const Quadrilateral = ({ id, vertices, style }: QuadrilateralProps) => {
   const drawRegion = useCallback<DrawingFunction>(
     (ctx, { getSpacePixel, getTimePixel }) => {
       ctx.save();
@@ -43,6 +55,31 @@ export const Quadrilateral = ({ vertices, style }: QuadrilateralProps) => {
     [vertices, style]
   );
   useDraw('background', drawRegion);
+
+  const drawPicking = useCallback<PickingDrawingFunction>(
+      (imageData, { registerPickingElement, getTimePixel, getSpacePixel }, scalingRatio) => {
+        const x = getTimePixel(conflict.timeStart);
+        const y = getSpacePixel(conflict.spaceStart);
+        const width = getTimePixel(conflict.timeEnd) - x;
+        const height = getSpacePixel(conflict.spaceEnd) - y;
+        const border = BORDERS[0].size;
+
+        const pickingElement: QuadrilaterPickingElement = { type: 'quadrilater', id };
+        const index = registerPickingElement(pickingElement);
+        const color = hexToRgb(indexToColor(index));
+
+        drawAliasedRect(
+          imageData,
+          { x: x - border, y: y - border },
+          width + 2 * border,
+          height + 2 * border,
+          color,
+          scalingRatio
+        );
+      },
+      [id, vertices]
+    );
+    usePicking('paths', drawPicking);
 
   return null;
 };

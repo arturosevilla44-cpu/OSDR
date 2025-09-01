@@ -199,7 +199,7 @@ pub trait Relation: fmt::Debug + Sized {
     ) -> Tuple<'a, Self, U> {
         Tuple {
             user,
-            object: std::borrow::Cow::Borrowed(object),
+            object,
         }
     }
 
@@ -419,7 +419,7 @@ where
     U: AsUser<User = R::User>,
 {
     pub user: U,
-    pub object: std::borrow::Cow<'a, R::Object>,
+    pub object: &'a R::Object,
 }
 
 impl<R: Relation, U: AsUser<User = R::User>> PartialEq for Tuple<'_, R, U>

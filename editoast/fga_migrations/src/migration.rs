@@ -1,13 +1,16 @@
 use crate::client::Migration as TargetMigration;
 use fga::client::Client;
 use fga::client::ConnectionSettings;
-use fga::client::tuples::RawTuple;
 use fga::compile_model;
 use fga::model::AsUser;
+use fga::model::Object;
 use fga::model::Relation;
 use fga::model::Tuple;
+use fga::model::User;
 
 const MIGRATIONS_MODEL: &'static str = include_str!("../migrations_model.fga");
+
+const OPENFGA_MIGRATIONS: [&'static str; 1] = [include_str!("../migrations/1_initial_model.fga")];
 
 #[derive(Debug, Clone)]
 pub struct MigrationSettings {
@@ -18,7 +21,7 @@ pub struct MigrationSettings {
 }
 
 #[derive(fga::Type, fga::User, derive_more::FromStr, Debug, Clone, PartialEq, Eq, Hash)]
-struct Migration(pub String);
+struct Migration(pub i64);
 
 #[derive(fga::Type, fga::Object, derive_more::FromStr, Debug, Clone, PartialEq, Eq, Hash)]
 struct Model(pub String);
@@ -55,67 +58,20 @@ impl Model {
 pub async fn run_migrations(
     settings: MigrationSettings,
     target_migration: TargetMigration,
-) -> anyhow::Result<Client, &'static str> {
-    let migration_name = match target_migration {
-        TargetMigration::Latest => get_latest_migration(&settings.migrations_folder)?,
-        TargetMigration::Number(migration_number) => {
-            get_migration(&settings.migrations_folder, migration_number)?
-        }
+) -> anyhow::Result<Client> {
+    // Retrieve the new DSL model definition
+    let migration_number = match target_migration {
+        TargetMigration::Latest => OPENFGA_MIGRATIONS.len() - 1,
+        TargetMigration::Number(migration_number) => migration_number,
     };
-    migrate(settings, &migration_name)
-        .await
-        .map_err(|_err| "Migration failed")
-}
+    assert!(
+        migration_number < OPENFGA_MIGRATIONS.len(),
+        "Invalid migration number `{}`: there are only {} migrations",
+        migration_number,
+        OPENFGA_MIGRATIONS.len(),
+    );
+    let migration_model = OPENFGA_MIGRATIONS[migration_number];
 
-fn get_latest_migration(migrations_directory: &str) -> anyhow::Result<String, &'static str> {
-    let migration_names = std::fs::read_dir::<&str>(migrations_directory).unwrap();
-    migration_names
-        .map(|dir_entry| dir_entry.unwrap())
-        .into_iter()
-        .max_by(|a, b| {
-            get_migration_number(&a.file_name().display().to_string())
-                .cmp(&get_migration_number(&b.file_name().display().to_string()))
-        })
-        .map(|val| val.path().display().to_string())
-        .ok_or("Invalid migration")
-}
-
-fn get_migration(
-    migrations_folder: &str,
-    migration_number: usize,
-) -> anyhow::Result<String, &'static str> {
-    let migration_names = std::fs::read_dir::<&str>(migrations_folder).unwrap();
-    migration_names
-        .map(|dir_entry| dir_entry.unwrap())
-        .into_iter()
-        .filter(|migration| {
-            migration
-                .file_name()
-                .display()
-                .to_string()
-                .split_once("_")
-                .unwrap()
-                .0
-                .parse::<usize>()
-                .unwrap()
-                == migration_number
-        })
-        .map(|dir_entry| dir_entry.path().display().to_string())
-        .next()
-        .ok_or("Invalid migration")
-    // .next().ok_or(Err("Invalid migration").into())
-}
-
-fn get_migration_number(migration_name: &str) -> usize {
-    migration_name
-        .split_once("_")
-        .expect("Invalid migration name: {migration_name}")
-        .0
-        .parse()
-        .expect("Invalid migration number")
-}
-
-async fn migrate(settings: MigrationSettings, migration_name: &str) -> anyhow::Result<Client> {
     // Get clients to the authorization and migration stores, create the stores if needed
     let mut client_authorization_store = Client::try_store_or_create(
         &settings.authorization_store,
@@ -123,59 +79,57 @@ async fn migrate(settings: MigrationSettings, migration_name: &str) -> anyhow::R
         None,
     )
     .await?;
-    let migrations_model = compile_model(MIGRATIONS_MODEL);
+    let migrations_store_model = compile_model(MIGRATIONS_MODEL);
     let client_migrations_store = Client::try_store_or_create(
         &settings.migration_store,
         settings.connection_settings.clone(),
-        Some(migrations_model),
+        Some(migrations_store_model),
     )
     .await?;
 
-    // Retrieve the new DSL model definition
-    let migration_dsl = std::fs::read_to_string(migration_name).unwrap();
-
     // Build the JSON payload of the HTTP request POST authorization model
-    let new_model = compile_model(&migration_dsl);
+    let new_model = compile_model(migration_model);
 
     // Make the hash of the new DSL model
-    let model_hash = blake3::hash(new_model.to_string().as_bytes());
+    let migration_model_hash = blake3::hash(new_model.to_string().as_bytes()).to_string();
 
     // Get existing migration tuples (there should only be one)
-    // let existing_migration_tuples =
-    //     client_migrations_store.tuples::<Relation<User = Migration, Object = Model>, Migration>().await.unwrap();
-    let existing_migration_tuples = client_migrations_store
-        .tuples::<ApplyRelation, Migration>()
-        .await
-        .unwrap();
-    // Check if the state of the migrations store is correct
-    if existing_migration_tuples.len() > 1 {
+    let migration_wildcard = Migration::wildcard();
+    let query = Model::apply().query_objects(migration_wildcard);
+    let existing_migration_objects = client_migrations_store.list_objects(query).await?;
+    if existing_migration_objects.len() > 1 {
         panic!("More than one migration tuple found in OpenFGA migrations store");
     }
 
     // Check if the model is up to date (i.e. if the latest migration tuple targets that migration)
-    if let Some(tuple) = existing_migration_tuples.get(0)
-        && tuple.user.fga_user() == model_hash.to_string()
-    {
+    let current_model = existing_migration_objects.get(0).unwrap();
+    let current_model_hash = current_model.fga_object();
+    if current_model_hash == migration_model_hash {
         println!("Already up to date with the target migration");
         return Ok(client_authorization_store);
     }
     println!("Applying migration");
 
     // Add the new model to Editoast OpenFGA store
-    let new_authorization_model_id = client_authorization_store
+    client_authorization_store
         .update_authorization_model(&new_model)
         .await
         .unwrap();
 
     // Delete the existing migration tuple (i.e. delete all existing migration tuples)
+    let previous_migration_tuple: Tuple<ApplyRelation, Migration> = Tuple {
+        user: Migration(migration_number as i64),
+        object: current_model,
+    };
     client_migrations_store
-        .delete_tuples(existing_migration_tuples.as_slice())
+        .delete_tuples(&[previous_migration_tuple])
         .await
         .unwrap();
 
     // Make the tuple of the new migration
-    let migration = Migration(model_hash.to_string());
-    let model = Model(new_authorization_model_id);
+    let migration = Migration(migration_number as i64);
+    let new_model_hash = blake3::hash(migration_model.to_string().as_bytes()).to_string();
+    let model = Model(new_model_hash);
     let migration_tuple = Model::apply().tuple(&migration, &model);
 
     // Persist the new DSL model hash in a migration tuple
@@ -284,8 +238,10 @@ mod tests {
         assert_eq!(latest_model, expected_latest_model);
 
         // Check that the migration store's migration tuple is up to date:
-        let migration_tuples: Vec<Tuple<'_, ApplyRelation, Migration>> =
-            client_migrations.tuples().await.unwrap();
+        let target_migration = todo!();
+        let model_tuples = client_migrations.list_objects(target_migration).await?;
+        assert_eq!(model_tuples.len(), 1);
+
         assert_eq!(migration_tuples.len(), 1);
         let migration_tuple = &migration_tuples[0];
 

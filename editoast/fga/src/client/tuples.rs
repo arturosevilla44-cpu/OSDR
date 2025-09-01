@@ -1,5 +1,3 @@
-use std::str::FromStr;
-
 use itertools::Itertools;
 
 use crate::model::AsUser;
@@ -31,28 +29,6 @@ impl<'a, R: Relation, U: AsUser<User = R::User>> From<&Tuple<'a, R, U>> for RawT
 pub enum TupleParseError<UPE, OPE> {
     UserParseError(UPE),
     ObjectParseError(OPE),
-}
-
-impl<'a, R: Relation, U: AsUser<User = R::User> + FromStr> TryFrom<RawTuple> for Tuple<'a, R, U>
-where
-    R::Object: FromStr,
-{
-    type Error = TupleParseError<<U as FromStr>::Err, <R::Object as FromStr>::Err>;
-
-    fn try_from(value: RawTuple) -> Result<Self, Self::Error> {
-        let object = value
-            .object
-            .parse::<R::Object>()
-            .map_err(|err| TupleParseError::ObjectParseError(err))?;
-        let user = value
-            .user
-            .parse::<U>()
-            .map_err(|err| TupleParseError::UserParseError(err))?;
-        Ok(Tuple {
-            user,
-            object: std::borrow::Cow::Owned(object),
-        })
-    }
 }
 
 impl Client {

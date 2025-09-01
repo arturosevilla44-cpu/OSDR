@@ -21,7 +21,7 @@ async fn main() {
     }
 }
 
-async fn run() -> anyhow::Result<(), &'static str> {
+async fn run() -> anyhow::Result<()> {
     let client = Client::parse();
     match client.command {
         Commands::Apply(ApplyArgs { target_migration }) => {

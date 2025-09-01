@@ -10,7 +10,18 @@ from pathlib import Path
 
 from small_infra_creator import create_small_infra
 
-scenario_data = create_small_infra(signaling_system="ETCS_LEVEL2")
+signaling_systems = {
+    "WS": "ETCS_LEVEL2",
+    "SWS": "ETCS_LEVEL2",
+    "MWS": "ETCS_LEVEL2",
+    "MES": "ETCS_LEVEL2",
+    "NS": "ETCS_LEVEL2",
+    "SS": "ETCS_LEVEL2",
+    "NES": "ETCS_LEVEL2",
+    "SES": "ETCS_LEVEL2",
+}
+
+scenario_data = create_small_infra(signaling_systems)
 
 if __name__ == "__main__":
     scenario_data.infra.save(Path(sys.argv[1]) / "infra.json")

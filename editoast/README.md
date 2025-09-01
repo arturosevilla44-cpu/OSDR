@@ -19,9 +19,11 @@ For both tests or run:
 ## Steps
 
 ```sh
-# apply database migration
+# apply osrd database migrations
 $ cargo install diesel_cli --no-default-features --features postgres
 $ diesel migration run --locked-schema  # avoids bumping modification date (then rebuild)
+# apply openfga migrations
+$ fga_migrations apply
 # build the assets
 $ cargo install spreet
 $ ./assets/sprites/generate-atlas.sh

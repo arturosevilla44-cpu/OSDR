@@ -156,6 +156,7 @@ services:
       EDITOAST_NO_CACHE: ${EDITOAST_NO_CACHE:-false}
     command: >
       /bin/sh -c "
+        fga_migrations apply &&
         diesel migration run --locked-schema &&
         editoast user add 'mock/mocked' 'Example User' &&
         editoast roles add 'mock/mocked' Admin &&

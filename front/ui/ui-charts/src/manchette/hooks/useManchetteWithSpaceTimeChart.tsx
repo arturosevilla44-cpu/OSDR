@@ -1,4 +1,4 @@
-import React, { Fragment, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Fragment, type ReactNode, useCallback, useMemo } from 'react';
 
 import { sortBy, clamp } from 'lodash';
 
@@ -14,10 +14,6 @@ import {
 } from '../../spaceTimeChart/utils/scales';
 import type { ManchetteProps } from '../components/Manchette';
 import {
-  MAX_ZOOM_Y,
-  MIN_ZOOM_Y,
-  ZOOM_Y_DELTA,
-  DEFAULT_ZOOM_MS_PER_PX,
   MAX_ZOOM_MS_PER_PX,
   MIN_ZOOM_MS_PER_PX,
   BASE_WAYPOINT_HEIGHT,
@@ -26,6 +22,7 @@ import {
 } from '../consts';
 import type { InteractiveWaypoint, Waypoint } from '../types';
 import { getDistance, calcTotalDistance } from '../utils';
+import useSyncManchette, { type SyncManchetteState } from './useSyncManchette';
 import {
   selectWaypointsToDisplay,
   getScales,
@@ -34,7 +31,6 @@ import {
   getExtremaScales,
   zoomValueToSpaceScale,
   zoomValueToTimeScale,
-  zoomX,
 } from '../utils/helpers';
 
 type State = {
@@ -124,42 +120,42 @@ const useManchetteWithSpaceTimeChart = ({
     }),
     [options]
   );
-  const [isShiftPressed, setIsShiftPressed] = useState(false);
-  const [state, setState] = useState<State>({
-    xZoom: timeScaleToZoomValue(DEFAULT_ZOOM_MS_PER_PX),
-    yZoom: 1,
-    timeOrigin: defaultTimeOrigin,
-    spaceOrigin: defaultSpaceOrigin,
-    xOffset: defaultXOffset,
-    yOffset: 0,
-    scrollTo: null,
-    panning: null,
-    zoomMode: false,
-    rect: null,
-    pixelRect: null,
-    isProportional: true,
-    waypointsChart: [],
-    scales: [],
-  });
 
   const {
-    xZoom,
-    yZoom,
-    timeOrigin,
-    spaceOrigin,
-    xOffset,
-    yOffset,
-    scrollTo,
-    panning,
-    zoomMode,
-    rect,
-    isProportional,
-  } = state;
+    syncManchetteState: {
+      xZoom,
+      yZoom,
+      timeOrigin,
+      spaceOrigin,
+      xOffset,
+      yOffset,
+      panning,
+      zoomMode,
+      rect,
+      isProportional,
+    },
+    setSyncManchetteState,
+    isShiftPressed,
+    handleScrollInManchette,
+    handleXZoom,
+    YZoomHelpers: { zoomYIn, zoomYOut, resetZoom },
+  } = useSyncManchette({
+    manchetteWithSpaceTimeChartRef,
+    diagramRef: spaceTimeChartRef,
+    height,
+    defaultTimeOrigin,
+    defaultSpaceOrigin,
+    defaultXOffset,
+    options: { enableTimeZoom },
+  });
 
   /** used when we change the train dataset for example to center the chart on the new data */
-  const setTimeOrigin = useCallback((newTimeOrigin: number) => {
-    setState((prev) => ({ ...prev, timeOrigin: newTimeOrigin }));
-  }, []);
+  const setTimeOrigin = useCallback(
+    (newTimeOrigin: number) => {
+      setSyncManchetteState((prev) => ({ ...prev, timeOrigin: newTimeOrigin }));
+    },
+    [setSyncManchetteState]
+  );
 
   const canvasDrawingHeight = Math.max(1 + BASE_WAYPOINT_HEIGHT, height - FOOTER_HEIGHT); // 521
   const drawingHeightWithoutTopPadding = canvasDrawingHeight - BASE_WAYPOINT_HEIGHT / 2; // 505
@@ -173,7 +169,7 @@ const useManchetteWithSpaceTimeChart = ({
   );
 
   const handleRectZoomEnd = useCallback(
-    (prev: State) => {
+    (prev: SyncManchetteState) => {
       if (!prev.rect || !spaceTimeChartRef?.current) {
         return {};
       }
@@ -260,105 +256,13 @@ const useManchetteWithSpaceTimeChart = ({
     ]
   );
 
-  const zoomYIn = useCallback(() => {
-    const maxZoom = isProportional
-      ? MAX_ZOOM_Y
-      : (drawingHeightWithoutTopPadding - BASE_WAYPOINT_HEIGHT) / (2 * BASE_WAYPOINT_HEIGHT);
-    const newYZoom = Math.min(yZoom + ZOOM_Y_DELTA, maxZoom);
-    if (newYZoom !== yZoom) {
-      const newYOffset = yOffset * (newYZoom / yZoom);
-
-      setState((prev) => ({
-        ...prev,
-        yZoom: newYZoom,
-        yOffset: newYOffset,
-        scrollTo: newYOffset,
-      }));
-    }
-  }, [yZoom, yOffset, drawingHeightWithoutTopPadding, isProportional]);
-
-  const zoomYOut = useCallback(() => {
-    const newYZoom = Math.max(MIN_ZOOM_Y, yZoom - ZOOM_Y_DELTA);
-    if (newYZoom !== yZoom) {
-      const newYOffset = yOffset * (newYZoom / yZoom);
-      setState((prev) => ({
-        ...prev,
-        yZoom: newYZoom,
-        yOffset: newYOffset,
-        scrollTo: newYOffset,
-      }));
-    }
-  }, [yZoom, yOffset]);
-
-  useEffect(() => {
-    if (scrollTo !== null && manchetteWithSpaceTimeChartRef.current) {
-      manchetteWithSpaceTimeChartRef.current.scrollTo({
-        top: scrollTo,
-        behavior: 'instant',
-      });
-    }
-  }, [scrollTo, manchetteWithSpaceTimeChartRef]);
-
-  const resetZoom = useCallback(() => {
-    setState((prev) => ({ ...prev, yZoom: 1 }));
-  }, []);
-
-  const handleScroll = useCallback(
-    (e: React.UIEvent<HTMLDivElement>) => {
-      if (rect) {
-        e.preventDefault();
-        return;
-      }
-      if (!isShiftPressed && manchetteWithSpaceTimeChartRef.current) {
-        const { scrollTop } = manchetteWithSpaceTimeChartRef.current;
-        if (scrollTop || scrollTop === 0) {
-          setState((prev) => ({ ...prev, yOffset: scrollTop }));
-        }
-      }
-    },
-    [isShiftPressed, manchetteWithSpaceTimeChartRef, rect]
-  );
-
-  const handleKeyDown = useCallback((event: KeyboardEvent) => {
-    if (event.key === 'Shift') {
-      setIsShiftPressed(true);
-    }
-  }, []);
-
-  const handleKeyUp = useCallback((event: KeyboardEvent) => {
-    if (event.key === 'Shift') {
-      setIsShiftPressed(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('keyup', handleKeyUp);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('keyup', handleKeyUp);
-    };
-  }, [handleKeyDown, handleKeyUp]);
-
   const toggleMode = useCallback(() => {
-    setState((prev) => ({ ...prev, isProportional: !prev.isProportional }));
-  }, []);
+    setSyncManchetteState((prev) => ({ ...prev, isProportional: !prev.isProportional }));
+  }, [setSyncManchetteState]);
 
   const toggleZoomMode = useCallback(() => {
-    setState((prev) => ({ ...prev, zoomMode: !prev.zoomMode }));
-  }, []);
-
-  const handleXZoom = useCallback(
-    (newXZoom: number, xPosition = (spaceTimeChartRef?.current?.offsetWidth || 0) / 2) => {
-      if (enableTimeZoom)
-        setState((prev) => ({
-          ...prev,
-          ...zoomX(prev.xZoom, prev.xOffset, newXZoom, xPosition),
-        }));
-    },
-    [enableTimeZoom, spaceTimeChartRef]
-  );
+    setSyncManchetteState((prev) => ({ ...prev, zoomMode: !prev.zoomMode }));
+  }, [setSyncManchetteState]);
 
   const spaceScales = useMemo(() => {
     // Here, we first compute the base scales, and then we insert a flat step for each split point:
@@ -616,7 +520,7 @@ const useManchetteWithSpaceTimeChart = ({
             context: { width, getData },
           } = payload;
           const diff = getDistance(initialPosition, position);
-          setState((prev) => {
+          setSyncManchetteState((prev) => {
             if (!isPanning) {
               return {
                 ...prev,
@@ -684,7 +588,7 @@ const useManchetteWithSpaceTimeChart = ({
           });
         },
       },
-      handleScroll,
+      handleScroll: handleScrollInManchette,
       handleXZoom,
       xZoom,
       toggleZoomMode,
@@ -713,7 +617,7 @@ const useManchetteWithSpaceTimeChart = ({
       timeOrigin,
       spaceOrigin,
       spaceScales,
-      handleScroll,
+      handleScrollInManchette,
       handleXZoom,
       toggleZoomMode,
       zoomMode,
@@ -722,6 +626,7 @@ const useManchetteWithSpaceTimeChart = ({
       maxZoomMillimeterPerPx,
       setTimeOrigin,
       isShiftPressed,
+      setSyncManchetteState,
       panning,
       manchetteWithSpaceTimeChartRef,
       enableTimePan,

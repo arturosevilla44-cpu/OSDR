@@ -129,5 +129,11 @@ export const rescaleMassDependentParam = (
     newMass.unit
   ),
   unit: massDependentParam.unit,
-  value: massDependentParam.value,
+  value: rescaleMassDependentValue(
+    massDependentParam.value,
+    previousMass.value,
+    previousMass.unit,
+    newMass.value,
+    newMass.unit
+  ),
 });

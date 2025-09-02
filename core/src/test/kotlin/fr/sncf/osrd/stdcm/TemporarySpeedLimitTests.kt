@@ -28,12 +28,12 @@ class TemporarySpeedLimitTests {
         val startDetectorId = infra.rawInfra.findDetector(beginDetector)!!
         val blocksOnStart =
             infra
-                .blockInfra()
+                .blockInfra
                 .getBlocksStartingAtDetector(DirDetectorId(startDetectorId, Direction.INCREASING))
         val endDetectorId = infra.rawInfra.findDetector(endDetector)!!
         val blocksOnEnd =
             infra
-                .blockInfra()
+                .blockInfra
                 .getBlocksStartingAtDetector(DirDetectorId(endDetectorId, Direction.INCREASING))
         val startBlock = blocksOnStart[0]
         val endBlock = blocksOnEnd[0]

@@ -1,8 +1,9 @@
 import { useState, useCallback, useMemo } from 'react';
 
 import type { Conflict } from 'common/api/osrdEditoastApi';
-import addTrainNamesToConflicts from 'modules/conflict/utils';
 import type { TimetableItemWithDetails } from 'modules/timetableItem/components/Timetable/types';
+
+import addTrainNamesToConflicts from '../utils';
 
 const useConflictsFilter = (
   selectedTrainId: string | null,

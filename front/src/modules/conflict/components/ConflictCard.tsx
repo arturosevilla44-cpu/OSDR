@@ -2,11 +2,17 @@ import { useRef, useState, useLayoutEffect } from 'react';
 
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
+import { useDispatch } from 'react-redux';
 
 import { useSubCategoryContext } from 'common/SubCategoryContext';
 import isMainCategory from 'modules/rollingStock/helpers/category';
 import { getTrainCategoryClassName } from 'modules/timetableItem/components/Timetable/utils';
 import OSRDTooltip from 'common/OSRDTooltip';
+import type { TimetableItemWithDetails } from 'modules/timetableItem/components/Timetable/types';
+import computeOccurrenceName from 'modules/timetableItem/helpers/computeOccurrenceName';
+import type { OccurrenceId, TrainScheduleId } from 'reducers/osrdconf/types';
+import { updateSelectedTrainId } from 'reducers/simulationResults';
+import { isTrainScheduleId, isPacedTrainId } from 'utils/trainId';
 
 import type { ConflictWithTrainNames } from '../types';
 
@@ -15,11 +21,14 @@ const formatToLocalTime = (dateString: string) => dayjs.utc(dateString).local().
 const ConflictCard = ({
   conflict,
   onConflictClick,
+  timetableItems,
 }: {
   conflict: ConflictWithTrainNames;
   onConflictClick: (conflict: ConflictWithTrainNames) => void;
+  timetableItems: TimetableItemWithDetails[];
 }) => {
   const { t } = useTranslation('operational-studies', { keyPrefix: 'main' });
+  const dispatch = useDispatch();
   const [visibleTrains, setVisibleTrains] = useState<number[]>([]);
   const [showOthers, setShowOthers] = useState(false);
   const [isOthersTooltipOpen, setIsOthersTooltipOpen] = useState(false);
@@ -33,6 +42,89 @@ const ConflictCard = ({
   const start_date = dayjs(conflict.start_time).format('DD/MM/YYYY');
 
   const subCategories = useSubCategoryContext();
+
+  const handleTrainClick = (trainName: string, event: React.MouseEvent) => {
+    event.stopPropagation();
+
+    const trainScheduleIndex = conflict.train_schedule_ids.findIndex((_, index) => {
+      const formattedId = `trainschedule_${conflict.train_schedule_ids[index]}`;
+      const train = timetableItems.find(
+        (item) => isTrainScheduleId(item.id) && item.id === formattedId
+      );
+      return train?.name === trainName;
+    });
+
+    if (trainScheduleIndex !== -1) {
+      const trainScheduleId = conflict.train_schedule_ids[trainScheduleIndex];
+      const train = timetableItems.find(
+        (item) => isTrainScheduleId(item.id) && item.id === `trainschedule_${trainScheduleId}`
+      );
+      if (train) {
+        dispatch(updateSelectedTrainId(train.id as TrainScheduleId));
+      }
+    } else {
+      const occurrenceIndex = conflict.paced_train_occurrence_ids.findIndex((occurrence) => {
+        const pacedTrain = timetableItems.find(
+          (item) => isPacedTrainId(item.id) && item.id === `paced_${occurrence.paced_train_id}`
+        );
+        if (!pacedTrain) return false;
+
+        let occurrenceName: string;
+        if (!('exception_key' in occurrence)) {
+          // Standard occurrence
+          occurrenceName = computeOccurrenceName(pacedTrain.name, occurrence.index);
+        } else if ('index' in occurrence) {
+          // Updated exception
+          if ('exceptions' in pacedTrain && pacedTrain.exceptions) {
+            const namedException = pacedTrain.exceptions.find(
+              (exception) => exception.occurrence_index === occurrence.index && exception.train_name
+            );
+            if (namedException) {
+              occurrenceName = namedException.train_name!.value;
+            } else {
+              occurrenceName = computeOccurrenceName(pacedTrain.name, occurrence.index);
+            }
+          } else {
+            occurrenceName = computeOccurrenceName(pacedTrain.name, occurrence.index);
+          }
+        } else if ('exceptions' in pacedTrain && pacedTrain.exceptions) {
+          const namedException = pacedTrain.exceptions.find(
+            (exception) => exception.key === occurrence.exception_key && exception.train_name
+          );
+          if (namedException) {
+            occurrenceName = namedException.train_name!.value;
+          } else {
+            occurrenceName = `${pacedTrain.name}/+`;
+          }
+        } else {
+          occurrenceName = `${pacedTrain.name}/+`;
+        }
+        return occurrenceName === trainName;
+      });
+
+      if (occurrenceIndex !== -1) {
+        const occurrence = conflict.paced_train_occurrence_ids[occurrenceIndex];
+        if (occurrence) {
+          if (!('exception_key' in occurrence) && 'index' in occurrence) {
+            // Standard occurrence
+            const occurrenceId =
+              `indexedoccurrence_${occurrence.paced_train_id}_${occurrence.index}` as OccurrenceId;
+            dispatch(updateSelectedTrainId(occurrenceId));
+          } else if ('exception_key' in occurrence && 'index' in occurrence) {
+            // Updated exception
+            const occurrenceId =
+              `exception_${occurrence.paced_train_id}_${occurrence.exception_key}` as OccurrenceId;
+            dispatch(updateSelectedTrainId(occurrenceId));
+          } else if ('exception_key' in occurrence) {
+            // Added exception
+            const occurrenceId =
+              `exception_${occurrence.paced_train_id}_${occurrence.exception_key}` as OccurrenceId;
+            dispatch(updateSelectedTrainId(occurrenceId));
+          }
+        }
+      }
+    }
+  };
 
   useLayoutEffect(() => {
     if (!trainsContainerRef.current) return;
@@ -109,6 +201,9 @@ const ConflictCard = ({
                 color: currentSubCategory?.color,
               }}
               title={trainName}
+              onClick={(event) => handleTrainClick(trainName, event)}
+              role="button"
+              tabIndex={0}
             >
               <span>{trainName}</span>
             </div>

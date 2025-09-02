@@ -134,7 +134,12 @@ const ConflictsList = ({
   return (
     <div className="conflicts-container">
       {displayedConflicts.map((conflict, index) => (
-        <ConflictCard key={index} conflict={conflict} onConflictClick={onConflictClick} />
+        <ConflictCard
+          key={index}
+          conflict={conflict}
+          onConflictClick={onConflictClick}
+          timetableItems={timetableItems}
+        />
       ))}
     </div>
   );

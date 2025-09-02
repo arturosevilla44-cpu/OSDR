@@ -1,19 +1,46 @@
 use crate::client::Migration as TargetMigration;
 use fga::client::Client;
 use fga::client::ConnectionSettings;
+use fga::client::InitializationError;
+use fga::client::QueryError;
 use fga::compile_model;
 use fga::model::AsUser;
-use fga::model::Object;
 use fga::model::Relation;
 use fga::model::Tuple;
-use fga::model::User;
 
 const MIGRATIONS_MODEL: &'static str = include_str!("../migrations_model.fga");
 
-const OPENFGA_MIGRATIONS: [&'static str; 3] = [
-    include_str!("../migrations/1_initial_model.fga"),
-    include_str!("../migrations/2_latest_model.fga"),
-    include_str!("../migrations/3_latest_model.fga"),
+// TODO PR remove the extra migrations before merging
+#[cfg(not(test))]
+const OPENFGA_MIGRATIONS: [(&'static str, &'static str); 3] = [
+    (
+        "initial_model",
+        include_str!("../migrations/1_initial_model.fga"),
+    ),
+    (
+        "intermediate_model",
+        include_str!("../migrations/2_intermediate_model.fga"),
+    ),
+    (
+        "latest_model",
+        include_str!("../migrations/3_latest_model.fga"),
+    ),
+];
+
+#[cfg(test)]
+const OPENFGA_MIGRATIONS: [(&'static str, &'static str); 3] = [
+    (
+        "inital_migration",
+        include_str!("../tests/migrations/1_initial_model.fga"),
+    ),
+    (
+        "intermediate_model",
+        include_str!("../tests/migrations/2_intermediate_model.fga"),
+    ),
+    (
+        "latest_model",
+        include_str!("../tests/migrations/3_latest_model.fga"),
+    ),
 ];
 
 #[derive(Debug, Clone)]
@@ -34,7 +61,7 @@ impl AsUser for Migration {
     type User = Migration;
 
     fn fga_user(&self) -> String {
-        self.0.to_string()
+        format!("migration:{}", self.0.to_string())
     }
 }
 
@@ -53,22 +80,37 @@ impl Model {
     }
 }
 
+#[derive(Debug, thiserror::Error)]
+pub enum MigrationError {
+    #[error(
+        "Invalid migration number `{migration_number:?}`: there are only {total_migrations:?} migrations"
+    )]
+    InvalidMigrationNumber {
+        migration_number: usize,
+        total_migrations: usize,
+    },
+    #[error(transparent)]
+    InitializationError(#[from] InitializationError),
+    #[error(transparent)]
+    QueryError(#[from] QueryError),
+}
+
 pub async fn run_migrations(
     settings: MigrationSettings,
     target_migration: TargetMigration,
-) -> anyhow::Result<Client> {
+) -> anyhow::Result<Client, MigrationError> {
     // Retrieve the new DSL model definition
     let migration_number = match target_migration {
         TargetMigration::Latest => OPENFGA_MIGRATIONS.len() - 1,
         TargetMigration::Number(migration_number) => migration_number,
     };
-    assert!(
-        migration_number < OPENFGA_MIGRATIONS.len(),
-        "Invalid migration number `{}`: there are only {} migrations",
-        migration_number,
-        OPENFGA_MIGRATIONS.len(),
-    );
-    let migration_model = OPENFGA_MIGRATIONS[migration_number];
+    if OPENFGA_MIGRATIONS.len() <= migration_number {
+        Err(MigrationError::InvalidMigrationNumber {
+            migration_number,
+            total_migrations: OPENFGA_MIGRATIONS.len(),
+        })?;
+    }
+    let migration_model_dsl = OPENFGA_MIGRATIONS[migration_number].1;
 
     // Get clients to the authorization and migration stores, create the stores if needed
     let mut client_authorization_store = Client::try_store_or_create(
@@ -85,51 +127,43 @@ pub async fn run_migrations(
     )
     .await?;
 
-    // Build the JSON payload of the HTTP request POST authorization model
-    let new_model = compile_model(migration_model);
-
     // Make the hash of the new DSL model
-    let migration_model_hash = blake3::hash(new_model.to_string().as_bytes()).to_string();
+    let new_model_hash = blake3::hash(migration_model_dsl.to_string().as_bytes()).to_string();
+    let migration_model = Model(new_model_hash);
 
-    // Get existing migration tuples (there should only be one)
-
-    // let migration_wildcard = Migration::wildcard();
-    // let query = Model::apply().query_objects(migration_wildcard);
-    // let existing_migration_objects = client_migrations_store.list_objects(query).await?;
-    // if existing_migration_objects.len() > 1 {
-    //     panic!("More than one migration tuple found in OpenFGA migrations store");
-    // }
-    let mut existing_migration_objects: Vec<Model> = vec![];
-    // for i in 0..OPENFGA_MIGRATIONS.len() {
-    //     let migration = Migration(i as i64);
-    //     let query = Model::apply().query_objects(migration);
-    //     let mut related_objects = client_migrations_store.list_objects(query).await?;
-    //     existing_migration_objects.append(&mut related_objects);
-    // }
-    println!(
-        "{} tuples found in the migrations store",
-        existing_migration_objects.len()
-    );
-
-    // Check if the model is up to date (i.e. if the latest migration tuple targets that migration)
-    if let Some(current_model) = existing_migration_objects.get(0) {
-        let current_model_hash = current_model.fga_object();
-        if current_model_hash == migration_model_hash {
-            println!("Already up to date with the target migration");
-            return Ok(client_authorization_store);
+    // Remove existing migration tuples or exit if the target migration is already applied
+    for migration_number in 0..OPENFGA_MIGRATIONS.len() {
+        let migration = Migration(migration_number as i64);
+        let query = Model::apply().query_objects(migration);
+        let related_models = client_migrations_store.list_objects(query).await?;
+        match related_models.as_slice() {
+            [] => { /* No tuples to remove */ }
+            [singleton] => {
+                if singleton == &migration_model {
+                    println!("Nothing to do: already up to date with the target migration");
+                    return Ok(client_authorization_store);
+                };
+                let tuple_to_remove: Tuple<ApplyRelation, Migration> = Tuple {
+                    user: Migration(migration_number as i64),
+                    object: singleton,
+                };
+                client_migrations_store
+                    .delete_tuples(&[tuple_to_remove])
+                    .await
+                    .unwrap();
+            }
+            [_, _, ..] => {
+                panic!(
+                    "inconsistent migrations store state: several tuples found for the migration `{}`",
+                    migration_number
+                )
+            }
         }
-        println!("Deleting previous migration tuples");
-        // Delete the existing migration tuple (i.e. delete all existing migration tuples)
-        let previous_migration_tuple: Tuple<ApplyRelation, Migration> = Tuple {
-            user: Migration(migration_number as i64),
-            object: current_model,
-        };
-        client_migrations_store
-            .delete_tuples(&[previous_migration_tuple])
-            .await
-            .unwrap();
     }
     println!("Applying migration");
+
+    // Build the JSON payload of the HTTP request POST authorization model
+    let new_model = compile_model(migration_model_dsl);
 
     // Add the new model to Editoast OpenFGA store
     client_authorization_store
@@ -139,9 +173,7 @@ pub async fn run_migrations(
 
     // Make the tuple of the new migration
     let migration = Migration(migration_number as i64);
-    let new_model_hash = blake3::hash(migration_model.to_string().as_bytes()).to_string();
-    let model = Model(new_model_hash);
-    let migration_tuple = Model::apply().tuple(&migration, &model);
+    let migration_tuple = Model::apply().tuple(&migration, &migration_model);
 
     // Persist the new DSL model hash in a migration tuple
     client_migrations_store
@@ -202,17 +234,20 @@ pub mod test_utilities {
 
 #[cfg(test)]
 mod tests {
+    use super::Migration;
     use super::run_migrations;
-    use super::{ApplyRelation, Migration};
     use crate::client::Migration as TargetMigration;
+    use crate::migration::Model;
+    use crate::migration::OPENFGA_MIGRATIONS;
     use crate::setup_stores;
     use fga::Client;
     use fga::client::InitializationError;
-    use fga::compile_model;
-    use fga::model::Tuple;
-    use fga::model::{AsUser, Object, Type};
+    use fga::client::UserList;
+
+    use fga::model::Relation;
     use fga::test_utilities::connection_settings;
 
+    use super::MigrationError;
     use super::MigrationSettings;
 
     pub fn get_latest_model(store_id: &str) -> String {
@@ -232,121 +267,183 @@ mod tests {
         String::from_utf8(output).unwrap()
     }
 
-    #[tokio::test]
-    async fn migrate_latest() {
-        let (migration_settings, client_authz, client_migrations) = setup_stores!();
-
-        run_migrations(migration_settings.clone(), TargetMigration::Latest)
+    /// Run a migration and then verify that the migration and authorization store are up to date
+    /// with the expected migration. The function panics if the expected and actual states don't
+    /// match.
+    async fn check_migration_run(
+        migration_settings: MigrationSettings,
+        client_authz: Client,
+        client_migrations: Client,
+        target_migration: TargetMigration,
+        expected_migration: usize,
+    ) {
+        run_migrations(migration_settings.clone(), target_migration)
             .await
             .expect("Migration run failed");
 
         // Check that the authorization store is up to date with the latest model
-        let expected_latest_model = std::fs::read_to_string(
-            migration_settings.migrations_folder.clone() + "/" + "3_latest_model.fga",
-        )
-        .unwrap();
+        let expected_model = OPENFGA_MIGRATIONS[expected_migration].1;
         let latest_model = get_latest_model(&client_authz.store.id);
-        assert_eq!(latest_model, expected_latest_model);
+        assert_eq!(latest_model, expected_model);
 
         // Check that the migration store's migration tuple is up to date:
-        let target_migration = todo!();
-        let model_tuples = client_migrations.list_objects(target_migration).await?;
-        assert_eq!(model_tuples.len(), 1);
+        let target_migration = Migration((expected_migration) as i64);
+        let query = Model::apply().query_objects(target_migration);
+        let tuple_models = client_migrations
+            .list_objects(query)
+            .await
+            .expect("Call to list-objects endpoint failed");
 
-        assert_eq!(migration_tuples.len(), 1);
-        let migration_tuple = &migration_tuples[0];
+        assert_eq!(tuple_models.len(), 1);
 
-        let expected_model = compile_model(include_str!("../tests/migrations/3_latest_model.fga"));
+        let tuple_model = tuple_models.get(0).unwrap();
+
         let expected_model_hash = blake3::hash(expected_model.to_string().as_bytes()).to_string();
         assert_eq!(
-            migration_tuple.user.fga_user(),
-            format!("migration:{expected_model_hash}"),
-            "Migration tuple not up to date with the latest model",
+            tuple_model.0,
+            format!("{expected_model_hash}"),
+            "The migration tuple model hash should match the hash made from the latest migration model DSL",
         );
-        let model_id = client_authz
-            .latest_authorization_model()
+
+        let query_users = Model::apply().query_users(tuple_model);
+        let UserList {
+            users: tuple_migrations,
+            public_access,
+        } = client_migrations
+            .list_users(query_users)
             .await
-            .unwrap()
-            .unwrap()
-            .id;
+            .expect("Call to list-users endpoint failed");
         assert_eq!(
-            format!("model:{model_id}"),
-            migration_tuple.object.fga_object()
+            tuple_migrations.len(),
+            1,
+            "there should only be one user related to the latest model object"
         );
+        assert_eq!(
+            public_access, None,
+            "There should be no granted public access on migration tuples"
+        );
+        let tuple_migration = tuple_migrations.get(0).unwrap();
+        assert_eq!(
+            tuple_migration,
+            &Migration((expected_migration) as i64),
+            "The migration tuple should point to the latest migration number"
+        );
+    }
+
+    #[tokio::test]
+    async fn migrate_latest() {
+        let (migration_settings, client_authz, client_migrations) = setup_stores!();
+        check_migration_run(
+            migration_settings,
+            client_authz,
+            client_migrations,
+            TargetMigration::Latest,
+            OPENFGA_MIGRATIONS.len() - 1,
+        )
+        .await;
     }
 
     #[tokio::test]
     async fn migrate_pinned() {
-        // Running a migration by number should work
         let (migration_settings, client_authz, client_migrations) = setup_stores!();
-
-        run_migrations(migration_settings.clone(), TargetMigration::Number(2))
-            .await
-            .expect("migration run failed");
-
-        let expected_latest_model = std::fs::read_to_string(
-            migration_settings.migrations_folder.clone() + "/" + "2_intermediate_model.fga",
+        check_migration_run(
+            migration_settings,
+            client_authz,
+            client_migrations,
+            TargetMigration::Number(1),
+            1,
         )
-        .unwrap();
-        let latest_model = get_latest_model(&client_authz.store.id);
-        assert_eq!(latest_model, expected_latest_model);
-
-        let migration_tuples = client_migrations
-            .tuples::<ApplyRelation, Migration>()
-            .await
-            .unwrap();
-        assert_eq!(migration_tuples.len(), 1);
-        let migration_tuple = &migration_tuples[0];
-        let expected_model =
-            compile_model(include_str!("../tests/migrations/2_intermediate_model.fga"));
-        let expected_model_hash = blake3::hash(expected_model.to_string().as_bytes()).to_string();
-        assert_eq!(
-            migration_tuple.user.fga_user(),
-            format!("migration:{expected_model_hash}"),
-            "Migration tuple not up to date with the latest model",
-        );
-    }
-
-    #[tokio::test]
-    #[ignore]
-    async fn already_up_to_date() {
-        // Green test, migrating on the latest model should work
-        todo!()
+        .await;
     }
 
     #[tokio::test]
     #[ignore]
     async fn migrate_on_current_model() {
         // Calling a migration when the model is up to date does nothing
-        todo!()
+        todo!(
+            "Check that the migration run exits immediately without applying again the same migration"
+        );
+    }
+
+    #[tokio::test]
+    async fn successive_migration_calls() {
+        // Repeatedly running migrations should succeed.
+        // Note: this test checks the correct deletion of the migration tuples, which is not
+        // covered by the other tests since they only run a single migration from a blank state
+        // in which there aren't any already existing migration tuples in the migrations store.
+        let (migration_settings, client_authz, client_migrations) = setup_stores!();
+        check_migration_run(
+            migration_settings.clone(),
+            client_authz.clone(),
+            client_migrations.clone(),
+            TargetMigration::Number(1),
+            1,
+        )
+        .await;
+        check_migration_run(
+            migration_settings.clone(),
+            client_authz.clone(),
+            client_migrations.clone(),
+            TargetMigration::Latest,
+            OPENFGA_MIGRATIONS.len() - 1,
+        )
+        .await;
+        check_migration_run(
+            migration_settings.clone(),
+            client_authz.clone(),
+            client_migrations.clone(),
+            TargetMigration::Latest,
+            OPENFGA_MIGRATIONS.len() - 1,
+        )
+        .await;
+        check_migration_run(
+            migration_settings.clone(),
+            client_authz.clone(),
+            client_migrations.clone(),
+            TargetMigration::Number(0),
+            0,
+        )
+        .await;
     }
 
     #[tokio::test]
     async fn invalid_migration() {
         // Trying to apply a migration that does not exist fails
-        let authorization_store = uuid::Uuid::new_v4().to_string();
-        let migration_store = uuid::Uuid::new_v4().to_string();
+        let new_authorization_store = uuid::Uuid::new_v4().to_string();
+        let new_migration_store = uuid::Uuid::new_v4().to_string();
         let connection_settings = connection_settings();
         let migration_settings = MigrationSettings {
             connection_settings: connection_settings.clone(),
-            migration_store: migration_store.clone(),
-            authorization_store: authorization_store.clone(),
+            migration_store: new_migration_store.clone(),
+            authorization_store: new_authorization_store.clone(),
             migrations_folder: std::env::var("MIGRATION_DIRECTORY")
                 .unwrap_or("./tests/migrations".to_string()),
         };
-        // The migration fails
-        assert!(
-            run_migrations(migration_settings, TargetMigration::Number(usize::MAX))
-                .await
-                .is_err()
-        );
-        // The stores should not have been created
+        let invalid_migration_target = usize::MAX;
+
+        // The migration run fails with the correct error
+        if let Err(MigrationError::InvalidMigrationNumber {
+            migration_number,
+            total_migrations,
+        }) = run_migrations(
+            migration_settings,
+            TargetMigration::Number(invalid_migration_target),
+        )
+        .await
+        {
+            assert_eq!(migration_number, invalid_migration_target);
+            assert_eq!(total_migrations, OPENFGA_MIGRATIONS.len());
+        } else {
+            panic!("Expected an invalid migration number error");
+        }
+
+        // The migration and authorization stores were not created
         match (
-            Client::try_with_store(migration_store, connection_settings.clone()).await,
-            Client::try_with_store(authorization_store, connection_settings.clone()).await,
+            Client::try_with_store(new_migration_store, connection_settings.clone()).await,
+            Client::try_with_store(new_authorization_store, connection_settings.clone()).await,
         ) {
             (Err(InitializationError::NotFound(_)), Err(InitializationError::NotFound(_))) => (),
-            _ => panic!("A store not found error should have happened"),
+            _ => panic!("The migration and authorization stores should not have been created"),
         }
     }
 

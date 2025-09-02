@@ -4,6 +4,7 @@ model
 type person
 
 type document
-    relations
-        define reader: [person, person:*]
-        define can_read: reader
+  relations
+    define can_read: reader
+    define reader: [person, person:*]
+

@@ -1,4 +1,4 @@
-import { useMemo, useCallback, useState } from 'react';
+import { useMemo, useCallback, useState, useEffect, useLayoutEffect, useRef } from 'react';
 
 import cx from 'classnames';
 import { useSelector } from 'react-redux';
@@ -20,7 +20,11 @@ import {
 } from 'reducers/simulationResults/selectors';
 import { useAppDispatch } from 'store';
 import { useDateTimeLocale } from 'utils/date';
-import { isPacedTrainWithDetails, isTrainScheduleId } from 'utils/trainId';
+import {
+  isPacedTrainWithDetails,
+  isTrainScheduleId,
+  extractPacedTrainIdFromOccurrenceId,
+} from 'utils/trainId';
 
 import PacedTrainItem from './PacedTrain/PacedTrainItem';
 import TimetableToolbar from './TimetableToolbar';
@@ -141,6 +145,46 @@ const Timetable = ({
   );
 
   const subCategories = useSubCategoryContext();
+  const previousSelectedTrainId = useRef<string | null>(null);
+
+  // Scroll to selected train element cliked in the conflict card
+  const scrollToSelectedTrain = useCallback(() => {
+    if (selectedTrainId) {
+      const selectedElement = document.querySelector(`[data-train-id="${selectedTrainId}"]`);
+      if (selectedElement) {
+        selectedElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      }
+    }
+  }, [selectedTrainId]);
+
+  // Open paced train for occurrences when selected from conflict card
+  useEffect(() => {
+    if (selectedTrainId && selectedTrainId !== previousSelectedTrainId.current) {
+      const isOccurrence =
+        selectedTrainId.startsWith('indexedoccurrence_') ||
+        selectedTrainId.startsWith('exception_');
+
+      if (isOccurrence) {
+        const pacedTrainId = extractPacedTrainIdFromOccurrenceId(selectedTrainId as OccurrenceId);
+
+        if (!expandedTimetableItemIds.has(pacedTrainId)) {
+          handleExpandTimetableItem(pacedTrainId);
+        }
+      }
+
+      previousSelectedTrainId.current = selectedTrainId;
+    }
+  }, [selectedTrainId, expandedTimetableItemIds, handleExpandTimetableItem]);
+
+  // Scroll to selected train after render
+  useLayoutEffect(() => {
+    if (selectedTrainId) {
+      requestAnimationFrame(scrollToSelectedTrain);
+    }
+  }, [selectedTrainId, scrollToSelectedTrain]);
 
   return (
     <div className="scenario-timetable">
@@ -157,7 +201,7 @@ const Timetable = ({
         />
         <Virtualizer overscan={15}>
           {filteredTimetableItems.map((timetableItem, index) => (
-            <div key={`timetable-train-card-${timetableItem.id}`}>
+            <div key={`timetable-train-card-${timetableItem.id}`} data-train-id={timetableItem.id}>
               {showDepartureDates[index] && (
                 <div className="scenario-timetable-departure-date">
                   {currentDepartureDates[index]}

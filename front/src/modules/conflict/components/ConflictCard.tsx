@@ -160,9 +160,9 @@ const ConflictCard = ({
   return (
     <div
       className="conflict-card"
-      onClick={() => onConflictClick(conflict)}
-      role="button"
-      tabIndex={0}
+      // onClick={() => onConflictClick(conflict)}
+      // role="button"
+      // tabIndex={0}
     >
       <div className="conflict-info">
         <div className="conflict-type">{t(conflict.conflict_type)}</div>

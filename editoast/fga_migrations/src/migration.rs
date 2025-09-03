@@ -6,7 +6,6 @@ use fga::client::QueryError;
 use fga::client::RequestFailure;
 use fga::client::TooManyTuples;
 use fga::compile_model;
-use fga::model::AsUser;
 use fga::model::Relation;
 use itertools::Either;
 use sha1::Digest;
@@ -60,26 +59,9 @@ struct Migration(pub i64);
 #[derive(fga::Type, fga::Object, derive_more::FromStr, Debug, Clone, PartialEq, Eq, Hash)]
 struct Model(pub String);
 
-impl AsUser for Migration {
-    type User = Migration;
-
-    fn fga_user(&self) -> String {
-        format!("migration:{}", self.0.to_string())
-    }
-}
-
-#[derive(Debug)]
-struct ApplyRelation {}
-
-impl Relation for ApplyRelation {
-    const NAME: &'static str = "apply";
-    type User = Migration;
-    type Object = Model;
-}
-
-impl Model {
-    pub const fn apply() -> impl fga::model::Relation<User = Migration, Object = Model> {
-        ApplyRelation {}
+fga::relations! {
+    Model {
+        apply: Migration
     }
 }
 
@@ -145,7 +127,7 @@ pub async fn run_migrations(
     // Remove existing migration tuples or exit if the target migration is already applied
     for migration_number in 0..OPENFGA_MIGRATIONS.len() {
         let migration = Migration(migration_number as i64);
-        let query = Model::apply().query_objects(migration);
+        let query = Model::apply().query_objects(&migration);
         let related_models = client_migrations_store.list_objects(query).await?;
         match related_models.as_slice() {
             [] => { /* No tuples to remove */ }
@@ -155,7 +137,8 @@ pub async fn run_migrations(
                     return Ok(client_authorization_store);
                 };
                 let migration_number = migration_number as i64;
-                let tuple_to_remove = Model::apply().tuple(Migration(migration_number), singleton);
+                let old_migration = Migration(migration_number);
+                let tuple_to_remove = Model::apply().tuple(&old_migration, singleton);
                 client_migrations_store
                     .delete_tuples(&[tuple_to_remove])
                     .await?;
@@ -277,7 +260,7 @@ mod tests {
 
         // Check that the migration store's migration tuple is up to date:
         let target_migration = Migration((expected_migration) as i64);
-        let query = Model::apply().query_objects(target_migration);
+        let query = Model::apply().query_objects(&target_migration);
         let tuple_models = client_migrations
             .list_objects(query)
             .await

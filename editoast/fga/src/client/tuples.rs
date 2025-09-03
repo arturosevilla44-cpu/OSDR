@@ -26,11 +26,6 @@ impl<'a, R: Relation, U: AsUser<User = R::User>> From<&Tuple<'a, R, U>> for RawT
     }
 }
 
-pub enum TupleParseError<UPE, OPE> {
-    UserParseError(UPE),
-    ObjectParseError(OPE),
-}
-
 impl Client {
     #[tracing::instrument(skip(self), err)]
     pub(super) async fn get_stores_read(

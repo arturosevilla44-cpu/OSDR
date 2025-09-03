@@ -9,6 +9,8 @@ use fga::compile_model;
 use fga::model::AsUser;
 use fga::model::Relation;
 use itertools::Either;
+use sha1::Digest;
+use sha1::Sha1;
 
 const MIGRATIONS_MODEL: &'static str = include_str!("../migrations_model.fga");
 
@@ -133,7 +135,11 @@ pub async fn run_migrations(
     .await?;
 
     // Make the hash of the new DSL model
-    let new_model_hash = blake3::hash(migration_model_dsl.to_string().as_bytes()).to_string();
+    let mut hasher = Sha1::new();
+    hasher.update(migration_model_dsl);
+    let new_model_hash = hasher.finalize();
+    let new_model_hash = format!("{new_model_hash:x}");
+
     let migration_model = Model(new_model_hash);
 
     // Remove existing migration tuples or exit if the target migration is already applied
@@ -224,6 +230,8 @@ mod tests {
     use fga::Client;
     use fga::client::InitializationError;
     use fga::client::UserList;
+    use sha1::Digest;
+    use sha1::Sha1;
 
     use fga::model::Relation;
     use fga::test_utilities::connection_settings;
@@ -279,7 +287,11 @@ mod tests {
 
         let tuple_model = tuple_models.get(0).unwrap();
 
-        let expected_model_hash = blake3::hash(expected_model.to_string().as_bytes()).to_string();
+        let mut hasher = Sha1::new();
+        hasher.update(expected_model);
+        let expected_model_hash = hasher.finalize();
+        let expected_model_hash = format!("{expected_model_hash:x}");
+
         assert_eq!(
             tuple_model.0,
             format!("{expected_model_hash}"),

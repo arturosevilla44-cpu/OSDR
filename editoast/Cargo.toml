@@ -32,7 +32,9 @@ edition = "2024"
 license = "LGPL-3.0"
 
 [workspace.dependencies]
+
 anyhow = "1.0"
+sha1 = "0.10"
 approx = "0.5.1"
 async-std = { version = "1.13.2", features = ["attributes", "tokio1"] }
 authz = { path = "./authz" }
@@ -211,6 +213,7 @@ rand.workspace = true
 rangemap.workspace = true
 regex.workspace = true
 reqwest.workspace = true
+sha1.workspace = true
 schemas.workspace = true
 search = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
@@ -222,7 +225,6 @@ serde_qs = { version = "0.13.0", git = "https://github.com/Atrox/serde_qs", rev 
 ] }
 serde_with.workspace = true
 serde_yaml = "0.9.34"
-sha1 = "0.10"
 strum.workspace = true
 thiserror.workspace = true
 tokio.workspace = true

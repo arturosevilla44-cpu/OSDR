@@ -10,7 +10,6 @@ default_migrations = []
 
 [dependencies]
 anyhow.workspace = true
-blake3 = { version = "1.8.2", features = ["serde"] }
 clap.workspace = true
 derive_more.workspace = true
 fga.workspace = true
@@ -24,6 +23,7 @@ tokio.workspace = true
 tracing.workspace = true
 url.workspace = true
 itertools.workspace = true
+sha1.workspace = true
 
 [dev-dependencies]
 fga = { workspace = true, features = ["test_utilities"] }

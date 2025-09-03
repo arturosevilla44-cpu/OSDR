@@ -44,7 +44,7 @@ impl OpenfgaConfig {
         pool: Arc<DbConnectionPoolV2>,
     ) -> anyhow::Result<views::Regulator> {
         let config: views::OpenfgaConfig = self.into();
-        let mut openfga = {
+        let openfga = {
             tracing::info!(url = %config.url, "connecting to OpenFGA");
             match fga::Client::try_with_store(config.store.clone(), config.try_as_settings()?).await
             {
@@ -55,7 +55,6 @@ impl OpenfgaConfig {
                 result => result?,
             }
         };
-        authz::ensure_latest_authorization_model(&mut openfga).await?;
         let driver = PgAuthDriver::new(pool);
         Ok(views::Regulator::new(openfga, driver))
     }

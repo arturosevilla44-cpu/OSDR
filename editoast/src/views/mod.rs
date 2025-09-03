@@ -839,7 +839,7 @@ impl AppState {
             config.osrdyne_config.osrdyne_api_url.clone(),
         ));
 
-        let mut openfga = {
+        let openfga = {
             tracing::info!(url = %config.openfga_config.url, "connecting to OpenFGA");
             match fga::Client::try_with_store(
                 config.openfga_config.store.clone(),
@@ -856,9 +856,6 @@ impl AppState {
             }
         };
         tracing::info!(url = %config.openfga_config.url, "connected to OpenFGA");
-        if config.enable_authorization {
-            ::authz::ensure_latest_authorization_model(&mut openfga).await?;
-        }
 
         let auth_driver = PgAuthDriver::new(db_pool.clone());
 

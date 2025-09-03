@@ -15,7 +15,7 @@ const MIGRATIONS_MODEL: &'static str = include_str!("../migrations_model.fga");
 
 // TODO PR remove the extra migrations before merging
 #[cfg(any(not(test), feature = "default_migrations"))]
-const OPENFGA_MIGRATIONS: [(&'static str, &'static str); 3] = [
+pub const OPENFGA_MIGRATIONS: [(&'static str, &'static str); 3] = [
     (
         "initial_model",
         include_str!("../migrations/1_initial_model.fga"),
@@ -31,7 +31,7 @@ const OPENFGA_MIGRATIONS: [(&'static str, &'static str); 3] = [
 ];
 
 #[cfg(test)]
-const OPENFGA_MIGRATIONS: [(&'static str, &'static str); 3] = [
+pub const OPENFGA_MIGRATIONS: [(&'static str, &'static str); 3] = [
     (
         "inital_migration",
         include_str!("../tests/migrations/1_initial_model.fga"),

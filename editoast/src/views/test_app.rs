@@ -2,6 +2,7 @@
 //! test axum server, database connection pool, and different mocking
 //! components.
 
+use fga_migrations::migration::test_utilities::migration_settings;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -87,7 +88,7 @@ pub(crate) struct TestAppBuilder {
     db_pool: Option<DbConnectionPoolV2>,
     core_client: Option<CoreClient>,
     osrdyne_client: Option<OsrdyneClient>,
-    authorization_model: Option<&'static str>,
+    enable_authorization: bool,
     enable_telemetry: bool,
     telemetry_directives: Vec<Directive>,
     root_url: Option<Url>,
@@ -100,7 +101,7 @@ impl TestAppBuilder {
             db_pool: None,
             core_client: None,
             osrdyne_client: None,
-            authorization_model: None,
+            enable_authorization: false,
             enable_telemetry: true,
             telemetry_directives: vec![],
             root_url: None,
@@ -131,7 +132,7 @@ impl TestAppBuilder {
     }
 
     pub fn enable_authorization(mut self, enable_authorization: bool) -> Self {
-        self.authorization_model = enable_authorization.then_some(authz::AUTHORIZATION_MODEL);
+        self.enable_authorization = enable_authorization;
         self
     }
 
@@ -151,7 +152,7 @@ impl TestAppBuilder {
             port: 0,
             address: String::default(),
             health_check_timeout: chrono::Duration::milliseconds(500),
-            enable_authorization: self.authorization_model.is_some(),
+            enable_authorization: self.enable_authorization,
             map_layers_max_zoom: 18,
             postgres_config: PostgresConfig {
                 database_url: Url::parse("postgres://osrd:password@localhost:5432/osrd").unwrap(),
@@ -231,16 +232,24 @@ impl TestAppBuilder {
         let osrdyne_client = Arc::new(osrdyne_client);
 
         let store_name = fga::test_utilities::sanitize_store_name(&self.test_name);
-        let mut openfga = block_on(fga::Client::try_new_store(
+        let openfga = block_on(fga::Client::try_new_store(
             store_name,
             fga::client::ConnectionSettings::new("localhost".to_owned(), 8091, Limits::default())
                 .reset_store(),
         ))
         .expect("OpenFGA should be setup properly for testing");
-        if let Some(model) = self.authorization_model {
-            let model = fga::compile_model(model);
-            block_on(openfga.update_authorization_model(&model))
-                .expect("OpenFGA authorization model should be updated");
+        if self.enable_authorization {
+            let migrations_store_name = fga::test_utilities::sanitize_store_name(&format!(
+                "test-migrations-store@{}",
+                &uuid::Uuid::new_v4().to_string()
+            ));
+            let migration_settings =
+                migration_settings(&openfga.store.name, &migrations_store_name);
+            block_on(fga_migrations::migration::run_migrations(
+                migration_settings,
+                fga_migrations::client::Migration::Latest,
+            ))
+            .expect("OpenFGA authorization model should be updated");
         }
         let driver = PgAuthDriver::new(db_pool_v2.clone());
         let regulator = Regulator::new(openfga.clone(), driver);
@@ -276,7 +285,6 @@ impl TestAppBuilder {
             test_name: self.test_name,
             server,
             app_state,
-            authorization_model: self.authorization_model,
             tracing_guard,
         }
     }
@@ -311,7 +319,6 @@ pub(crate) struct TestApp {
     test_name: String,
     server: TestServer,
     app_state: AppState,
-    authorization_model: Option<&'static str>,
     #[expect(unused)] // included here to extend its lifetime, not meant to be used in any way
     tracing_guard: tracing::subscriber::DefaultGuard,
 }
@@ -487,8 +494,7 @@ impl<'a> UserBuilder<'a> {
             infras_grant,
         } = self;
 
-        let authz_disabled =
-            app.authorization_model.is_none() || !app.app_state.config.enable_authorization;
+        let authz_disabled = !app.app_state.config.enable_authorization;
         if !roles.is_empty() && authz_disabled {
             panic!(
                 "Authorization must be enabled and a model must be provided to grant a user some roles"
@@ -562,8 +568,7 @@ impl<'a> GroupBuilder<'a> {
             members,
             infras_grant,
         } = self;
-        let authz_disabled =
-            app.authorization_model.is_none() || !app.app_state.config.enable_authorization;
+        let authz_disabled = !app.app_state.config.enable_authorization;
         if !roles.is_empty() && authz_disabled {
             panic!(
                 "Authorization must be enabled and a model must be provided to grant a group some roles"

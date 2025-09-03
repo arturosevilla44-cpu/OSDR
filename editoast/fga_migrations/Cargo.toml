@@ -6,6 +6,7 @@ license.workspace = true
 
 [features]
 test_utilities = []
+default_migrations = []
 
 [dependencies]
 anyhow.workspace = true

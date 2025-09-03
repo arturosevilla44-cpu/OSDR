@@ -11,7 +11,7 @@ use fga::model::Tuple;
 const MIGRATIONS_MODEL: &'static str = include_str!("../migrations_model.fga");
 
 // TODO PR remove the extra migrations before merging
-#[cfg(not(test))]
+#[cfg(any(not(test), feature = "default_migrations"))]
 const OPENFGA_MIGRATIONS: [(&'static str, &'static str); 3] = [
     (
         "initial_model",
@@ -48,7 +48,6 @@ pub struct MigrationSettings {
     pub connection_settings: ConnectionSettings,
     pub migration_store: String,
     pub authorization_store: String,
-    pub migrations_folder: String,
 }
 
 #[derive(fga::Type, fga::User, derive_more::FromStr, Debug, Clone, PartialEq, Eq, Hash)]
@@ -185,19 +184,11 @@ pub async fn run_migrations(
 pub mod test_utilities {
     use crate::migration::MigrationSettings;
 
-    pub fn migration_settings(
-        authz_store: &str,
-        migrations_store: &str,
-        migrations_folder: Option<String>,
-    ) -> MigrationSettings {
-        let migrations_folder = migrations_folder.unwrap_or(
-            std::env::var("MIGRATION_DIRECTORY").unwrap_or("./tests/migrations".to_string()),
-        );
+    pub fn migration_settings(authz_store: &str, migrations_store: &str) -> MigrationSettings {
         MigrationSettings {
             connection_settings: fga::test_utilities::connection_settings(),
             migration_store: migrations_store.to_string(),
             authorization_store: authz_store.to_string(),
-            migrations_folder,
         }
     }
 
@@ -213,17 +204,6 @@ pub mod test_utilities {
             let migration_settings = $crate::migration::test_utilities::migration_settings(
                 &client_authz.store.name,
                 &client_migrations.store.name,
-                None,
-            );
-            (migration_settings, client_authz, client_migrations)
-        }};
-        ($migrations_folder:literal) => {{
-            let client_migrations = fga::test_client!("migrations");
-            let client_authz = fga::test_client!("authz");
-            let migration_settings = $crate::migration::test_utilities::migration_settings(
-                &client_authz.store.name,
-                &client_migrations.store.name,
-                Some($migrations_folder.to_string()),
             );
             (migration_settings, client_authz, client_migrations)
         }};
@@ -414,8 +394,6 @@ mod tests {
             connection_settings: connection_settings.clone(),
             migration_store: new_migration_store.clone(),
             authorization_store: new_authorization_store.clone(),
-            migrations_folder: std::env::var("MIGRATION_DIRECTORY")
-                .unwrap_or("./tests/migrations".to_string()),
         };
         let invalid_migration_target = usize::MAX;
 
@@ -454,8 +432,6 @@ mod tests {
             connection_settings: connection_settings(),
             migration_store: migration_store.clone(),
             authorization_store: authz_store.clone(),
-            migrations_folder: std::env::var("MIGRATION_DIRECTORY")
-                .unwrap_or("./tests/migrations".to_string()),
         };
         let client = Client::default();
         assert!(client.find_store(&authz_store).await.unwrap().is_none());

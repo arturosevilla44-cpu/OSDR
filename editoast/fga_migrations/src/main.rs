@@ -37,7 +37,6 @@ async fn run() -> anyhow::Result<()> {
                 connection_settings: settings,
                 migration_store: client.migrations_store,
                 authorization_store: client.authorization_store,
-                migrations_folder: client.migrations_folder,
             };
             run_migrations(migration_settings, Migration::from(target_migration)).await?;
             Ok(())

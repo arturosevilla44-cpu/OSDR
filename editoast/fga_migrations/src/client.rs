@@ -26,9 +26,6 @@ pub struct Client {
         default_value = "osrd-editoast"
     )]
     pub authorization_store: String,
-    /// Directory containing the migration tuples
-    #[arg(long, env = "MIGRATIONS_DIRECTORY", default_value = "./migrations")]
-    pub migrations_folder: String,
     #[clap(subcommand)]
     pub command: Commands,
 }

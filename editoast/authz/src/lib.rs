@@ -143,7 +143,7 @@ impl<T: Default> Authorization<T> {
 macro_rules! authz_client {
     () => {{
         let (migration_settings, client_authz, _client_migrations) =
-            fga_migrations::setup_stores!("../migrations_authz/");
+            fga_migrations::setup_stores!();
         fga_migrations::migration::run_migrations(
             migration_settings,
             fga_migrations::client::Migration::Latest,

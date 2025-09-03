@@ -326,7 +326,7 @@ mod tests {
         assert_eq!(
             tuple_migration,
             &Migration((expected_migration) as i64),
-            "The migration tuple should point to the latest migration number"
+            "The migration tuple should point to the expected migration number"
         );
     }
 

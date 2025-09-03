@@ -143,10 +143,8 @@ pub async fn run_migrations(
                     println!("Nothing to do: already up to date with the target migration");
                     return Ok(client_authorization_store);
                 };
-                let tuple_to_remove: Tuple<ApplyRelation, Migration> = Tuple {
-                    user: Migration(migration_number as i64),
-                    object: singleton,
-                };
+                let migration_number = migration_number as i64;
+                let tuple_to_remove = Model::apply().tuple(Migration(migration_number), singleton);
                 client_migrations_store
                     .delete_tuples(&[tuple_to_remove])
                     .await

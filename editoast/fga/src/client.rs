@@ -2,7 +2,7 @@ mod authorization_models;
 mod healthz;
 mod queries;
 mod stores;
-pub mod tuples;
+mod tuples;
 
 pub use authorization_models::AuthorizationModel;
 pub use authorization_models::StoreAuthorizationModel;
@@ -14,7 +14,7 @@ use queries::UserFilter;
 pub use stores::Store;
 
 use tracing::Instrument;
-pub use tuples::RawTuple;
+use tuples::RawTuple;
 use uuid::Uuid;
 
 use std::collections::HashMap;

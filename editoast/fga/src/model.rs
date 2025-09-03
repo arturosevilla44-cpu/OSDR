@@ -415,8 +415,8 @@ where
     R: Relation,
     U: AsUser<User = R::User>,
 {
-    pub user: U,
-    pub object: &'a R::Object,
+    pub(crate) user: U,
+    pub(crate) object: &'a R::Object,
 }
 
 impl<R: Relation, U: AsUser<User = R::User>> PartialEq for Tuple<'_, R, U>

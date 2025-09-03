@@ -34,7 +34,6 @@ license = "LGPL-3.0"
 [workspace.dependencies]
 
 anyhow = "1.0"
-sha1 = "0.10"
 approx = "0.5.1"
 async-std = { version = "1.13.2", features = ["attributes", "tokio1"] }
 authz = { path = "./authz" }
@@ -102,6 +101,7 @@ rangemap = "1.6.0"
 regex = "1.11"
 schemas = { path = "./schemas" }
 search = { path = "./search" }
+sha1 = "0.10"
 # 0.12.0 to 0.12.4 have weird timeout issues https://github.com/seanmonstar/reqwest/issues/2283
 # This bug was introduced between 0.12.0 and 0.12.3.
 reqwest = { version = "0.12.23", features = ["json"] }
@@ -133,10 +133,10 @@ utoipa = { version = "4.2.3", features = ["chrono", "uuid"] }
 uuid = { version = "1.18.0", features = ["serde", "v4"] }
 
 [dependencies]
+anyhow.workspace = true
 approx.workspace = true
 arcstr = { version = "1.2.0", features = ["serde"] }
 authz.workspace = true
-anyhow.workspace = true
 axum = { version = "0.8.4", default-features = false, features = [
   "multipart",
   "tracing",
@@ -213,11 +213,11 @@ rand.workspace = true
 rangemap.workspace = true
 regex.workspace = true
 reqwest.workspace = true
-sha1.workspace = true
 schemas.workspace = true
 search = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
+sha1.workspace = true
 # official serde_qs seems unmaintained. Bump to `axum:0.8` is an opened PR waiting to be merged.
 # https://github.com/samscott89/serde_qs/pull/118
 serde_qs = { version = "0.13.0", git = "https://github.com/Atrox/serde_qs", rev = "2cfa3ee0", features = [

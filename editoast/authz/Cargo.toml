@@ -23,7 +23,10 @@ utoipa.workspace = true
 [dev-dependencies]
 common.workspace = true
 fga = { workspace = true, features = ["test_utilities"] }
-fga_migrations = { workspace = true, features = ["test_utilities", "default_migrations"] }
+fga_migrations = { workspace = true, features = [
+  "default_migrations",
+  "test_utilities",
+] }
 pretty_assertions.workspace = true
 stdext.workspace = true
 tokio.workspace = true

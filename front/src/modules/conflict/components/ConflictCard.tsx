@@ -2,25 +2,21 @@ import { useRef, useState, useLayoutEffect } from 'react';
 
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
-import { useDispatch } from 'react-redux';
 
+import OSRDTooltip from 'common/OSRDTooltip';
 import { useSubCategoryContext } from 'common/SubCategoryContext';
 import isMainCategory from 'modules/rollingStock/helpers/category';
-import { getTrainCategoryClassName } from 'modules/timetableItem/components/Timetable/utils';
-import OSRDTooltip from 'common/OSRDTooltip';
 import type { TimetableItemWithDetails } from 'modules/timetableItem/components/Timetable/types';
-import computeOccurrenceName from 'modules/timetableItem/helpers/computeOccurrenceName';
-import type { OccurrenceId, TrainScheduleId } from 'reducers/osrdconf/types';
-import { updateSelectedTrainId } from 'reducers/simulationResults';
-import { isTrainScheduleId, isPacedTrainId } from 'utils/trainId';
+import { useAppDispatch } from 'store';
+import { getTrainCategoryClassName } from 'modules/timetableItem/components/Timetable/utils';
 
 import type { ConflictWithTrainNames } from '../types';
+import { handleTrainClick } from '../utils';
 
 const formatToLocalTime = (dateString: string) => dayjs.utc(dateString).local().format('HH:mm:ss');
 
 const ConflictCard = ({
   conflict,
-  onConflictClick,
   timetableItems,
 }: {
   conflict: ConflictWithTrainNames;
@@ -28,12 +24,12 @@ const ConflictCard = ({
   timetableItems: TimetableItemWithDetails[];
 }) => {
   const { t } = useTranslation('operational-studies', { keyPrefix: 'main' });
-  const dispatch = useDispatch();
-  const [visibleTrains, setVisibleTrains] = useState<number[]>([]);
+  const dispatch = useAppDispatch();
+  const [visibleTrains, setVisibleTrains] = useState<number[]>([
+    ...Array(conflict.trainNames.length).keys(),
+  ]);
   const [showOthers, setShowOthers] = useState(false);
   const [isOthersTooltipOpen, setIsOthersTooltipOpen] = useState(false);
-
-  const initialVisibleTrains = [...Array(conflict.trainNames.length).keys()];
   const trainsContainerRef = useRef<HTMLDivElement>(null);
   const othersTagRef = useRef<HTMLDivElement>(null);
 
@@ -43,87 +39,9 @@ const ConflictCard = ({
 
   const subCategories = useSubCategoryContext();
 
-  const handleTrainClick = (trainName: string, event: React.MouseEvent) => {
+  const onTrainClick = (trainName: string, event: React.MouseEvent) => {
     event.stopPropagation();
-
-    const trainScheduleIndex = conflict.train_schedule_ids.findIndex((_, index) => {
-      const formattedId = `trainschedule_${conflict.train_schedule_ids[index]}`;
-      const train = timetableItems.find(
-        (item) => isTrainScheduleId(item.id) && item.id === formattedId
-      );
-      return train?.name === trainName;
-    });
-
-    if (trainScheduleIndex !== -1) {
-      const trainScheduleId = conflict.train_schedule_ids[trainScheduleIndex];
-      const train = timetableItems.find(
-        (item) => isTrainScheduleId(item.id) && item.id === `trainschedule_${trainScheduleId}`
-      );
-      if (train) {
-        dispatch(updateSelectedTrainId(train.id as TrainScheduleId));
-      }
-    } else {
-      const occurrenceIndex = conflict.paced_train_occurrence_ids.findIndex((occurrence) => {
-        const pacedTrain = timetableItems.find(
-          (item) => isPacedTrainId(item.id) && item.id === `paced_${occurrence.paced_train_id}`
-        );
-        if (!pacedTrain) return false;
-
-        let occurrenceName: string;
-        if (!('exception_key' in occurrence)) {
-          // Standard occurrence
-          occurrenceName = computeOccurrenceName(pacedTrain.name, occurrence.index);
-        } else if ('index' in occurrence) {
-          // Updated exception
-          if ('exceptions' in pacedTrain && pacedTrain.exceptions) {
-            const namedException = pacedTrain.exceptions.find(
-              (exception) => exception.occurrence_index === occurrence.index && exception.train_name
-            );
-            if (namedException) {
-              occurrenceName = namedException.train_name!.value;
-            } else {
-              occurrenceName = computeOccurrenceName(pacedTrain.name, occurrence.index);
-            }
-          } else {
-            occurrenceName = computeOccurrenceName(pacedTrain.name, occurrence.index);
-          }
-        } else if ('exceptions' in pacedTrain && pacedTrain.exceptions) {
-          const namedException = pacedTrain.exceptions.find(
-            (exception) => exception.key === occurrence.exception_key && exception.train_name
-          );
-          if (namedException) {
-            occurrenceName = namedException.train_name!.value;
-          } else {
-            occurrenceName = `${pacedTrain.name}/+`;
-          }
-        } else {
-          occurrenceName = `${pacedTrain.name}/+`;
-        }
-        return occurrenceName === trainName;
-      });
-
-      if (occurrenceIndex !== -1) {
-        const occurrence = conflict.paced_train_occurrence_ids[occurrenceIndex];
-        if (occurrence) {
-          if (!('exception_key' in occurrence) && 'index' in occurrence) {
-            // Standard occurrence
-            const occurrenceId =
-              `indexedoccurrence_${occurrence.paced_train_id}_${occurrence.index}` as OccurrenceId;
-            dispatch(updateSelectedTrainId(occurrenceId));
-          } else if ('exception_key' in occurrence && 'index' in occurrence) {
-            // Updated exception
-            const occurrenceId =
-              `exception_${occurrence.paced_train_id}_${occurrence.exception_key}` as OccurrenceId;
-            dispatch(updateSelectedTrainId(occurrenceId));
-          } else if ('exception_key' in occurrence) {
-            // Added exception
-            const occurrenceId =
-              `exception_${occurrence.paced_train_id}_${occurrence.exception_key}` as OccurrenceId;
-            dispatch(updateSelectedTrainId(occurrenceId));
-          }
-        }
-      }
-    }
+    handleTrainClick(trainName, conflict, timetableItems, dispatch);
   };
 
   useLayoutEffect(() => {
@@ -158,12 +76,7 @@ const ConflictCard = ({
   }, [conflict.trainNames]);
 
   return (
-    <div
-      className="conflict-card"
-      // onClick={() => onConflictClick(conflict)}
-      // role="button"
-      // tabIndex={0}
-    >
+    <div className="conflict-card">
       <div className="conflict-info">
         <div className="conflict-type">{t(conflict.conflict_type)}</div>
         <div className="start-and-end-time">
@@ -181,9 +94,7 @@ const ConflictCard = ({
 
       <div className="trains-name" ref={trainsContainerRef}>
         {conflict.trainNames.map((trainName, idx) => {
-          const trainsToDisplay = visibleTrains.length === 0 ? initialVisibleTrains : visibleTrains;
-
-          if (!trainsToDisplay.includes(idx)) {
+          if (!visibleTrains.includes(idx)) {
             return null;
           }
           const category = conflict.trainCategories[idx];
@@ -201,7 +112,7 @@ const ConflictCard = ({
                 color: currentSubCategory?.color,
               }}
               title={trainName}
-              onClick={(event) => handleTrainClick(trainName, event)}
+              onClick={(event) => onTrainClick(trainName, event)}
               role="button"
               tabIndex={0}
             >

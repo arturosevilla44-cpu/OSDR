@@ -1,15 +1,18 @@
 import { useState, useCallback, useMemo } from 'react';
 
+import { useSelector } from 'react-redux';
+
 import type { Conflict } from 'common/api/osrdEditoastApi';
 import type { TimetableItemWithDetails } from 'modules/timetableItem/components/Timetable/types';
+import { getSelectedTrainId } from 'reducers/simulationResults/selectors';
 
 import addTrainNamesToConflicts from '../utils';
 
 const useConflictsFilter = (
-  selectedTrainId: string | null,
   timetableItemsWithDetails: TimetableItemWithDetails[],
   conflicts: Conflict[] | undefined
 ) => {
+  const selectedTrainId = useSelector(getSelectedTrainId);
   const [showOnlySelectedTrain, setShowOnlySelectedTrain] = useState(false);
 
   const handleToggleConflictsFilter = useCallback(() => {

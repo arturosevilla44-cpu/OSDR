@@ -2,7 +2,6 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 
 import { ChevronRight } from '@osrd-project/ui-icons';
 import { useTranslation } from 'react-i18next';
-import { useSelector } from 'react-redux';
 
 import { useScenarioContext } from 'applications/operationalStudies/hooks/useScenarioContext';
 import useScenarioData from 'applications/operationalStudies/hooks/useScenarioData';
@@ -21,7 +20,6 @@ import type {
   TimetableItemToEditData,
 } from 'reducers/osrdconf/types';
 import { updateSelectedTrainId } from 'reducers/simulationResults';
-import { getSelectedTrainId } from 'reducers/simulationResults/selectors';
 import { useAppDispatch } from 'store';
 import { formatEditoastIdToTrainScheduleId } from 'utils/trainId';
 
@@ -47,7 +45,6 @@ const ScenarioContent = ({ activeBoards }: ScenarioContentProps) => {
 
   const { infra, isInfraLoaded } = useScenarioContext();
 
-  const selectedTrainId = useSelector(getSelectedTrainId);
   const [displayTimetableItemManagement, setDisplayTimetableItemManagement] = useState<string>(
     MANAGE_TIMETABLE_ITEM_TYPES.none
   );
@@ -71,7 +68,7 @@ const ScenarioContent = ({ activeBoards }: ScenarioContentProps) => {
     selectedTrainName,
     totalConflictsCount,
     selectedTrainConflictsCount,
-  } = useConflictsFilter(selectedTrainId || null, timetableItemsWithDetails, conflicts);
+  } = useConflictsFilter(timetableItemsWithDetails, conflicts);
 
   const macroEditorState = useRef<MacroEditorState>(null);
   const [ngeDto, setNgeDto] = useState<NetzgrafikDto>();

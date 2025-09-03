@@ -159,44 +159,20 @@
         opacity: 1;
       }
     }
-
-    .conflict-separator-bottom {
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      width: 100%;
-      height: 1px;
-      background: var(--black100);
-      opacity: 0.15;
-    }
   }
-}
 
-.conflicts-container > .conflict-card:first-child .conflict-separator {
-  display: none;
-}
+  > .conflict-card:first-child .conflict-separator {
+    display: none;
+  }
 
-$train-category-colors: (
-  high-speed: 'red',
-  intercity: 'violet',
-  regional: 'orange',
-  night: 'purple',
-  commuter: 'blue',
-  freight: 'green',
-  fast-freight: 'mint',
-  tram-train: 'cyan',
-  touristic: 'brown',
-  work: 'yellow',
-  none: 'grey',
-);
-
-@each $category, $color in $train-category-colors {
-  .train-name-card.train-category-text-#{$category} {
-    color: var(--#{$color}50) !important;
-
-    &::before {
-      background: var(--#{$color}50) !important;
-    }
+  .conflict-separator-bottom {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--black100);
+    opacity: 0.15;
   }
 }
 

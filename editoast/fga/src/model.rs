@@ -197,10 +197,7 @@ pub trait Relation: fmt::Debug + Sized {
         user: U,
         object: &'a Self::Object,
     ) -> Tuple<'a, Self, U> {
-        Tuple {
-            user,
-            object,
-        }
+        Tuple { user, object }
     }
 
     /// Builds a userset object
@@ -286,7 +283,7 @@ pub trait Relation: fmt::Debug + Sized {
 /// Rust representation:
 ///
 /// ```
-/// #[derive(Debug, Clone, derive_more::FromStr)]
+/// #[derive(Debug, derive_more::FromStr)]
 /// struct Document(String);
 ///
 /// impl fga::model::Type for Document {
@@ -304,7 +301,7 @@ pub trait Relation: fmt::Debug + Sized {
 /// # OpenFGA concept
 ///
 /// <https://openfga.dev/docs/concepts#what-is-an-object>
-pub trait Object: Type + fmt::Debug + Clone {
+pub trait Object: Type + fmt::Debug {
     /// Builds the OpenFGA OBJECT string from an [`Object`] instance
     ///
     /// This string is sent to OpenFGA to represent the OBJECT in a tuple.
@@ -315,7 +312,7 @@ pub trait Object: Type + fmt::Debug + Clone {
     /// # use fga::fga;
     /// # use fga::model::Object;
     /// # use fga::model::Type;
-    /// # #[derive(Debug, Clone, derive_more::FromStr)]
+    /// # #[derive(Debug, derive_more::FromStr)]
     /// # struct Document(String);
     /// # impl Type for Document { const NAMESPACE: &'static str = "document"; fn id(&self) -> impl ToString { &self.0 } }
     /// impl Object for Document {}

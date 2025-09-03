@@ -1,13 +1,13 @@
 use fga::model::Relation as _;
 use fga::client::Limits;
 
-#[derive(Debug, Clone, PartialEq, Eq, fga::Type, fga::User, derive_more::FromStr)]
+#[derive(Debug, PartialEq, Eq, fga::Type, fga::User, derive_more::FromStr)]
 struct Person(String);
 
-#[derive(Debug, Clone, PartialEq, Eq, fga::Type, fga::User, fga::Object, derive_more::FromStr)]
+#[derive(Debug, PartialEq, Eq, fga::Type, fga::User, fga::Object, derive_more::FromStr)]
 struct Group(String);
 
-#[derive(Debug, Clone, PartialEq, Eq, fga::Type, fga::Object, derive_more::FromStr)]
+#[derive(Debug, PartialEq, Eq, fga::Type, fga::Object, derive_more::FromStr)]
 struct Document(String);
 
 fga::relations! {

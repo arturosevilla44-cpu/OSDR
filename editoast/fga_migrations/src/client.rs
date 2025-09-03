@@ -38,19 +38,19 @@ pub enum Commands {
 
 #[derive(Args, Debug)]
 pub struct ApplyArgs {
-    /// The migration number. If unset, the latest model migration is applied
-    pub target_migration: Option<usize>,
+    /// The migration name. If unset, the latest model migration is applied
+    pub target_migration: Option<String>,
 }
 
 pub enum Migration {
     Latest,
-    Number(usize),
+    Name(String),
 }
 
-impl From<Option<usize>> for Migration {
-    fn from(value: Option<usize>) -> Self {
+impl From<Option<String>> for Migration {
+    fn from(value: Option<String>) -> Self {
         if let Some(migration_number) = value {
-            Migration::Number(migration_number)
+            Migration::Name(migration_number)
         } else {
             Migration::Latest
         }

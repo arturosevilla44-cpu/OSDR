@@ -1,3 +1,5 @@
+use std::sync::LazyLock;
+
 use crate::client::Migration as TargetMigration;
 use fga::client::Client;
 use fga::client::ConnectionSettings;
@@ -7,44 +9,48 @@ use fga::client::RequestFailure;
 use fga::client::TooManyTuples;
 use fga::compile_model;
 use fga::model::Relation;
+use indexmap::IndexMap;
 use itertools::Either;
 use sha1::Digest;
 use sha1::Sha1;
 
 const MIGRATIONS_MODEL: &'static str = include_str!("../migrations_model.fga");
 
-// TODO PR remove the extra migrations before merging
-#[cfg(any(not(test), feature = "default_migrations"))]
-pub const OPENFGA_MIGRATIONS: [(&'static str, &'static str); 3] = [
-    (
+#[cfg(not(test))]
+const OPENFGA_MIGRATIONS: LazyLock<IndexMap<&'static str, &'static str>> = LazyLock::new(|| {
+    let mut migrations = IndexMap::new();
+    migrations.insert(
         "initial_model",
         include_str!("../migrations/1_initial_model.fga"),
-    ),
-    (
+    );
+    migrations.insert(
         "intermediate_model",
         include_str!("../migrations/2_intermediate_model.fga"),
-    ),
-    (
-        "latest_model",
+    );
+    migrations.insert(
+        "final_model",
         include_str!("../migrations/3_latest_model.fga"),
-    ),
-];
+    );
+    migrations
+});
 
 #[cfg(test)]
-pub const OPENFGA_MIGRATIONS: [(&'static str, &'static str); 3] = [
-    (
-        "inital_migration",
+const OPENFGA_MIGRATIONS: LazyLock<IndexMap<&'static str, &'static str>> = LazyLock::new(|| {
+    let mut migrations = IndexMap::new();
+    migrations.insert(
+        "initial_model",
         include_str!("../tests/migrations/1_initial_model.fga"),
-    ),
-    (
+    );
+    migrations.insert(
         "intermediate_model",
         include_str!("../tests/migrations/2_intermediate_model.fga"),
-    ),
-    (
-        "latest_model",
+    );
+    migrations.insert(
+        "final_model",
         include_str!("../tests/migrations/3_latest_model.fga"),
-    ),
-];
+    );
+    migrations
+});
 
 #[derive(Debug, Clone)]
 pub struct MigrationSettings {
@@ -67,13 +73,8 @@ fga::relations! {
 
 #[derive(Debug, thiserror::Error)]
 pub enum MigrationError {
-    #[error(
-        "Invalid migration number `{migration_number:?}`: there are only {total_migrations:?} migrations"
-    )]
-    InvalidMigrationNumber {
-        migration_number: usize,
-        total_migrations: usize,
-    },
+    #[error("Invalid migration name `{0}`")]
+    InvalidMigrationName(String),
     #[error(transparent)]
     InitializationError(#[from] InitializationError),
     #[error(transparent)]
@@ -91,15 +92,13 @@ pub async fn run_migrations(
     // Retrieve the new DSL model definition
     let migration_number = match target_migration {
         TargetMigration::Latest => OPENFGA_MIGRATIONS.len() - 1,
-        TargetMigration::Number(migration_number) => migration_number,
+        TargetMigration::Name(migration_name) => OPENFGA_MIGRATIONS
+            .get_index_of(&migration_name.as_str())
+            .ok_or(MigrationError::InvalidMigrationName(
+                migration_name.to_string(),
+            ))?,
     };
-    if OPENFGA_MIGRATIONS.len() <= migration_number {
-        Err(MigrationError::InvalidMigrationNumber {
-            migration_number,
-            total_migrations: OPENFGA_MIGRATIONS.len(),
-        })?;
-    }
-    let migration_model_dsl = OPENFGA_MIGRATIONS[migration_number].1;
+    let migration_model_dsl = OPENFGA_MIGRATIONS[migration_number];
 
     // Get clients to the authorization and migration stores, create the stores if needed
     let mut client_authorization_store = Client::try_store_or_create(
@@ -254,7 +253,7 @@ mod tests {
             .expect("Migration run failed");
 
         // Check that the authorization store is up to date with the latest model
-        let expected_model = OPENFGA_MIGRATIONS[expected_migration].1;
+        let expected_model = OPENFGA_MIGRATIONS[expected_migration];
         let latest_model = get_latest_model(&client_authz.store.id);
         assert_eq!(latest_model, expected_model);
 
@@ -326,7 +325,7 @@ mod tests {
             migration_settings,
             client_authz,
             client_migrations,
-            TargetMigration::Number(1),
+            TargetMigration::Name("intermediate_model".to_string()),
             1,
         )
         .await;
@@ -352,7 +351,7 @@ mod tests {
             migration_settings.clone(),
             client_authz.clone(),
             client_migrations.clone(),
-            TargetMigration::Number(1),
+            TargetMigration::Name("intermediate_model".to_string()),
             1,
         )
         .await;
@@ -376,7 +375,7 @@ mod tests {
             migration_settings.clone(),
             client_authz.clone(),
             client_migrations.clone(),
-            TargetMigration::Number(0),
+            TargetMigration::Name("initial_model".to_string()),
             0,
         )
         .await;
@@ -393,20 +392,16 @@ mod tests {
             migration_store: new_migration_store.clone(),
             authorization_store: new_authorization_store.clone(),
         };
-        let invalid_migration_target = usize::MAX;
+        let invalid_migration_target = uuid::Uuid::new_v4().to_string();
 
         // The migration run fails with the correct error
-        if let Err(MigrationError::InvalidMigrationNumber {
-            migration_number,
-            total_migrations,
-        }) = run_migrations(
+        if let Err(MigrationError::InvalidMigrationName(target)) = run_migrations(
             migration_settings,
-            TargetMigration::Number(invalid_migration_target),
+            TargetMigration::Name(invalid_migration_target.clone()),
         )
         .await
         {
-            assert_eq!(migration_number, invalid_migration_target);
-            assert_eq!(total_migrations, OPENFGA_MIGRATIONS.len());
+            assert_eq!(target, invalid_migration_target);
         } else {
             panic!("Expected an invalid migration number error");
         }

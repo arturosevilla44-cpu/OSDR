@@ -6,7 +6,6 @@ license.workspace = true
 
 [features]
 test_utilities = []
-default_migrations = []
 
 [dependencies]
 anyhow.workspace = true
@@ -14,6 +13,7 @@ clap.workspace = true
 derive_more.workspace = true
 fga.workspace = true
 futures.workspace = true
+indexmap = "2.11.0"
 itertools.workspace = true
 serde.workspace = true
 serde_json.workspace = true

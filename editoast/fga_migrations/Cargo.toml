@@ -23,6 +23,7 @@ thiserror.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 url.workspace = true
+itertools.workspace = true
 
 [dev-dependencies]
 fga = { workspace = true, features = ["test_utilities"] }

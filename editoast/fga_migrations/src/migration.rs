@@ -3,10 +3,12 @@ use fga::client::Client;
 use fga::client::ConnectionSettings;
 use fga::client::InitializationError;
 use fga::client::QueryError;
+use fga::client::RequestFailure;
+use fga::client::TooManyTuples;
 use fga::compile_model;
 use fga::model::AsUser;
 use fga::model::Relation;
-use fga::model::Tuple;
+use itertools::Either;
 
 const MIGRATIONS_MODEL: &'static str = include_str!("../migrations_model.fga");
 
@@ -92,6 +94,10 @@ pub enum MigrationError {
     InitializationError(#[from] InitializationError),
     #[error(transparent)]
     QueryError(#[from] QueryError),
+    #[error(transparent)]
+    DeleteTuplesError(#[from] Either<RequestFailure, TooManyTuples>),
+    #[error(transparent)]
+    RequestFailure(#[from] RequestFailure),
 }
 
 pub async fn run_migrations(
@@ -146,8 +152,7 @@ pub async fn run_migrations(
                 let tuple_to_remove = Model::apply().tuple(Migration(migration_number), singleton);
                 client_migrations_store
                     .delete_tuples(&[tuple_to_remove])
-                    .await
-                    .unwrap();
+                    .await?;
             }
             [_, _, ..] => {
                 panic!(
@@ -165,8 +170,7 @@ pub async fn run_migrations(
     // Add the new model to Editoast OpenFGA store
     client_authorization_store
         .update_authorization_model(&new_model)
-        .await
-        .unwrap();
+        .await?;
 
     // Make the tuple of the new migration
     let migration = Migration(migration_number as i64);
@@ -175,8 +179,7 @@ pub async fn run_migrations(
     // Persist the new DSL model hash in a migration tuple
     client_migrations_store
         .write_tuples(&[migration_tuple])
-        .await
-        .unwrap();
+        .await?;
     Ok(client_authorization_store)
 }
 

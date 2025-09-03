@@ -6,7 +6,6 @@ import { useSelector } from 'react-redux';
 
 import { type Conflict } from 'common/api/osrdEditoastApi';
 import SimulationWarpedMap from 'common/Map/WarpedMap/SimulationWarpedMap';
-import ResizableSection from 'common/ResizableSection';
 import SimulationResultsMap from 'modules/simulationResult/components/SimulationResultsMap';
 import SpaceTimeChartWrapper, {
   MANCHETTE_WITH_SPACE_TIME_CHART_DEFAULT_HEIGHT,
@@ -39,7 +38,6 @@ import { useScenarioContext } from '../../../hooks/useScenarioContext';
 import useSimulationResults from '../../../hooks/useSimulationResults';
 import type { Board } from '../../../types';
 
-const HIDDEN_CHART_TOP_HEIGHT = 35;
 const SDD_INITIAL_HEIGHT = 460;
 const SDD_MIN_HEIGHT = 400;
 
@@ -198,82 +196,82 @@ const SimulationResults = ({
   return (
     <div className="simulation-results">
       {/* SIMULATION : SPACE TIME CHART */}
-      {activeBoards.has('std') && projectionData && projectionData.projectedTrains.length > 0 && (
-        <ResizableSection
+
+      {projectionData && (
+        <BoardWrapper
+          name={t('simulationResults.timeSpaceChart')}
+          items={[
+            {
+              title: t('simulationResults.manchetteSettings.waypointsVisibility'),
+              icon: <Eye />,
+              onClick: () => {
+                setWaypointsPanelIsOpen(true);
+              },
+            },
+          ]}
+          hidden={!activeBoards.has('std') || projectionData.projectedTrains.length === 0}
+          resizable
           height={manchetteWithSpaceTimeChartHeight}
           setHeight={setManchetteWithSpaceTimeChartHeight}
           minHeight={MANCHETTE_WITH_SPACE_TIME_CHART_DEFAULT_HEIGHT}
         >
-          <BoardWrapper
-            name={t('simulationResults.timeSpaceChart')}
-            items={[
-              {
-                title: t('simulationResults.manchetteSettings.waypointsVisibility'),
-                icon: <Eye />,
-                onClick: () => {
-                  setWaypointsPanelIsOpen(true);
-                },
-              },
-            ]}
-          >
-            <div className="std-container">
-              <div
-                className="simulation-warped-map d-flex flex-row align-items-stretch"
-                style={{ height: manchetteWithSpaceTimeChartHeight - HIDDEN_CHART_TOP_HEIGHT }}
+          <div className="std-container">
+            <div
+              className="simulation-warped-map d-flex flex-row align-items-stretch"
+              style={{ height: manchetteWithSpaceTimeChartHeight }}
+            >
+              <button
+                type="button"
+                className="show-warped-map-button"
+                aria-label={t('simulationResults.toggleWarpedMap')}
+                title={t('simulationResults.toggleWarpedMap')}
+                onClick={() => setShowWarpedMap(!showWarpedMap)}
               >
-                <button
-                  type="button"
-                  className="show-warped-map-button"
-                  aria-label={t('simulationResults.toggleWarpedMap')}
-                  title={t('simulationResults.toggleWarpedMap')}
-                  onClick={() => setShowWarpedMap(!showWarpedMap)}
-                >
-                  {showWarpedMap ? <ChevronLeft /> : <ChevronRight />}
-                </button>
-                <SimulationWarpedMap
-                  collapsed={!showWarpedMap}
-                  pathGeometry={projectionData.geometry}
-                />
-              </div>
-              <div className="osrd-simulation-container d-flex flex-grow-1 flex-shrink-1">
-                <div className="chart-container">
-                  {trainIdUsedForProjection && (
-                    <SpaceTimeChartWrapper
-                      operationalPoints={projectedOperationalPoints}
-                      projectPathTrainResult={projectPathTrainResult}
-                      selectedTrainId={selectedTrainId}
-                      timetableItemsWithDetails={timetableItemsWithDetails}
-                      waypointsPanelData={{
-                        filteredWaypoints: filteredOperationalPoints,
-                        setFilteredWaypoints: setFilteredOperationalPoints,
-                        projectionPath: projectionData.path,
-                        deployedWaypoints: new Set(
-                          deployedWaypoints.map(({ waypointId }) => waypointId)
-                        ),
-                        toggleDeployedWaypoint: toggleWaypoint,
-                        timetableId,
-                      }}
-                      occupancyZonesLayers={deployedWaypoints}
-                      onCloseOccupancyLayer={(waypointId: string) =>
-                        toggleWaypoint(waypointId, false)
-                      }
-                      conflicts={conflictZones}
-                      projectionLoaderData={projectionData.projectionLoaderData}
-                      height={manchetteWithSpaceTimeChartHeight - HIDDEN_CHART_TOP_HEIGHT}
-                      handleTrainDrag={handleTrainDrag}
-                      onTrainClick={(trainId) => {
-                        dispatch(updateSelectedTrainId(trainId));
-                      }}
-                      selectedProjectionId={trainIdUsedForProjection}
-                      waypointsPanelIsOpen={waypointsPanelIsOpen}
-                      setWaypointsPanelIsOpen={setWaypointsPanelIsOpen}
-                    />
-                  )}
-                </div>
+                {showWarpedMap ? <ChevronLeft /> : <ChevronRight />}
+              </button>
+              <SimulationWarpedMap
+                collapsed={!showWarpedMap}
+                pathGeometry={projectionData.geometry}
+              />
+            </div>
+            <div className="osrd-simulation-container d-flex flex-grow-1 flex-shrink-1">
+              <div className="chart-container">
+                {trainIdUsedForProjection && (
+                  <SpaceTimeChartWrapper
+                    operationalPoints={projectedOperationalPoints}
+                    projectPathTrainResult={projectPathTrainResult}
+                    selectedTrainId={selectedTrainId}
+                    timetableItemsWithDetails={timetableItemsWithDetails}
+                    waypointsPanelData={{
+                      filteredWaypoints: filteredOperationalPoints,
+                      setFilteredWaypoints: setFilteredOperationalPoints,
+                      projectionPath: projectionData.path,
+                      deployedWaypoints: new Set(
+                        deployedWaypoints.map(({ waypointId }) => waypointId)
+                      ),
+                      toggleDeployedWaypoint: toggleWaypoint,
+                      timetableId,
+                    }}
+                    occupancyZonesLayers={deployedWaypoints}
+                    onCloseOccupancyLayer={(waypointId: string) =>
+                      toggleWaypoint(waypointId, false)
+                    }
+                    conflicts={conflictZones}
+                    projectionLoaderData={projectionData.projectionLoaderData}
+                    height={manchetteWithSpaceTimeChartHeight}
+                    handleTrainDrag={handleTrainDrag}
+                    onTrainClick={(trainId) => {
+                      dispatch(updateSelectedTrainId(trainId));
+                    }}
+                    selectedProjectionId={trainIdUsedForProjection}
+                    waypointsPanelIsOpen={waypointsPanelIsOpen}
+                    setWaypointsPanelIsOpen={setWaypointsPanelIsOpen}
+                  />
+                )}
               </div>
             </div>
-          </BoardWrapper>
-        </ResizableSection>
+          </div>
+        </BoardWrapper>
       )}
 
       {simulationResults && (
@@ -281,32 +279,23 @@ const SimulationResults = ({
           {simulationResults.isValid && (
             <>
               {/* SIMULATION : SPEED SPACE CHART */}
-              {activeBoards.has('sdd') && (
-                <div className="speed-distance-diagram-section">
-                  <ResizableSection
-                    height={SDDHeight}
-                    setHeight={setSDDHeight}
-                    minHeight={SDD_MIN_HEIGHT}
-                  >
-                    <BoardWrapper name={t('simulationResults.speedDistanceDiagram')}>
-                      <div className="osrd-simulation-container">
-                        <div className="chart-container">
-                          <SpeedDistanceDiagramWrapper
-                            timetableItemSimulation={simulationResults.simulation}
-                            selectedTimetableItemPowerRestrictions={
-                              simulationResults.powerRestrictions
-                            }
-                            rollingStock={simulationResults.rollingStock}
-                            pathProperties={simulationResults.pathProperties}
-                            height={SDDHeight}
-                            setHeight={setSDDHeight}
-                          />
-                        </div>
-                      </div>
-                    </BoardWrapper>
-                  </ResizableSection>
-                </div>
-              )}
+              <BoardWrapper
+                name={t('simulationResults.speedDistanceDiagram')}
+                hidden={!activeBoards.has('sdd')}
+                resizable
+                height={SDDHeight}
+                setHeight={setSDDHeight}
+                minHeight={SDD_MIN_HEIGHT}
+              >
+                <SpeedDistanceDiagramWrapper
+                  timetableItemSimulation={simulationResults.simulation}
+                  selectedTimetableItemPowerRestrictions={simulationResults.powerRestrictions}
+                  rollingStock={simulationResults.rollingStock}
+                  pathProperties={simulationResults.pathProperties}
+                  height={SDDHeight}
+                  setHeight={setSDDHeight}
+                />
+              </BoardWrapper>
 
               {/* SIMULATION : MAP */}
               <BoardWrapper hidden={!activeBoards.has('map')} name={t('boards.map')} withFooter>

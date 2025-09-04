@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 
+import { skipToken } from '@reduxjs/toolkit/query';
 import { keyBy, sortBy } from 'lodash';
 import { useSelector } from 'react-redux';
 
@@ -125,13 +126,12 @@ const useScenarioData = (scenario: ScenarioResponse, infra: InfraWithStatus) => 
     isLoading,
     isFetching,
   } = osrdEditoastApi.endpoints.getTimetableByIdConflicts.useQuery(
-    {
-      id: scenario.timetable_id,
-      infraId: scenario.infra_id,
-    },
-    {
-      skip: !allTrainsSimulated,
-    }
+    allTrainsSimulated
+      ? {
+          id: scenario.timetable_id,
+          infraId: scenario.infra_id,
+        }
+      : skipToken
   );
 
   const isConflictsLoading = isLoading || isFetching;

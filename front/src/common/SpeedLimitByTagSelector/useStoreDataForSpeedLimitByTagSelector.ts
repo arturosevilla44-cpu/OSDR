@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 
+import { skipToken } from '@reduxjs/toolkit/query';
 import { uniq } from 'lodash';
 import { useTranslation } from 'react-i18next';
 
@@ -28,10 +29,11 @@ export const useStoreDataForSpeedLimitByTagSelector = ({
   };
   const { data: speedLimitsTagsByInfraId = [], error } =
     osrdEditoastApi.endpoints.getInfraByInfraIdSpeedLimitTags.useQuery(
-      {
-        infraId: infraID!,
-      },
-      { skip: !infraID || isStdcm }
+      infraID
+        ? {
+            infraId: infraID,
+          }
+        : skipToken
     );
 
   useEffect(() => {

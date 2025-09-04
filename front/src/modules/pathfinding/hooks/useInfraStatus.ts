@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 
+import { skipToken } from '@reduxjs/toolkit/query';
+
 import { osrdEditoastApi } from 'common/api/osrdEditoastApi';
 import type { InfraWithStatus } from 'modules/infra/types';
 
@@ -24,10 +26,7 @@ export default function useInfraStatus({
   );
 
   const { data: infra } = osrdEditoastApi.endpoints.getInfraByInfraId.useQuery(
-    { infraId: infraId! },
-    {
-      skip: !infraId,
-    }
+    infraId ? { infraId: infraId } : skipToken
   );
 
   useEffect(() => {

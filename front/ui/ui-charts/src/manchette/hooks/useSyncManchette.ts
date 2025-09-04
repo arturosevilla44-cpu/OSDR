@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { type SpaceScale } from '../../spaceTimeChart';
+import type { SpaceScale, SpaceTimeChartProps } from '../../spaceTimeChart';
 import { DEFAULT_ZOOM_MS_PER_PX, MAX_ZOOM_Y, MIN_ZOOM_Y, ZOOM_Y_DELTA } from '../consts';
 import type { ManchetteWithSpaceTimeChartOptions } from './useManchetteWithSpaceTimeChart';
+import { getDistance } from '../utils';
 import { timeScaleToZoomValue, zoomX } from '../utils/helpers';
 
 export type SyncManchetteState = {
@@ -170,6 +171,50 @@ const useSyncManchette = ({
     }
   }, [scrollTo, manchetteWithSpaceTimeChartRef]);
 
+  // =========== On Pan ===========
+  const basicOnPan = useCallback(
+    (
+      payload: Parameters<NonNullable<SpaceTimeChartProps['onPan']>>[0],
+      prev: SyncManchetteState
+    ) => {
+      if (!payload.isPanning) {
+        return {
+          ...prev,
+          panning: null,
+          zoomMode: false,
+        };
+      }
+
+      if (!prev.panning) {
+        return {
+          ...prev,
+          panning: { initialOffset: { x: prev.xOffset, y: prev.yOffset } },
+        };
+      }
+
+      const newState = { ...prev };
+      const { initialOffset } = prev.panning;
+      const diff = getDistance(payload.initialPosition, payload.position);
+      const manchette = manchetteWithSpaceTimeChartRef.current;
+
+      if (!options || options.enableTimePan) {
+        newState.xOffset = initialOffset.x + diff.x;
+      }
+      if (!options || options.enableSpacePan) {
+        let newYOffset = initialOffset.y - diff.y;
+        newYOffset = Math.max(newYOffset, 0);
+        if (manchette) {
+          newYOffset = Math.min(newYOffset, manchette.scrollHeight - manchette.offsetHeight);
+          manchette.scrollTop = newYOffset;
+        }
+        newState.yOffset = newYOffset;
+      }
+
+      return newState;
+    },
+    [manchetteWithSpaceTimeChartRef, options]
+  );
+
   return useMemo(
     () => ({
       syncManchetteState: state,
@@ -178,8 +223,18 @@ const useSyncManchette = ({
       handleScrollInManchette,
       handleXZoom,
       YZoomHelpers: { zoomYIn, zoomYOut, resetZoom: resetYZoom },
+      basicOnPan,
     }),
-    [state, isShiftPressed, handleScrollInManchette, handleXZoom, zoomYIn, zoomYOut, resetYZoom]
+    [
+      state,
+      isShiftPressed,
+      handleScrollInManchette,
+      handleXZoom,
+      zoomYIn,
+      zoomYOut,
+      resetYZoom,
+      basicOnPan,
+    ]
   );
 };
 

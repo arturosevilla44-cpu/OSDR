@@ -122,7 +122,7 @@ describe('formatTimetableItemPayload', () => {
       speedLimitTag: null,
       rollingStock: {
         id: 1,
-        railjson_version: '3.3',
+        railjson_version: '3.4',
         name: 'DUAL-MODE_RS_E2Ee',
         metadata: {
           detail: 'dual-mode',

@@ -11877,10 +11877,6 @@ components:
           description: Length in m
         loading_gauge:
           $ref: '#/components/schemas/LoadingGaugeType'
-        locked:
-          type: boolean
-          description: 'Deprecated for openapi: overwritten by query-param'
-          default: false
         mass:
           type: number
           format: double
@@ -11906,7 +11902,7 @@ components:
           $ref: '#/components/schemas/TrainMainCategory'
         railjson_version:
           type: string
-          default: '3.3'
+          default: '3.4'
         raise_pantograph_time:
           type: number
           format: double

@@ -1,7 +1,12 @@
 import type { Conflict, TrainCategory } from 'common/api/osrdEditoastApi';
 import type { TimetableItemWithDetails } from 'modules/timetableItem/components/Timetable/types';
 import computeOccurrenceName from 'modules/timetableItem/helpers/computeOccurrenceName';
-import type { TimetableItemId, OccurrenceId, TrainScheduleId } from 'reducers/osrdconf/types';
+import type {
+  TimetableItemId,
+  OccurrenceId,
+  TrainScheduleId,
+  TrainId,
+} from 'reducers/osrdconf/types';
 import { updateSelectedTrainId } from 'reducers/simulationResults';
 import type { AppDispatch } from 'store';
 import {
@@ -10,6 +15,7 @@ import {
   isPacedTrainWithDetails,
   isTrainScheduleId,
   isPacedTrainId,
+  isIndexedOccurrenceId,
 } from 'utils/trainId';
 
 import type { ConflictWithTrainNames } from './types';
@@ -80,7 +86,105 @@ function getConflictTrainCategories(
     }
   );
 
-  return [...timetableItemCategories, ...occurrenceCategories];
+  const allTrainCategories: (TrainCategory | null)[] = [
+    ...timetableItemCategories,
+    ...occurrenceCategories,
+  ];
+  return allTrainCategories;
+}
+
+export default function addTrainNamesToConflicts(
+  conflicts: Conflict[],
+  timetableItems: TimetableItemWithDetails[]
+): ConflictWithTrainNames[] {
+  const trainMap: Map<TimetableItemId, TimetableItemWithDetails> = new Map();
+
+  for (const timetableItem of timetableItems) {
+    trainMap.set(timetableItem.id, timetableItem);
+  }
+
+  return conflicts.map((conflict) => ({
+    ...conflict,
+    trainNames: getConflictTrainNames(conflict, trainMap),
+    trainCategories: getConflictTrainCategories(conflict, trainMap),
+  }));
+}
+
+const isTrainMatch = (trainName: string, selectedTrainName: string) => {
+  if (trainName.startsWith(`${selectedTrainName} `) || trainName === selectedTrainName) {
+    return true;
+  }
+  const baseNumber = Number(selectedTrainName);
+  const occurrenceNumber = Number(trainName);
+
+  if (Number.isNaN(Number(selectedTrainName)) || Number.isNaN(Number(trainName))) {
+    return false;
+  }
+  return (occurrenceNumber - baseNumber) % 2 === 0 && occurrenceNumber > baseNumber;
+};
+
+export function isTrainInConflict(
+  conflict: ConflictWithTrainNames,
+  selectedTrainName: string,
+  selectedTrainId: TrainId | undefined
+): boolean {
+  if (!selectedTrainId) return false;
+
+  if (isPacedTrainId(selectedTrainId) || isIndexedOccurrenceId(selectedTrainId)) {
+    return conflict.trainNames.some((trainName) => isTrainMatch(trainName, selectedTrainName));
+  }
+
+  return conflict.trainNames.includes(selectedTrainName);
+}
+
+export function reorderTrainsInConflict(
+  conflict: ConflictWithTrainNames,
+  selectedTrainName: string,
+  selectedTrainId: TrainId | undefined
+): ConflictWithTrainNames {
+  const trainNames = [...conflict.trainNames];
+  const trainCategories = [...conflict.trainCategories];
+
+  let selectedTrainIndex = -1;
+
+  if (
+    selectedTrainId &&
+    (isPacedTrainId(selectedTrainId) || isIndexedOccurrenceId(selectedTrainId))
+  ) {
+    selectedTrainIndex = trainNames.findIndex((trainName) =>
+      isTrainMatch(trainName, selectedTrainName)
+    );
+  } else {
+    selectedTrainIndex = trainNames.indexOf(selectedTrainName);
+  }
+
+  // If the selected train is found, move it to the front
+  if (selectedTrainIndex > 0) {
+    const trainNameToMove = trainNames[selectedTrainIndex];
+    const trainCategoryToMove = trainCategories[selectedTrainIndex];
+
+    // Remove the selected train from its current position
+    trainNames.splice(selectedTrainIndex, 1);
+    trainCategories.splice(selectedTrainIndex, 1);
+
+    // Add it to the front
+    trainNames.unshift(trainNameToMove);
+    trainCategories.unshift(trainCategoryToMove);
+  }
+
+  return {
+    ...conflict,
+    trainNames,
+    trainCategories,
+  };
+}
+
+export function enrichSingleConflict(
+  conflict: Conflict,
+  timetableItems: TimetableItemWithDetails[]
+): ConflictWithTrainNames {
+  const enrichedConflicts = addTrainNamesToConflicts([conflict], timetableItems);
+  return enrichedConflicts[0];
 }
 
 export function handleTrainClick(
@@ -167,21 +271,4 @@ export function handleTrainClick(
       }
     }
   }
-}
-
-export default function addTrainNamesToConflicts(
-  conflicts: Conflict[],
-  timetableItems: TimetableItemWithDetails[]
-): ConflictWithTrainNames[] {
-  const trainMap: Map<TimetableItemId, TimetableItemWithDetails> = new Map();
-
-  for (const timetableItem of timetableItems) {
-    trainMap.set(timetableItem.id, timetableItem);
-  }
-
-  return conflicts.map((conflict) => ({
-    ...conflict,
-    trainNames: getConflictTrainNames(conflict, trainMap),
-    trainCategories: getConflictTrainCategories(conflict, trainMap),
-  }));
 }

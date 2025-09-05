@@ -7,8 +7,8 @@ import OSRDTooltip from 'common/OSRDTooltip';
 import { useSubCategoryContext } from 'common/SubCategoryContext';
 import isMainCategory from 'modules/rollingStock/helpers/category';
 import type { TimetableItemWithDetails } from 'modules/timetableItem/components/Timetable/types';
-import { useAppDispatch } from 'store';
 import { getTrainCategoryClassName } from 'modules/timetableItem/components/Timetable/utils';
+import { useAppDispatch } from 'store';
 
 import type { ConflictWithTrainNames } from '../types';
 import { handleTrainClick } from '../utils';

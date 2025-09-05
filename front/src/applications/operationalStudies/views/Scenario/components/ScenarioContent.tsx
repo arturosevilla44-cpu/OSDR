@@ -68,6 +68,7 @@ const ScenarioContent = ({ activeBoards }: ScenarioContentProps) => {
     selectedTrainName,
     totalConflictsCount,
     selectedTrainConflictsCount,
+    getDisplayedConflicts,
   } = useConflictsFilter(timetableItemsWithDetails, conflicts);
 
   const macroEditorState = useRef<MacroEditorState>(null);
@@ -260,6 +261,7 @@ const ScenarioContent = ({ activeBoards }: ScenarioContentProps) => {
                   onToggleFilter={handleToggleConflictsFilter}
                   selectedTrainName={selectedTrainName}
                   conflictsCount={selectedTrainConflictsCount}
+                  getDisplayedConflicts={getDisplayedConflicts}
                 />
               )}
             </div>

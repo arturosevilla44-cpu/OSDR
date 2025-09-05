@@ -23,21 +23,14 @@ const ConflictsToolbar = ({
       return <span className="filter-text">{t('main.conflicts.filterWithSelectedTrain')}</span>;
     }
 
-    if (conflictsCount === 1) {
-      return (
-        <>
-          <span className="filter-text">pour </span>
-          <span className="train-name">{selectedTrainName}</span>
-          <span className="filter-text"> ({conflictsCount} conflit)</span>
-        </>
-      );
-    }
+    const conflictLabel =
+      conflictsCount === 1 ? 'main.conflictsCount_one' : 'main.conflictsCount_other';
 
     return (
       <>
-        <span className="filter-text">pour </span>
+        <span className="filter-text">{t('main.conflicts.for')} </span>
         <span className="train-name">{selectedTrainName}</span>
-        <span className="filter-text"> ({conflictsCount} conflits)</span>
+        <span className="filter-text"> ({t(conflictLabel, { count: conflictsCount })})</span>
       </>
     );
   };

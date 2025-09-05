@@ -6,10 +6,15 @@ import type { Conflict } from 'common/api/osrdEditoastApi';
 import type { TimetableItemWithDetails } from 'modules/timetableItem/components/Timetable/types';
 import { getSelectedTrainId } from 'reducers/simulationResults/selectors';
 
-import addTrainNamesToConflicts from '../utils';
+import type { ConflictWithTrainNames } from '../types';
+import addTrainNamesToConflicts, {
+  isTrainInConflict,
+  enrichSingleConflict,
+  reorderTrainsInConflict,
+} from '../utils';
 
 const useConflictsFilter = (
-  timetableItemsWithDetails: TimetableItemWithDetails[],
+  timetableItems: TimetableItemWithDetails[],
   conflicts: Conflict[] | undefined
 ) => {
   const selectedTrainId = useSelector(getSelectedTrainId);
@@ -22,15 +27,15 @@ const useConflictsFilter = (
   const selectedTrainName = useMemo(() => {
     if (!selectedTrainId) return null;
 
-    let selectedTrain = timetableItemsWithDetails.find((item) => item.id === selectedTrainId);
+    let selectedTrain = timetableItems.find((item) => item.id === selectedTrainId);
 
     if (!selectedTrain && selectedTrainId.startsWith('indexedoccurrence_')) {
       const pacedTrainId = `paced_${selectedTrainId.split('_')[1]}`;
-      selectedTrain = timetableItemsWithDetails.find((item) => item.id === pacedTrainId);
+      selectedTrain = timetableItems.find((item) => item.id === pacedTrainId);
     }
 
     return selectedTrain?.name || null;
-  }, [selectedTrainId, timetableItemsWithDetails]);
+  }, [selectedTrainId, timetableItems]);
 
   const totalConflictsCount = useMemo(() => conflicts?.length ?? 0, [conflicts]);
 
@@ -41,41 +46,41 @@ const useConflictsFilter = (
 
     return (
       conflicts?.filter((conflict) => {
-        const enrichedConflict = addTrainNamesToConflicts([conflict], timetableItemsWithDetails)[0];
-
-        if (
-          selectedTrainId?.includes('paced_train_') ||
-          selectedTrainId?.startsWith('indexedoccurrence_')
-        ) {
-          return enrichedConflict.trainNames.some((trainName) => {
-            if (trainName.startsWith(`${selectedTrainName} `)) {
-              return true;
-            }
-            if (trainName === selectedTrainName) {
-              return true;
-            }
-            if (!Number.isNaN(Number(selectedTrainName)) && !Number.isNaN(Number(trainName))) {
-              const baseNumber = Number(selectedTrainName);
-              const occurrenceNumber = Number(trainName);
-              const isOccurrence =
-                (occurrenceNumber - baseNumber) % 2 === 0 && occurrenceNumber > baseNumber;
-              return isOccurrence;
-            }
-            return false;
-          });
-        }
-
-        return enrichedConflict.trainNames.includes(selectedTrainName);
+        const enrichedConflict = enrichSingleConflict(conflict, timetableItems);
+        return isTrainInConflict(enrichedConflict, selectedTrainName, selectedTrainId);
       }).length ?? 0
     );
-  }, [conflicts, selectedTrainName, selectedTrainId, timetableItemsWithDetails]);
+  }, [conflicts, selectedTrainName, selectedTrainId, timetableItems]);
+
+  const getDisplayedConflicts = useCallback(() => {
+    if (!conflicts) {
+      return [];
+    }
+    const enrichedConflicts = addTrainNamesToConflicts(conflicts, timetableItems);
+
+    if (!showOnlySelectedTrain || !selectedTrainName) {
+      return enrichedConflicts;
+    }
+
+    const reorderedConflicts: ConflictWithTrainNames[] = [];
+    enrichedConflicts.forEach((conflict) => {
+      if (isTrainInConflict(conflict, selectedTrainName, selectedTrainId)) {
+        reorderedConflicts.push(
+          reorderTrainsInConflict(conflict, selectedTrainName, selectedTrainId)
+        );
+      }
+    });
+    return reorderedConflicts;
+  }, [conflicts, showOnlySelectedTrain, selectedTrainName, selectedTrainId]);
 
   return {
     showOnlySelectedTrain,
     handleToggleConflictsFilter,
     selectedTrainName,
+    selectedTrainId,
     totalConflictsCount,
     selectedTrainConflictsCount,
+    getDisplayedConflicts,
   };
 };
 

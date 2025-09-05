@@ -57,6 +57,7 @@
       "countForTrain": "{{count}} conflict(s) on {{trainName}}",
       "countForTrainTitle": "{{count}} conflict(s) for train {{trainName}}",
       "filterWithSelectedTrain": "filter list with selected train",
+      "for": "for",
       "forTrainWithOneConflict": "for {{trainName}} ({{count}} conflict)",
       "forTrainWithConflicts": "for {{trainName}} ({{count}} conflicts)",
       "trainsInConflictTitle": "TRAIN(S) IN CONFLICT",

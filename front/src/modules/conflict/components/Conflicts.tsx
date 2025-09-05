@@ -13,16 +13,17 @@ type ConflictsProps = {
   onToggleFilter: () => void;
   selectedTrainName: string | null;
   conflictsCount: number;
+  getDisplayedConflicts: () => ConflictWithTrainNames[];
 };
 
 const Conflicts = ({
-  conflicts,
   timetableItems,
   onConflictClick,
   showOnlySelectedTrain,
   onToggleFilter,
   selectedTrainName,
   conflictsCount,
+  getDisplayedConflicts,
 }: ConflictsProps) => (
   <div className="scenario-conflicts">
     <div className="scenario-conflicts-content">
@@ -36,10 +37,9 @@ const Conflicts = ({
         />
       )}
       <ConflictsList
-        conflicts={conflicts}
         timetableItems={timetableItems}
         onConflictClick={onConflictClick}
-        showOnlySelectedTrain={showOnlySelectedTrain}
+        getDisplayedConflicts={getDisplayedConflicts}
       />
     </div>
   </div>

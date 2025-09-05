@@ -1,6 +1,6 @@
 {
   "id": 789,
-  "railjson_version": "3.3",
+  "railjson_version": "3.4",
   "name": "IMPROBABLE_RS_E2E",
   "effort_curves": {
     "modes": {
@@ -933,7 +933,6 @@
     "C1": "1"
   },
   "energy_sources": [],
-  "locked": false,
   "electrical_power_startup_time": 5.0,
   "raise_pantograph_time": 15.0,
   "version": 0,

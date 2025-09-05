@@ -4017,7 +4017,13 @@ paths:
     post:
       tags:
       - rolling_stock
-      summary: Create a rolling stock
+      summary: Create a towed rolling stock
+      parameters:
+      - name: locked
+        in: query
+        required: false
+        schema:
+          type: boolean
       requestBody:
         content:
           application/json:
@@ -4049,7 +4055,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TowedRollingStock'
-    patch:
+    put:
       tags:
       - rolling_stock
       parameters:
@@ -4067,7 +4073,7 @@ paths:
         required: true
       responses:
         '200':
-          description: The created towed rolling stock
+          description: The modified towed rolling stock
           content:
             application/json:
               schema:
@@ -11877,10 +11883,6 @@ components:
           description: Length in m
         loading_gauge:
           $ref: '#/components/schemas/LoadingGaugeType'
-        locked:
-          type: boolean
-          description: 'Deprecated for openapi: overwritten by query-param'
-          default: false
         mass:
           type: number
           format: double
@@ -11906,7 +11908,7 @@ components:
           $ref: '#/components/schemas/TrainMainCategory'
         railjson_version:
           type: string
-          default: '3.3'
+          default: '3.4'
         raise_pantograph_time:
           type: number
           format: double
@@ -14121,7 +14123,6 @@ components:
       required:
       - name
       - label
-      - locked
       - mass
       - length
       - comfort_acceleration
@@ -14137,7 +14138,10 @@ components:
         const_gamma:
           type: number
           format: double
-          description: Acceleration in m·s⁻²
+          description: |-
+            The constant gamma braking coefficient used when NOT circulating
+            under ETCS/ERTMS signaling system
+            Acceleration in m·s⁻²
         inertia_coefficient:
           type: number
           format: double
@@ -14147,8 +14151,6 @@ components:
           type: number
           format: double
           description: Length in m
-        locked:
-          type: boolean
         mass:
           type: number
           format: double
@@ -14160,6 +14162,9 @@ components:
           nullable: true
         name:
           type: string
+        railjson_version:
+          type: string
+          default: '3.4'
         rolling_resistance:
           $ref: '#/components/schemas/RollingResistancePerWeight'
         startup_acceleration:

@@ -12,7 +12,7 @@ from pydantic import (
 
 from .infra import LoadingGaugeType
 
-RAILJSON_ROLLING_STOCK_VERSION_TYPE = Literal["3.3"]
+RAILJSON_ROLLING_STOCK_VERSION_TYPE = Literal["3.4"]
 RAILJSON_ROLLING_STOCK_VERSION = get_args(RAILJSON_ROLLING_STOCK_VERSION_TYPE)[0]
 
 
@@ -294,10 +294,6 @@ class RollingStock(BaseModel, extra="forbid"):
         default=RAILJSON_ROLLING_STOCK_VERSION
     )
     name: str = Field(max_length=255)
-    locked: bool = Field(
-        default=False,
-        description="Whether the rolling stock can be edited/deleted or not",
-    )
     effort_curves: EffortCurves = Field(
         description="Curves mapping speed (in m/s) to maximum traction (in newtons)"
     )
@@ -367,10 +363,6 @@ class TowedRollingStock(BaseModel, extra="forbid"):
     label: str = Field(max_length=255)
     railjson_version: RAILJSON_ROLLING_STOCK_VERSION_TYPE = Field(
         default=RAILJSON_ROLLING_STOCK_VERSION
-    )
-    locked: bool = Field(
-        default=False,
-        description="Whether the rolling stock can be edited/deleted or not",
     )
     mass: NonNegativeFloat = Field(description="The mass of the train, in kg")
     length: NonNegativeFloat = Field(description="The length of the train, in m")

@@ -42,6 +42,7 @@ pub struct ApplyArgs {
     pub target_migration: Option<String>,
 }
 
+#[derive(Debug)]
 pub enum Migration {
     Latest,
     Name(String),

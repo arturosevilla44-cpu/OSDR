@@ -95,6 +95,7 @@ COPY --from=editoast_assets /assets /assets
 ARG OSRD_GIT_DESCRIBE
 ENV OSRD_GIT_DESCRIBE=${OSRD_GIT_DESCRIBE}
 ENV OTEL_SERVICE_NAME="osrd-editoast"
+ENV OPENTELEMETRY_FGA_MIGRATIONS_SERVICE_NAME="fga-migrations"
 ENV DYNAMIC_ASSETS_PATH=/assets
 
 # We use jemalloc to reduce allocation fragmentation

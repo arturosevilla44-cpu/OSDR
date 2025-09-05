@@ -13,6 +13,8 @@ use indexmap::IndexMap;
 use itertools::Either;
 use sha1::Digest;
 use sha1::Sha1;
+use tracing::Level;
+use tracing_opentelemetry::OpenTelemetrySpanExt;
 
 const MIGRATIONS_MODEL: &'static str = include_str!("../migrations_model.fga");
 
@@ -89,6 +91,10 @@ pub async fn run_migrations(
     settings: MigrationSettings,
     target_migration: TargetMigration,
 ) -> anyhow::Result<Client, MigrationError> {
+    let span = tracing::span!(Level::INFO, "authz_migration_run");
+    span.set_attribute("hodor", "hold the door");
+    span.in_scope(|| println!("span executing"));
+
     // Retrieve the new DSL model definition
     let migration_number = match target_migration {
         TargetMigration::Latest => OPENFGA_MIGRATIONS.len() - 1,

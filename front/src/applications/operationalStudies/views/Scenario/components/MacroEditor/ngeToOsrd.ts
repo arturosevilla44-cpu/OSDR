@@ -414,8 +414,10 @@ const handleCreateTimetableItem = async (
     TRAINRUN_DIRECTIONS.BACKWARD
   );
 
-  await populateSecondaryCodesInPath(path, infraId, dispatch);
-
+  await Promise.all([
+    populateSecondaryCodesInPath(path, infraId, dispatch),
+    populateSecondaryCodesInPath(returnPath, infraId, dispatch),
+  ]);
   const category = getTrainCategoryFromTrainrunCategoryId(
     state.trainrunCategories,
     trainrun.categoryId
@@ -619,6 +621,8 @@ const handleUpdateTimetableItem = async ({
     startDate,
     TRAINRUN_DIRECTIONS.BACKWARD
   );
+
+  await populateSecondaryCodesInPath(returnPath, infraId, dispatch);
 
   let newReturnTimetableItem: TimetableItem;
 

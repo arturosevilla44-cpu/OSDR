@@ -10,6 +10,7 @@ use fga::client::TooManyTuples;
 use fga::compile_model;
 use fga::model::Relation;
 use indexmap::IndexMap;
+use indexmap::indexmap;
 use itertools::Either;
 use sha1::Digest;
 use sha1::Sha1;
@@ -20,38 +21,22 @@ const MIGRATIONS_MODEL: &'static str = include_str!("../migrations_model.fga");
 
 #[cfg(not(test))]
 const OPENFGA_MIGRATIONS: LazyLock<IndexMap<&'static str, &'static str>> = LazyLock::new(|| {
-    let mut migrations = IndexMap::new();
-    migrations.insert(
-        "initial_model",
-        include_str!("../migrations/1_initial_model.fga"),
-    );
-    migrations.insert(
-        "intermediate_model",
-        include_str!("../migrations/2_intermediate_model.fga"),
-    );
-    migrations.insert(
-        "final_model",
-        include_str!("../migrations/3_latest_model.fga"),
-    );
-    migrations
+    // The migrations declaration order matches the order in which they will be applied
+    indexmap! {
+        "initial_model" => include_str!("../migrations/1_initial_model.fga"),
+        "intermediate_model" => include_str!("../migrations/2_intermediate_model.fga"),
+        "final_model" => include_str!("../migrations/3_latest_model.fga"),
+    }
 });
 
 #[cfg(test)]
 const OPENFGA_MIGRATIONS: LazyLock<IndexMap<&'static str, &'static str>> = LazyLock::new(|| {
-    let mut migrations = IndexMap::new();
-    migrations.insert(
-        "initial_model",
-        include_str!("../tests/migrations/1_initial_model.fga"),
-    );
-    migrations.insert(
-        "intermediate_model",
-        include_str!("../tests/migrations/2_intermediate_model.fga"),
-    );
-    migrations.insert(
-        "final_model",
-        include_str!("../tests/migrations/3_latest_model.fga"),
-    );
-    migrations
+    // The migrations declaration order matches the order in which they will be applied
+    indexmap! {
+        "initial_model" => include_str!("../tests/migrations/1_initial_model.fga"),
+        "intermediate_model" => include_str!("../tests/migrations/2_intermediate_model.fga"),
+        "final_model" => include_str!("../tests/migrations/3_latest_model.fga"),
+    }
 });
 
 #[derive(Debug, Clone)]
@@ -62,7 +47,7 @@ pub struct MigrationSettings {
 }
 
 #[derive(fga::Type, fga::User, derive_more::FromStr, Debug, Clone, PartialEq, Eq, Hash)]
-struct Migration(pub i64);
+struct Migration(pub usize);
 
 #[derive(fga::Type, fga::Object, derive_more::FromStr, Debug, Clone, PartialEq, Eq, Hash)]
 struct Model(pub String);
@@ -131,7 +116,7 @@ pub async fn run_migrations(
 
     // Remove existing migration tuples or exit if the target migration is already applied
     for migration_number in 0..OPENFGA_MIGRATIONS.len() {
-        let migration = Migration(migration_number as i64);
+        let migration = Migration(migration_number);
         let query = Model::apply().query_objects(&migration);
         let related_models = client_migrations_store.list_objects(query).await?;
         match related_models.as_slice() {
@@ -141,7 +126,7 @@ pub async fn run_migrations(
                     println!("Nothing to do: already up to date with the target migration");
                     return Ok(client_authorization_store);
                 };
-                let migration_number = migration_number as i64;
+                let migration_number = migration_number;
                 let old_migration = Migration(migration_number);
                 let tuple_to_remove = Model::apply().tuple(&old_migration, singleton);
                 client_migrations_store
@@ -167,7 +152,7 @@ pub async fn run_migrations(
         .await?;
 
     // Make the tuple of the new migration
-    let migration = Migration(migration_number as i64);
+    let migration = Migration(migration_number);
     let migration_tuple = Model::apply().tuple(&migration, &migration_model);
 
     // Persist the new DSL model hash in a migration tuple
@@ -264,7 +249,7 @@ mod tests {
         assert_eq!(latest_model, expected_model);
 
         // Check that the migration store's migration tuple is up to date:
-        let target_migration = Migration((expected_migration) as i64);
+        let target_migration = Migration(expected_migration);
         let query = Model::apply().query_objects(&target_migration);
         let tuple_models = client_migrations
             .list_objects(query)
@@ -306,7 +291,7 @@ mod tests {
         let tuple_migration = tuple_migrations.get(0).unwrap();
         assert_eq!(
             tuple_migration,
-            &Migration((expected_migration) as i64),
+            &Migration(expected_migration),
             "The migration tuple should point to the expected migration number"
         );
     }

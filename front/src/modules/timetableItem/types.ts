@@ -13,6 +13,20 @@ import type {
 import type { OccurrenceId, PacedTrainId, TrainScheduleId } from 'reducers/osrdconf/types';
 import type { Duration } from 'utils/duration';
 
+export type SuggestedOPOnPath = {
+  opId: string;
+  name?: string;
+  uic?: number;
+  ch?: string;
+  kp?: string;
+  trigram?: string;
+  offsetOnTrack: number;
+  track: string;
+  /** Distance from the beginning of the path in mm */
+  positionOnPath: number;
+  coordinates: Position;
+};
+
 export type SuggestedOP = {
   pathStepId?: string;
   opId?: string;
@@ -41,13 +55,6 @@ export type SuggestedOP = {
   calculatedArrival?: string | null;
   calculatedDeparture?: string | null;
   receptionSignal?: ReceptionSignal;
-  // Metadatas given by ManageTimetableItemMap click event to add origin/destination/via
-  metadata?: {
-    lineCode: number;
-    lineName: string;
-    trackName: string;
-    trackNumber: number;
-  };
 };
 
 type SimulationSummaryResultSuccess = Extract<SimulationSummaryResult, { status: 'success' }>;

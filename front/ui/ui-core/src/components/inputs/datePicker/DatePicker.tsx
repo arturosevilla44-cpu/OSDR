@@ -16,6 +16,7 @@ type BaseDatePickerProps = {
   errorMessages?: { invalidInput?: string; invalidDate?: string };
   width?: number;
   testIdPrefix?: string;
+  onValidityChange?: (isValid: boolean) => void;
 };
 
 export type SingleDatePickerProps = BaseDatePickerProps & {

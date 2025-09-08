@@ -24,6 +24,7 @@ const StdcmLinkedTrainSearch = ({
 }: StdcmLinkedTrainSearchProps) => {
   const { t } = useTranslation('stdcm');
   const [displayLinkedTrainSearch, setShowLinkedTrainSearch] = useState(false);
+  const [isLinkedTrainDateValid, setIsLinkedTrainDateValid] = useState(true);
 
   const {
     displaySearchButton,
@@ -94,6 +95,7 @@ const StdcmLinkedTrainSearch = ({
               }}
               selectableSlot={selectableSlot}
               value={linkedTrainDate}
+              onValidityChange={setIsLinkedTrainDateValid}
               onDateChange={(date) => {
                 setDisplaySearchButton(true);
                 setLinkedTrainDate(date);
@@ -106,6 +108,8 @@ const StdcmLinkedTrainSearch = ({
               className="stdcm-linked-train-button"
               type="button"
               onClick={launchTrainScheduleSearch}
+              disabled={!isLinkedTrainDateValid}
+              aria-disabled={!isLinkedTrainDateValid}
             >
               {t('find')}
             </button>

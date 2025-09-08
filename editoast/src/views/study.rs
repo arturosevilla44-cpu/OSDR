@@ -49,6 +49,14 @@ pub enum StudyError {
     Database(#[from] editoast_models::Error),
 }
 
+impl From<crate::models::study::Error> for StudyError {
+    fn from(error: crate::models::study::Error) -> Self {
+        match error {
+            crate::models::study::Error::StartDateAfterEndDate => Self::StartDateAfterEndDate,
+        }
+    }
+}
+
 #[editoast_derive::openapi_schema]
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct StudyResponse {
@@ -103,7 +111,7 @@ impl StudyCreateForm {
             .state(self.state)
             .study_type(self.study_type)
             .project_id(project_id);
-        Study::validate(&study_changeset)?;
+        Study::validate(&study_changeset).map_err(Into::<StudyError>::into)?;
         Ok(study_changeset)
     }
 }
@@ -294,7 +302,7 @@ impl StudyPatchForm {
             .flat_tags(self.tags)
             .flat_state(self.state)
             .flat_study_type(self.study_type);
-        Study::validate(&study_changeset)?;
+        Study::validate(&study_changeset).map_err(Into::<StudyError>::into)?;
         Ok(study_changeset)
     }
 }
@@ -362,7 +370,10 @@ pub struct StudyWithScenarioCount {
 
 impl StudyWithScenarioCount {
     pub async fn try_fetch(conn: &mut DbConnection, study: Study) -> Result<Self> {
-        let scenarios_count = study.scenarios_count(conn).await?;
+        let scenarios_count = study
+            .scenarios_count(conn)
+            .await
+            .map_err(Into::<StudyError>::into)?;
         Ok(Self {
             study,
             scenarios_count,

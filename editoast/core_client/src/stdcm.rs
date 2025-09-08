@@ -9,8 +9,8 @@ use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
 
+use super::pathfinding::CoreTrackRange;
 use super::pathfinding::PathfindingResultSuccess;
-use super::pathfinding::TrackRange;
 use super::simulation::PhysicsConsist;
 use super::simulation::SimulationSuccess;
 use crate::AsCoreRequest;
@@ -103,7 +103,7 @@ pub struct TemporarySpeedLimit {
     /// Speed limitation in m/s
     pub speed_limit: f64,
     /// Track ranges on which the speed limitation applies
-    pub track_ranges: Vec<TrackRange>,
+    pub track_ranges: Vec<CoreTrackRange>,
 }
 
 /// A range on a track section.

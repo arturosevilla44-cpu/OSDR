@@ -1,9 +1,8 @@
+use core_client::pathfinding::CoreTrackRange;
 use schemas::infra::Direction;
 use schemas::infra::TrackOffset;
 use schemas::primitives::Identifier;
 use std::collections::HashMap;
-
-use super::TrackRange;
 
 /// This object is useful to:
 /// - Get the position in the path given a location (track section and offset).
@@ -11,7 +10,7 @@ use super::TrackRange;
 #[derive(Debug)]
 pub struct PathProjection<'a> {
     /// The path used for projections.
-    path: &'a Vec<TrackRange>,
+    path: &'a Vec<CoreTrackRange>,
     /// Map track section to their position in the path (in mm).
     map_position: HashMap<&'a Identifier, u64>,
     /// Map track section to their index in the path.
@@ -22,7 +21,7 @@ pub struct PathProjection<'a> {
 
 impl<'a> PathProjection<'a> {
     /// Retrieve a track range from the path given the track section identifier.
-    fn get_track_range(&self, track_section: &Identifier) -> Option<&TrackRange> {
+    fn get_track_range(&self, track_section: &Identifier) -> Option<&CoreTrackRange> {
         let index = *self.track_index.get(track_section)?;
         Some(&self.path[index])
     }
@@ -32,7 +31,7 @@ impl<'a> PathProjection<'a> {
     /// # Panics
     ///
     /// Panics if the path contains multiple times the same track section.
-    pub fn new(path: &'a Vec<TrackRange>) -> Self {
+    pub fn new(path: &'a Vec<CoreTrackRange>) -> Self {
         let mut track_index = HashMap::new();
         let mut map_position = HashMap::new();
         let mut pos: u64 = 0;
@@ -136,7 +135,7 @@ impl<'a> PathProjection<'a> {
     /// If there is no common track section range, the returned list is empty.
     /// The positions in the intersection list are guaranteed to increase. In other words `list[n].0 < list[n].1 <= list[n+1].0 < list[n+1].1`
     /// These positions can then be use in conjunction with [PathProjection::get_location].
-    pub fn get_intersections(&self, track_ranges: &[TrackRange]) -> Vec<Intersection> {
+    pub fn get_intersections(&self, track_ranges: &[CoreTrackRange]) -> Vec<Intersection> {
         // Handle the length computation in mm
         let mut next_pos: u64 = 0;
         let mut current_pos: u64;
@@ -412,8 +411,8 @@ mod tests {
     // To invert track ranges, we need to get the list of track ranges
     // backwards, and toggle the direction for each track range
     fn invert_track_ranges(
-        track_ranges: impl DoubleEndedIterator<Item = TrackRange>,
-    ) -> Vec<TrackRange> {
+        track_ranges: impl DoubleEndedIterator<Item = CoreTrackRange>,
+    ) -> Vec<CoreTrackRange> {
         track_ranges
             .rev()
             .map(|mut track_range| {
@@ -534,7 +533,7 @@ mod tests {
             .copied()
             .map(Intersection::from);
         let expected_intersections = if toggle_track_ranges {
-            let length: u64 = track_ranges.iter().map(TrackRange::length).sum();
+            let length: u64 = track_ranges.iter().map(CoreTrackRange::length).sum();
             invert_intersections(expected_intersections, length)
         } else {
             expected_intersections.collect()

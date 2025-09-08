@@ -75,11 +75,11 @@ pub struct InvalidPathItem {
 pub enum PathfindingCoreResult {
     Success(PathfindingResultSuccess),
     NotFoundInBlocks {
-        track_section_ranges: Vec<TrackRange>,
+        track_section_ranges: Vec<CoreTrackRange>,
         length: u64,
     },
     NotFoundInRoutes {
-        track_section_ranges: Vec<TrackRange>,
+        track_section_ranges: Vec<CoreTrackRange>,
         length: u64,
     },
     NotFoundInTracks,
@@ -111,7 +111,7 @@ pub struct PathfindingResultSuccess {
     /// Path description as route ids
     pub routes: Vec<Identifier>,
     /// Path description as track ranges
-    pub track_section_ranges: Vec<TrackRange>,
+    pub track_section_ranges: Vec<CoreTrackRange>,
     /// Length of the path in mm
     pub length: u64,
     /// The path offset in mm of each path item given as input of the pathfinding
@@ -141,11 +141,11 @@ pub enum PathfindingInputError {
 #[serde(tag = "error_type", rename_all = "snake_case")]
 pub enum PathfindingNotFound {
     NotFoundInBlocks {
-        track_section_ranges: Vec<TrackRange>,
+        track_section_ranges: Vec<CoreTrackRange>,
         length: u64,
     },
     NotFoundInRoutes {
-        track_section_ranges: Vec<TrackRange>,
+        track_section_ranges: Vec<CoreTrackRange>,
         length: u64,
     },
     #[default]
@@ -160,7 +160,8 @@ pub enum PathfindingNotFound {
 /// `begin` is always less than `end`.
 #[editoast_derive::openapi_schema]
 #[derive(Serialize, Deserialize, Clone, Debug, ToSchema, Hash, PartialEq, Eq)]
-pub struct TrackRange {
+#[schema(as = CoreTrackRange)]
+pub struct CoreTrackRange {
     /// The track section identifier.
     #[schema(inline)]
     pub track_section: Identifier,
@@ -172,9 +173,9 @@ pub struct TrackRange {
     pub direction: Direction,
 }
 
-impl From<schemas::infra::DirectionalTrackRange> for TrackRange {
+impl From<schemas::infra::DirectionalTrackRange> for CoreTrackRange {
     fn from(value: schemas::infra::DirectionalTrackRange) -> Self {
-        TrackRange {
+        CoreTrackRange {
             track_section: value.track,
             begin: (value.begin * 1000.).round() as u64,
             end: (value.end * 1000.).round() as u64,
@@ -183,7 +184,7 @@ impl From<schemas::infra::DirectionalTrackRange> for TrackRange {
     }
 }
 
-impl TrackRange {
+impl CoreTrackRange {
     /// Returns the starting offset of the range (depending on the direction).
     pub fn start(&self) -> u64 {
         if self.direction == Direction::StartToStop {
@@ -217,7 +218,7 @@ impl TrackRange {
 }
 
 pub struct TrackRangeOffset<'a> {
-    track_range: &'a TrackRange,
+    track_range: &'a CoreTrackRange,
     pub offset: u64,
 }
 

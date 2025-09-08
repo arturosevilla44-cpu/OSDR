@@ -1,7 +1,7 @@
 use crate::error::Result;
 use core_client::CoreClient;
+use core_client::pathfinding::CoreTrackRange;
 use core_client::pathfinding::PathfindingResultSuccess;
-use core_client::pathfinding::TrackRange;
 use core_client::simulation::CompleteReportTrain;
 use core_client::simulation::ReportTrain;
 use core_client::simulation::SignalCriticalPosition;
@@ -43,7 +43,7 @@ pub struct ProjectPathForm {
     pub electrical_profile_set_id: Option<i64>,
     pub ids: HashSet<i64>,
     #[schema(inline)]
-    pub track_section_ranges: Vec<TrackRange>,
+    pub track_section_ranges: Vec<CoreTrackRange>,
 }
 
 #[derive(Debug, Deserialize, ToSchema)]
@@ -62,7 +62,7 @@ pub struct ProjectPathOperationalPointForm {
 pub struct ProjectPathInput {
     /// List of track ranges
     #[schema(min_items = 1)]
-    pub track_section_ranges: Vec<TrackRange>,
+    pub track_section_ranges: Vec<CoreTrackRange>,
     /// List of route ids
     #[schema(inline, min_items = 1)]
     pub routes: Vec<Identifier>,
@@ -146,7 +146,7 @@ impl SpaceTimeCurve {
 pub struct TrainSimulationDetails {
     pub positions: Vec<u64>,
     pub times: Vec<u64>,
-    pub train_path: Vec<TrackRange>,
+    pub train_path: Vec<CoreTrackRange>,
     pub signal_critical_positions: Vec<SignalCriticalPosition>,
     pub zone_updates: Vec<ZoneUpdate>,
 }
@@ -157,7 +157,7 @@ impl TrainSimulationDetails {
         &self,
         infra_id: i64,
         infra_version: i64,
-        path_projection_tracks: &[TrackRange],
+        path_projection_tracks: &[CoreTrackRange],
         app_version: Option<&str>,
     ) -> String {
         let osrd_version = app_version.unwrap_or_default();
@@ -175,7 +175,7 @@ impl TrainSimulationDetails {
         &self,
         infra_id: i64,
         infra_version: i64,
-        path_projection_tracks: &[TrackRange],
+        path_projection_tracks: &[CoreTrackRange],
         path_routes: &[Identifier],
         path_blocks: &[Identifier],
         app_version: Option<&str>,
@@ -351,7 +351,7 @@ pub async fn compute_projected_train_paths<T: TrainScheduleLike>(
     conn: &mut DbConnection,
     core_client: Arc<CoreClient>,
     valkey_client: Arc<ValkeyClient>,
-    track_section_ranges: Vec<TrackRange>,
+    track_section_ranges: Vec<CoreTrackRange>,
     infra: &Infra,
     train_schedules: &[T],
     electrical_profile_set_id: Option<i64>,

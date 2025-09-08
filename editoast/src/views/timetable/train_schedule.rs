@@ -1239,7 +1239,7 @@ pub mod tests {
     use chrono::DateTime;
     #[cfg(test)]
     use core_client::mocking::MockingClient;
-    use core_client::pathfinding::TrackRange;
+    use core_client::pathfinding::CoreTrackRange;
     use editoast_models::rolling_stock::TrainMainCategory;
     use pretty_assertions::assert_eq;
     use rstest::rstest;
@@ -1744,7 +1744,7 @@ pub mod tests {
         #[case] expected_track: Option<&str>,
     ) {
         let track_section = Identifier::from(track_name);
-        let track_range = TrackRange {
+        let track_range = CoreTrackRange {
             track_section: track_section.clone(),
             begin: 0,
             end: 100,
@@ -1791,7 +1791,7 @@ pub mod tests {
     ) {
         // Create test data
         let track_section = Identifier::from(track_name);
-        let track_range = TrackRange {
+        let track_range = CoreTrackRange {
             track_section: track_section.clone(),
             begin: 0,
             end: 150,

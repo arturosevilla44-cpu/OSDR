@@ -24,7 +24,7 @@ use serde::Serialize;
 use utoipa::ToSchema;
 
 use super::RawError;
-use super::pathfinding::TrackRange;
+use super::pathfinding::CoreTrackRange;
 use crate::AsCoreRequest;
 use crate::Json;
 
@@ -130,7 +130,7 @@ pub struct SimulationPowerRestrictionItem {
 pub struct SimulationPath {
     pub blocks: Vec<Identifier>,
     pub routes: Vec<Identifier>,
-    pub track_section_ranges: Vec<TrackRange>,
+    pub track_section_ranges: Vec<CoreTrackRange>,
     /// The path offset in mm of each path item given as input of the pathfinding
     pub path_item_positions: Vec<u64>,
 }

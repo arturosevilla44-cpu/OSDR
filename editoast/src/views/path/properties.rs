@@ -18,7 +18,7 @@ use core_client::path_properties::PathPropertiesRequest;
 use core_client::path_properties::PropertyElectrificationValues;
 use core_client::path_properties::PropertyValuesF64;
 use core_client::path_properties::PropertyZoneValues;
-use core_client::pathfinding::TrackRange;
+use core_client::pathfinding::CoreTrackRange;
 use enumset::EnumSet;
 use enumset::EnumSetType;
 use itertools::Either;
@@ -42,7 +42,7 @@ use crate::views::path::retrieve_infra_version;
 #[derive(Debug, Serialize, Deserialize, ToSchema, Hash)]
 pub struct PathPropertiesInput {
     /// List of track sections
-    pub track_section_ranges: Vec<TrackRange>,
+    pub track_section_ranges: Vec<CoreTrackRange>,
 }
 
 /// Properties along a path. Each property is optional since it depends on what the user requests.

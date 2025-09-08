@@ -11,11 +11,8 @@ import SimulationResultsMap from 'modules/simulationResult/components/Simulation
 import SpaceTimeChartWrapper, {
   MANCHETTE_WITH_SPACE_TIME_CHART_DEFAULT_HEIGHT,
 } from 'modules/simulationResult/components/SpaceTimeChartWrapper/SpaceTimeChartWrapper';
-import useGetProjectedTrainOperationalPoints from 'modules/simulationResult/components/SpaceTimeChartWrapper/useGetProjectedTrainOperationalPoints';
 import useProjectedConflicts from 'modules/simulationResult/components/SpaceTimeChartWrapper/useProjectedConflicts';
-import useTrackOccupancy, {
-  type OccupancyTrainSpaceTimeData,
-} from 'modules/simulationResult/components/SpaceTimeChartWrapper/useTrackOccupancy';
+import type { OccupancyTrainSpaceTimeData } from 'modules/simulationResult/components/SpaceTimeChartWrapper/useTrackOccupancy';
 import SpeedDistanceDiagramWrapper from 'modules/simulationResult/components/SpeedDistanceDiagram/SpeedDistanceDiagramWrapper';
 import SimulationResultExport from 'modules/simulationResult/SimulationResultExport/SimulationResultsExport';
 import type { ProjectionData } from 'modules/simulationResult/types';
@@ -23,7 +20,7 @@ import TimesStopsOutput from 'modules/timesStops/TimesStopsOutput';
 import { findExceptionWithOccurrenceId } from 'modules/timetableItem/helpers/pacedTrain';
 import type { TimetableItemWithDetails } from 'modules/timetableItem/types';
 import { getOperationalStudiesTimetableID } from 'reducers/osrdconf/operationalStudiesConf/selectors';
-import type { TimetableItemId, TrainId } from 'reducers/osrdconf/types';
+import type { TimetableItemId } from 'reducers/osrdconf/types';
 import { updateSelectedTrainId } from 'reducers/simulationResults';
 import { getTrainIdUsedForProjection } from 'reducers/simulationResults/selectors';
 import { useAppDispatch } from 'store';
@@ -58,7 +55,6 @@ const SimulationResults = ({
   timetableItemsWithDetails,
   conflicts = [],
   activeBoards,
-  updateTrainDepartureTime,
 }: SimulationResultsProps) => {
   const { t } = useTranslation('operational-studies');
   const dispatch = useAppDispatch();
@@ -103,27 +99,6 @@ const SimulationResults = ({
     }
   }, [projectionData, timetableItemsWithDetails]);
 
-  const {
-    operationalPoints: projectedOperationalPoints,
-    filteredOperationalPoints,
-    setFilteredOperationalPoints,
-  } = useGetProjectedTrainOperationalPoints({
-    path: projectionData?.path,
-    infraId,
-    timetableId,
-    pathfinding: projectionData?.pathfinding,
-  });
-
-  const {
-    toggleWaypoint,
-    deployedWaypoints,
-    updateTrackOccupanciesOnDrag: handleTrainDragInTrackOccupancy,
-  } = useTrackOccupancy({
-    infraId,
-    pathOperationalPoints: filteredOperationalPoints,
-    timetableItemProjections: projectPathTrainResult,
-  });
-
   const conflictZones = useProjectedConflicts(infraId, conflicts, projectionData?.pathfinding);
 
   const simulationSummary = useMemo(() => {
@@ -141,56 +116,6 @@ const SimulationResults = ({
     const exception = findExceptionWithOccurrenceId(pacedTrain.exceptions, selectedTrainId);
     return exception?.summary ?? pacedTrain.summary;
   }, [timetableItemsWithDetails, selectedTrainId]);
-
-  const handleTrainDrag = async ({
-    draggedTrainId,
-    newDepartureTime,
-    initialDepartureTime,
-    stopPanning,
-  }: {
-    draggedTrainId: TrainId;
-    newDepartureTime: Date;
-    initialDepartureTime: Date;
-    stopPanning: boolean;
-  }) => {
-    const draggedTimetatbleItemId = isTrainScheduleId(draggedTrainId)
-      ? draggedTrainId
-      : extractPacedTrainIdFromOccurrenceId(draggedTrainId);
-    const draggedTrain = projectPathTrainResult.find(
-      (train) => train.id === draggedTimetatbleItemId
-    );
-    if (!draggedTrain) return;
-
-    const newTrainData = { ...draggedTrain, departureTime: newDepartureTime };
-
-    // Handle updating track occupancy data (with no distant update yet, so with stopPanning: false)
-    await handleTrainDragInTrackOccupancy({
-      draggedTrainId,
-      stopPanning: false,
-      initialDepartureTime,
-      newTrainData,
-    });
-
-    if (stopPanning) {
-      // update in the database
-      await updateTrainDepartureTime(draggedTimetatbleItemId, newDepartureTime);
-
-      // Handle retrieving track occupancy data from server (so with stopPanning: true):
-      await handleTrainDragInTrackOccupancy({
-        draggedTrainId,
-        stopPanning,
-        initialDepartureTime,
-        newTrainData,
-      });
-    } else {
-      // update in the state
-      setProjectPathTrainResult(
-        projectPathTrainResult.map((train) =>
-          train.id === draggedTimetatbleItemId ? newTrainData : train
-        )
-      );
-    }
-  };
 
   if (!simulationResults && !projectionData) {
     return null;
@@ -239,28 +164,15 @@ const SimulationResults = ({
                 <div className="chart-container">
                   {trainIdUsedForProjection && (
                     <SpaceTimeChartWrapper
-                      operationalPoints={projectedOperationalPoints}
+                      infraId={infraId}
+                      timetableId={timetableId}
+                      projectionData={projectionData}
                       projectPathTrainResult={projectPathTrainResult}
                       selectedTrainId={selectedTrainId}
                       timetableItemsWithDetails={timetableItemsWithDetails}
-                      waypointsPanelData={{
-                        filteredWaypoints: filteredOperationalPoints,
-                        setFilteredWaypoints: setFilteredOperationalPoints,
-                        projectionPath: projectionData.path,
-                        deployedWaypoints: new Set(
-                          deployedWaypoints.map(({ waypointId }) => waypointId)
-                        ),
-                        toggleDeployedWaypoint: toggleWaypoint,
-                        timetableId,
-                      }}
-                      trackOccupancyDiagramsData={deployedWaypoints}
-                      onCloseOccupancyLayer={(waypointId: string) =>
-                        toggleWaypoint(waypointId, false)
-                      }
                       conflicts={conflictZones}
                       projectionLoaderData={projectionData.projectionLoaderData}
                       height={manchetteWithSpaceTimeChartHeight - HIDDEN_CHART_TOP_HEIGHT}
-                      handleTrainDrag={handleTrainDrag}
                       onTrainClick={(trainId) => {
                         dispatch(updateSelectedTrainId(trainId));
                       }}

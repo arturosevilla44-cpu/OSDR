@@ -86,9 +86,13 @@ test.describe('Verify train schedule elements and filters', () => {
   test('Loading timetable items and verifying simulation result for trainSchedule', async () => {
     // Verify train schedule count, invalid train schedule messages, and train schedule simulation results
     await scenarioTimetableSection.verifyTimetableItemsCount(TOTAL_TIMETABLE_ITEMS);
+    await scenarioTimetableSection.filterTrainTypeAndVerifyTrainCount(
+      'Unique train',
+      TOTAL_TRAIN_SCHEDULES
+    );
     await scenarioTimetableSection.filterValidityAndVerifyTrainCount(
       'Valid',
-      VALID_TIMETABLE_ITEMS,
+      VALID_TRAIN_SCHEDULE,
       frTranslations
     );
     await scenarioTimetableSection.verifyEachTrainScheduleSimulation(VALID_TRAIN_SCHEDULE);
@@ -99,11 +103,16 @@ test.describe('Verify train schedule elements and filters', () => {
     // Verify paced train count, invalid paced train messages, and paced train simulation results
     await scenarioTimetableSection.verifyTimetableItemsCount(TOTAL_TIMETABLE_ITEMS);
     await scenarioTimetableSection.verifyInvalidTrainsMessageVisibility();
+    await scenarioTimetableSection.filterTrainTypeAndVerifyTrainCount(
+      'Service',
+      TOTAL_PACED_TRAINS
+    );
     await scenarioTimetableSection.filterValidityAndVerifyTrainCount(
       'Valid',
-      VALID_TIMETABLE_ITEMS,
+      VALID_PACED_TRAINS,
       frTranslations
     );
+
     await scenarioTimetableSection.verifyPacedTrainSimulations(VALID_PACED_TRAINS);
   });
 

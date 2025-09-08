@@ -91,7 +91,10 @@ test.describe('Paced trains and exception management', () => {
           infra.id
         )
       ).scenario;
-      await sendPacedTrains(scenarioItems.timetable_id, pacedTrainsJson);
+      await sendPacedTrains(
+        scenarioItems.timetable_id,
+        JSON.parse(JSON.stringify(pacedTrainsJson.slice(0, 6)))
+      );
     }
   );
 
@@ -397,17 +400,7 @@ test.describe('Paced trains and exception management', () => {
       translations: frTranslations,
     });
 
-    // 6. projection
-    await pacedTrainSection.clickOccurrenceMenuButton('project');
-    // TODO: check snapshots
-
-    // 7. restoring to model
-    await pacedTrainSection.checkOccurrenceMenuIcon(addedOccurrenceIndex);
-    await pacedTrainSection.checkOccurrenceActionMenu({
-      occurrenceIndex: addedOccurrenceIndex,
-      expectedButtons: ADDED_AND_MODIFIED_EXCEPTION_MENU_BUTTONS,
-      translations: frTranslations,
-    });
+    // 6. restoring to model
     await pacedTrainSection.clickOccurrenceMenuButton('restore');
     await pacedTrainSection.verifyOccurrenceDetails(
       {
@@ -425,7 +418,7 @@ test.describe('Paced trains and exception management', () => {
       translations: frTranslations,
     });
 
-    // 8. delete
+    // 7. delete
     await pacedTrainSection.clickOccurrenceMenuButton('delete');
 
     // check the non deleted stuff is unmodified

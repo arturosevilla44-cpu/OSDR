@@ -6,7 +6,7 @@ use fga::client::DEFAULT_OPENFGA_MAX_TUPLES_PER_WRITE;
 use url::Url;
 
 #[derive(Debug, Parser)]
-pub struct Client {
+pub struct CliParser {
     /// OpenFGA server URL
     #[arg(long, env = "EDITOAST_OPENFGA_URL", default_value_t = Url::parse("http://localhost:8091").unwrap())]
     pub openfga_url: Url,

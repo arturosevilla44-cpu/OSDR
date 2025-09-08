@@ -2,7 +2,7 @@ use fga::client::ConnectionSettings;
 use fga_migrations;
 
 use fga_migrations::client::ApplyArgs;
-use fga_migrations::client::Client;
+use fga_migrations::client::CliParser;
 use fga_migrations::client::Commands;
 use fga_migrations::client::Migration;
 use fga_migrations::migration::MigrationSettings;
@@ -22,14 +22,15 @@ use tracing::info;
 use tracing_subscriber::Layer;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
+use url::Url;
 
 use clap::Parser;
 use fga_migrations::migration::Settings;
 
-fn setup_telemetry(endpoint: &str) {
+fn setup_telemetry(telemetry_settings: &TelemetrySettings) {
     let exporter = SpanExporter::builder()
         .with_tonic()
-        .with_endpoint(endpoint)
+        .with_endpoint(telemetry_settings.endpoint.as_str())
         .build()
         .expect("Failed to initialize otlp exporter");
 
@@ -47,8 +48,7 @@ fn setup_telemetry(endpoint: &str) {
         .build();
 
     let otlp_tracer = provider.tracer(
-        std::env::var("OTEL_SERVICE_NAME")
-            .unwrap_or_else(|_| String::from("osrd-editoast-fga-migrations")),
+        std::env::var("OTEL_SERVICE_NAME").unwrap_or_else(|_| String::from("fga-migrations")),
     );
 
     let otlp_layer = tracing_opentelemetry::layer()
@@ -62,7 +62,7 @@ fn setup_telemetry(endpoint: &str) {
     let fmt_layer = tracing_subscriber::fmt::layer()
         .pretty()
         .with_file(true)
-        .with_line_number(false)
+        .with_line_number(true)
         .boxed();
 
     tracing_subscriber::registry()
@@ -79,7 +79,6 @@ fn setup_telemetry(endpoint: &str) {
 
 #[tokio::main]
 async fn main() {
-    setup_telemetry("http://localhost:4317");
     match run().await {
         Ok(_) => (),
         Err(error) => {
@@ -89,32 +88,12 @@ async fn main() {
 }
 
 async fn run() -> anyhow::Result<()> {
-    let client = Client::parse();
+    let client = CliParser::parse();
+    let settings: Settings = (&client).into();
+    setup_telemetry(&settings.telemetry);
     match client.command {
         Commands::Apply(ApplyArgs { target_migration }) => {
-            let settings = ConnectionSettings::new(
-                client.openfga_url.host().unwrap().to_string(),
-                client.openfga_url.port().unwrap(),
-                fga::client::Limits {
-                    max_checks_per_batch_check: client.tuple_reads,
-                    max_tuples_per_write: client.tuple_writes,
-                },
-            );
-            let migration_settings = Settings {
-                migration_settings: MigrationSettings {
-                    connection_settings: settings,
-                    migration_store: client.migrations_store,
-                    authorization_store: client.authorization_store,
-                },
-                telemetry: TelemetrySettings {
-                    endpoint: url::Url::parse(&format!(
-                        "{}:{}",
-                        client.telemetry_backend_url, client.telemetry_backend_port
-                    ))
-                    .expect("Invalid telemetry settings"),
-                },
-            };
-            run_migrations(migration_settings, Migration::from(target_migration)).await?;
+            run_migrations(settings, Migration::from(target_migration)).await?;
             Ok(())
         }
     }

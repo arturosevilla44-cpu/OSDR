@@ -1,5 +1,6 @@
 use std::sync::LazyLock;
 
+use crate::client::CliParser;
 use crate::client::Migration as TargetMigration;
 use fga::client::Client;
 use fga::client::ConnectionSettings;
@@ -56,6 +57,33 @@ pub struct MigrationSettings {
 #[derive(Debug, Clone)]
 pub struct TelemetrySettings {
     pub endpoint: Url,
+}
+
+impl From<&CliParser> for Settings {
+    fn from(client: &CliParser) -> Self {
+        let connection_settings = ConnectionSettings::new(
+            client.openfga_url.host().unwrap().to_string(),
+            client.openfga_url.port().unwrap(),
+            fga::client::Limits {
+                max_checks_per_batch_check: client.tuple_reads,
+                max_tuples_per_write: client.tuple_writes,
+            },
+        );
+        Settings {
+            migration_settings: MigrationSettings {
+                connection_settings,
+                migration_store: client.migrations_store.clone(),
+                authorization_store: client.authorization_store.clone(),
+            },
+            telemetry: TelemetrySettings {
+                endpoint: url::Url::parse(&format!(
+                    "{}:{}",
+                    client.telemetry_backend_url, client.telemetry_backend_port
+                ))
+                .expect("Invalid url"),
+            },
+        }
+    }
 }
 
 #[derive(fga::Type, fga::User, derive_more::FromStr, Debug, Clone, PartialEq, Eq, Hash)]

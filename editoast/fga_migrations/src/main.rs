@@ -5,8 +5,10 @@ use fga_migrations::client::ApplyArgs;
 use fga_migrations::client::Client;
 use fga_migrations::client::Commands;
 use fga_migrations::client::Migration;
+use fga_migrations::migration::MigrationSettings;
 use fga_migrations::migration::run_migrations;
 
+use fga_migrations::migration::TelemetrySettings;
 use opentelemetry::trace::TracerProvider;
 use opentelemetry_otlp::SpanExporter;
 use opentelemetry_otlp::WithExportConfig;
@@ -16,13 +18,13 @@ use opentelemetry_sdk::resource::EnvResourceDetector;
 use opentelemetry_sdk::resource::SdkProvidedResourceDetector;
 use opentelemetry_sdk::resource::TelemetryResourceDetector;
 use opentelemetry_sdk::trace::SdkTracerProvider;
-use tracing::{debug, info};
+use tracing::info;
 use tracing_subscriber::Layer;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
 
 use clap::Parser;
-use fga_migrations::migration::MigrationSettings;
+use fga_migrations::migration::Settings;
 
 fn setup_telemetry(endpoint: &str) {
     let exporter = SpanExporter::builder()
@@ -98,10 +100,19 @@ async fn run() -> anyhow::Result<()> {
                     max_tuples_per_write: client.tuple_writes,
                 },
             );
-            let migration_settings = MigrationSettings {
-                connection_settings: settings,
-                migration_store: client.migrations_store,
-                authorization_store: client.authorization_store,
+            let migration_settings = Settings {
+                migration_settings: MigrationSettings {
+                    connection_settings: settings,
+                    migration_store: client.migrations_store,
+                    authorization_store: client.authorization_store,
+                },
+                telemetry: TelemetrySettings {
+                    endpoint: url::Url::parse(&format!(
+                        "{}:{}",
+                        client.telemetry_backend_url, client.telemetry_backend_port
+                    ))
+                    .expect("Invalid telemetry settings"),
+                },
             };
             run_migrations(migration_settings, Migration::from(target_migration)).await?;
             Ok(())

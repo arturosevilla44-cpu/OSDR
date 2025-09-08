@@ -26,6 +26,12 @@ pub struct Client {
         default_value = "osrd-editoast"
     )]
     pub authorization_store: String,
+    /// Url of the opentelemetry backend
+    #[arg(default_value = "http://localhost")]
+    pub telemetry_backend_url: String,
+    /// Port of the opentelemetry backend
+    #[arg(default_value_t = 4317)]
+    pub telemetry_backend_port: u16,
     #[clap(subcommand)]
     pub command: Commands,
 }

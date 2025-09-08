@@ -2,7 +2,7 @@
 //! test axum server, database connection pool, and different mocking
 //! components.
 
-use fga_migrations::migration::test_utilities::migration_settings;
+use fga_migrations::migration::test_utilities::settings;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -244,7 +244,7 @@ impl TestAppBuilder {
                 &uuid::Uuid::new_v4().to_string()
             ));
             let migration_settings =
-                migration_settings(&openfga.store.name, &migrations_store_name);
+                settings(&openfga.store.name, &migrations_store_name);
             block_on(fga_migrations::migration::run_migrations(
                 migration_settings,
                 fga_migrations::client::Migration::Latest,

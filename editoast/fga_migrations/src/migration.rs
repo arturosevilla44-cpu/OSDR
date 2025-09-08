@@ -16,6 +16,7 @@ use sha1::Digest;
 use sha1::Sha1;
 use tracing::Level;
 use tracing_opentelemetry::OpenTelemetrySpanExt;
+use url::Url;
 
 const MIGRATIONS_MODEL: &'static str = include_str!("../migrations_model.fga");
 
@@ -40,10 +41,21 @@ const OPENFGA_MIGRATIONS: LazyLock<IndexMap<&'static str, &'static str>> = LazyL
 });
 
 #[derive(Debug, Clone)]
+pub struct Settings {
+    pub migration_settings: MigrationSettings,
+    pub telemetry: TelemetrySettings,
+}
+
+#[derive(Debug, Clone)]
 pub struct MigrationSettings {
     pub connection_settings: ConnectionSettings,
     pub migration_store: String,
     pub authorization_store: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct TelemetrySettings {
+    pub endpoint: Url,
 }
 
 #[derive(fga::Type, fga::User, derive_more::FromStr, Debug, Clone, PartialEq, Eq, Hash)]
@@ -73,7 +85,7 @@ pub enum MigrationError {
 }
 
 pub async fn run_migrations(
-    settings: MigrationSettings,
+    settings: Settings,
     target_migration: TargetMigration,
 ) -> anyhow::Result<Client, MigrationError> {
     let span = tracing::span!(Level::INFO, "authz_migration_run");
@@ -93,15 +105,15 @@ pub async fn run_migrations(
 
     // Get clients to the authorization and migration stores, create the stores if needed
     let mut client_authorization_store = Client::try_store_or_create(
-        &settings.authorization_store,
-        settings.connection_settings.clone(),
+        &settings.migration_settings.authorization_store,
+        settings.migration_settings.connection_settings.clone(),
         None,
     )
     .await?;
     let migrations_store_model = compile_model(MIGRATIONS_MODEL);
     let client_migrations_store = Client::try_store_or_create(
-        &settings.migration_store,
-        settings.connection_settings.clone(),
+        &settings.migration_settings.migration_store,
+        settings.migration_settings.connection_settings.clone(),
         Some(migrations_store_model),
     )
     .await?;
@@ -164,13 +176,31 @@ pub async fn run_migrations(
 
 #[cfg(any(test, feature = "test_utilities"))]
 pub mod test_utilities {
-    use crate::migration::MigrationSettings;
+    use crate::migration::Settings;
 
-    pub fn migration_settings(authz_store: &str, migrations_store: &str) -> MigrationSettings {
-        MigrationSettings {
-            connection_settings: fga::test_utilities::connection_settings(),
-            migration_store: migrations_store.to_string(),
-            authorization_store: authz_store.to_string(),
+    use super::TelemetrySettings;
+
+    pub fn telemetry_settings() -> TelemetrySettings {
+        let url =
+            std::env::var("TELEMETRY_BACKEND_URL").unwrap_or_else(|_| "localhost".to_string());
+        let port: u16 = std::env::var("TELEMETRY_BACKEND_PORT")
+            .unwrap_or_else(|_| "4317".to_string())
+            .parse()
+            .expect("Invalid telemetry port");
+        TelemetrySettings {
+            endpoint: url::Url::parse(&format!("{}:{}", url, port))
+                .expect("Invalid telemetry settings"),
+        }
+    }
+
+    pub fn settings(authz_store: &str, migrations_store: &str) -> Settings {
+        Settings {
+            migration_settings: super::MigrationSettings {
+                connection_settings: fga::test_utilities::connection_settings(),
+                migration_store: migrations_store.to_string(),
+                authorization_store: authz_store.to_string(),
+            },
+            telemetry: telemetry_settings(),
         }
     }
 
@@ -183,7 +213,7 @@ pub mod test_utilities {
         () => {{
             let client_migrations = fga::test_client!("migrations");
             let client_authz = fga::test_client!("authz");
-            let migration_settings = $crate::migration::test_utilities::migration_settings(
+            let migration_settings = $crate::migration::test_utilities::settings(
                 &client_authz.store.name,
                 &client_migrations.store.name,
             );
@@ -197,8 +227,10 @@ mod tests {
     use super::Migration;
     use super::run_migrations;
     use crate::client::Migration as TargetMigration;
+    use crate::migration::MigrationSettings;
     use crate::migration::Model;
     use crate::migration::OPENFGA_MIGRATIONS;
+    use crate::migration::test_utilities::telemetry_settings;
     use crate::setup_stores;
     use fga::Client;
     use fga::client::InitializationError;
@@ -210,7 +242,7 @@ mod tests {
     use fga::test_utilities::connection_settings;
 
     use super::MigrationError;
-    use super::MigrationSettings;
+    use super::Settings;
 
     pub fn get_latest_model(store_id: &str) -> String {
         use std::process::Command;
@@ -233,7 +265,7 @@ mod tests {
     /// with the expected migration. The function panics if the expected and actual states don't
     /// match.
     async fn check_migration_run(
-        migration_settings: MigrationSettings,
+        migration_settings: Settings,
         client_authz: Client,
         client_migrations: Client,
         target_migration: TargetMigration,
@@ -378,10 +410,13 @@ mod tests {
         let new_authorization_store = uuid::Uuid::new_v4().to_string();
         let new_migration_store = uuid::Uuid::new_v4().to_string();
         let connection_settings = connection_settings();
-        let migration_settings = MigrationSettings {
-            connection_settings: connection_settings.clone(),
-            migration_store: new_migration_store.clone(),
-            authorization_store: new_authorization_store.clone(),
+        let migration_settings = Settings {
+            migration_settings: MigrationSettings {
+                connection_settings: connection_settings.clone(),
+                migration_store: new_migration_store.clone(),
+                authorization_store: new_authorization_store.clone(),
+            },
+            telemetry: telemetry_settings(),
         };
         let invalid_migration_target = uuid::Uuid::new_v4().to_string();
 
@@ -412,10 +447,13 @@ mod tests {
         // Running a migration should create the migration and authz stores if they don't exist
         let authz_store = uuid::Uuid::new_v4().to_string();
         let migration_store = uuid::Uuid::new_v4().to_string();
-        let migration_settings = MigrationSettings {
-            connection_settings: connection_settings(),
-            migration_store: migration_store.clone(),
-            authorization_store: authz_store.clone(),
+        let migration_settings = Settings {
+            migration_settings: crate::migration::MigrationSettings {
+                connection_settings: connection_settings(),
+                migration_store: migration_store.clone(),
+                authorization_store: authz_store.clone(),
+            },
+            telemetry: telemetry_settings(),
         };
         let client = Client::default();
         assert!(client.find_store(&authz_store).await.unwrap().is_none());

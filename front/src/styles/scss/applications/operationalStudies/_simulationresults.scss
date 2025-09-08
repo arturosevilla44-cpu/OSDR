@@ -3,9 +3,9 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 16px;
 
-    > :last-child {
+    .resizable-section, 
+    .board-wrapper {
       margin-bottom: 16px;
     }
 

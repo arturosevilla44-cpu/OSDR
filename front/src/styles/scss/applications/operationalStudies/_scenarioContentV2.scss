@@ -30,10 +30,14 @@
     }
   }
 
-  .right-column,
   .left-column,
   .center-column {
     padding: 16px 12px;
+  }
+
+  .right-column,
+  .center-column {
+    padding: 16px 12px 0;
   }
 
   .left-column {
@@ -55,6 +59,7 @@
 
     .board-wrapper {
       height: 100%;
+      margin-bottom: 16px;
     }
   }
 }

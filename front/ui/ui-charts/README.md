@@ -24,9 +24,10 @@ state management, including paths, offsets, scales, and zoom levels, must be han
 component.
 
 You can have a look at its stories
-[here](https://ui.osrd.fr/?path=/story/spacetimechart-rendering--default-args) or
-[here](https://ui.osrd.fr/?path=/story/manchette-with-spacetimechart-rendering--waypoint-menu) with
-its manchette.
+[here](https://ui.osrd.fr/?path=/story/spacetimechart-rendering--default-args)
+or
+[here](https://ui.osrd.fr/?path=/story/manchette-with-spacetimechart-rendering--waypoint-menu) 
+with its manchette.
 
 ## Speed Space Chart
 

@@ -21,9 +21,7 @@
     margin-bottom: 3px;
   }
 
-  .position-range,
-  .type-and-duration,
-  .trains {
+  .position-range, .type-and-duration, .trains {
     font-weight: 600;
   }
 

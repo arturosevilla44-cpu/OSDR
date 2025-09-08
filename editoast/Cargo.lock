@@ -1803,7 +1803,9 @@ dependencies = [
  "thiserror 2.0.16",
  "tokio",
  "tracing",
+ "tracing-attributes",
  "tracing-opentelemetry",
+ "tracing-serde",
  "tracing-subscriber",
  "url",
  "uuid",
@@ -5208,6 +5210,16 @@ dependencies = [
  "opentelemetry",
  "tracing",
  "tracing-opentelemetry",
+]
+
+[[package]]
+name = "tracing-serde"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "704b1aeb7be0d0a84fc9828cae51dab5970fee5088f83d1dd7ee6f6246fc6ff1"
+dependencies = [
+ "serde",
+ "tracing-core",
 ]
 
 [[package]]

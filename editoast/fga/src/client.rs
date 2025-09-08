@@ -14,6 +14,7 @@ use queries::UserFilter;
 pub use stores::Store;
 
 use tracing::Instrument;
+use tracing::info;
 use tuples::RawTuple;
 use uuid::Uuid;
 
@@ -45,7 +46,7 @@ pub const DEFAULT_OPENFGA_MAX_TUPLES_PER_WRITE: u64 = 100;
 #[cfg_attr(any(test, feature = "test_utilities"), derive(Default))]
 pub struct Client {
     pub store: Store,
-    authorization_model_id: Option<String>,
+    pub authorization_model_id: Option<String>,
     settings: ConnectionSettings,
     inner: reqwest::Client,
 }
@@ -214,9 +215,13 @@ impl Client {
                 }
             };
         let mut client = if let Some(client) = existing_store_client {
+            info!(store.name = store_name, "Found store");
             client
         } else {
-            Self::try_new_store(store_name.to_string(), settings).await?
+            info!(store.name = store_name, "Store not found");
+            let client = Self::try_new_store(store_name.to_string(), settings).await?;
+            info!(store.name = store_name, store.id = client.store.id, "Created new store");
+            client
         };
         if let Some(model) = model {
             client.update_authorization_model(&model).await?;

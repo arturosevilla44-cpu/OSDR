@@ -1,11 +1,9 @@
-use fga::client::ConnectionSettings;
 use fga_migrations;
 
 use fga_migrations::client::ApplyArgs;
 use fga_migrations::client::CliParser;
 use fga_migrations::client::Commands;
 use fga_migrations::client::Migration;
-use fga_migrations::migration::MigrationSettings;
 use fga_migrations::migration::run_migrations;
 
 use fga_migrations::migration::TelemetrySettings;
@@ -22,7 +20,6 @@ use tracing::info;
 use tracing_subscriber::Layer;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
-use url::Url;
 
 use clap::Parser;
 use fga_migrations::migration::Settings;

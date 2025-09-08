@@ -15,8 +15,8 @@ use indexmap::indexmap;
 use itertools::Either;
 use sha1::Digest;
 use sha1::Sha1;
-use tracing::Level;
-use tracing_opentelemetry::OpenTelemetrySpanExt;
+use tracing::instrument;
+use tracing::{debug, error, info, warn};
 use url::Url;
 
 const MIGRATIONS_MODEL: &'static str = include_str!("../migrations_model.fga");
@@ -112,14 +112,11 @@ pub enum MigrationError {
     RequestFailure(#[from] RequestFailure),
 }
 
+#[instrument(name = "migration-run")]
 pub async fn run_migrations(
     settings: Settings,
     target_migration: TargetMigration,
 ) -> anyhow::Result<Client, MigrationError> {
-    let span = tracing::span!(Level::INFO, "authz_migration_run");
-    span.set_attribute("hodor", "hold the door");
-    span.in_scope(|| println!("span executing"));
-
     // Retrieve the new DSL model definition
     let migration_number = match target_migration {
         TargetMigration::Latest => OPENFGA_MIGRATIONS.len() - 1,
@@ -130,6 +127,7 @@ pub async fn run_migrations(
             ))?,
     };
     let migration_model_dsl = OPENFGA_MIGRATIONS[migration_number];
+    info!("Retrieved migration DSL model: {}", migration_model_dsl);
 
     // Get clients to the authorization and migration stores, create the stores if needed
     let mut client_authorization_store = Client::try_store_or_create(
@@ -145,11 +143,17 @@ pub async fn run_migrations(
         Some(migrations_store_model),
     )
     .await?;
+    info!(
+        store.migrations.id = client_migrations_store.store.id,
+        store.authz.id = client_authorization_store.store.id,
+        "Retrieved or created migration and authorization stores"
+    );
 
     // Make the hash of the new DSL model
     let mut hasher = Sha1::new();
     hasher.update(migration_model_dsl);
     let new_model_hash = hasher.finalize();
+    info!(migration.model.hash = format!("{new_model_hash:x}"));
     let new_model_hash = format!("{new_model_hash:x}");
 
     let migration_model = Model(new_model_hash);
@@ -162,8 +166,15 @@ pub async fn run_migrations(
         match related_models.as_slice() {
             [] => { /* No tuples to remove */ }
             [singleton] => {
+                info!(
+                    migration.number = migration_number,
+                    model = singleton.0,
+                    "Found existing model for migration"
+                );
                 if singleton == &migration_model {
-                    println!("Nothing to do: already up to date with the target migration");
+                    info!(
+                        "Nothing to do: existing migration tuple matches the migration target model"
+                    );
                     return Ok(client_authorization_store);
                 };
                 let migration_number = migration_number;
@@ -172,24 +183,31 @@ pub async fn run_migrations(
                 client_migrations_store
                     .delete_tuples(&[tuple_to_remove])
                     .await?;
+                info!("Deleted existing migration tuple");
             }
             [_, _, ..] => {
-                panic!(
+                error!(
                     "inconsistent migrations store state: several tuples found for the migration `{}`",
                     migration_number
-                )
+                );
+                panic!()
             }
         }
     }
-    println!("Applying migration");
+    info!("Applying target migration");
 
     // Build the JSON payload of the HTTP request POST authorization model
     let new_model = compile_model(migration_model_dsl);
+    info!(openfga.post_stores_authorization_model.payload = new_model.to_string());
 
     // Add the new model to Editoast OpenFGA store
     client_authorization_store
         .update_authorization_model(&new_model)
         .await?;
+    info!(
+        model.id = client_authorization_store.authorization_model_id,
+        "New model written to authorization store"
+    );
 
     // Make the tuple of the new migration
     let migration = Migration(migration_number);
@@ -199,6 +217,7 @@ pub async fn run_migrations(
     client_migrations_store
         .write_tuples(&[migration_tuple])
         .await?;
+    info!("Migration tuple added to authorization store");
     Ok(client_authorization_store)
 }
 

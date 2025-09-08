@@ -32,6 +32,14 @@ const testWithLogging = baseTest.extend<{ page: Page }>({
       );
     });
 
+    // Handle failed requests
+    page.on('requestfailed', (request) => {
+      logger.error('🚨Failed request:', request.url());
+      throw new Error(
+        `Test failed due to a failed request :\n${request.failure()?.errorText ?? 'Unknown network error'}`
+      );
+    });
+
     // Run the actual test
     await use(page);
 

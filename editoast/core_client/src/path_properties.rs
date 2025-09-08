@@ -8,13 +8,13 @@ use serde::Deserialize;
 use serde::Serialize;
 use utoipa::ToSchema;
 
-use super::pathfinding::TrackRange;
+use super::pathfinding::CoreTrackRange;
 use crate::AsCoreRequest;
 use crate::Json;
 
 #[derive(Debug, Serialize)]
 pub struct PathPropertiesRequest<'a> {
-    pub track_section_ranges: &'a Vec<TrackRange>,
+    pub track_section_ranges: &'a Vec<CoreTrackRange>,
     pub infra: i64,
     pub expected_version: i64,
 }

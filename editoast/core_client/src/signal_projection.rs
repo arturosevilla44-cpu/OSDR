@@ -8,7 +8,7 @@ use crate::Json;
 use crate::simulation::SignalCriticalPosition;
 use crate::simulation::ZoneUpdate;
 
-use super::pathfinding::TrackRange;
+use super::pathfinding::CoreTrackRange;
 
 #[derive(Debug, Serialize)]
 pub struct SignalUpdatesRequest<'a> {
@@ -17,7 +17,7 @@ pub struct SignalUpdatesRequest<'a> {
     /// Infrastructure expected version
     pub expected_version: i64,
     /// Path description as track ranges
-    pub track_section_ranges: &'a [TrackRange],
+    pub track_section_ranges: &'a [CoreTrackRange],
     /// Path description as route ids
     pub routes: &'a [Identifier],
     /// Path description as block ids

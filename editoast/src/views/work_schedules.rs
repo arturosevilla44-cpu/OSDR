@@ -176,8 +176,8 @@ pub(in crate::views) async fn create(
 #[derive(Serialize, Deserialize, ToSchema)]
 pub(in crate::views) struct WorkScheduleProjectForm {
     work_schedule_group_id: i64,
-    #[schema(value_type = Vec<TrackRange>)]
-    path_track_ranges: Vec<core_client::pathfinding::TrackRange>,
+    #[schema(value_type = Vec<CoreTrackRange>)]
+    path_track_ranges: Vec<core_client::pathfinding::CoreTrackRange>,
 }
 
 /// Represents the projection of a work schedule on a path.
@@ -239,7 +239,7 @@ pub(in crate::views) async fn project_path(
                 .clone()
                 .track_ranges
                 .into_iter()
-                .map(|tr| core_client::pathfinding::TrackRange {
+                .map(|tr| core_client::pathfinding::CoreTrackRange {
                     track_section: tr.track,
                     begin: (tr.begin * 1000.0) as u64,
                     end: (tr.end * 1000.0) as u64,

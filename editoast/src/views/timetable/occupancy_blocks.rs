@@ -1,7 +1,6 @@
-use crate::views::projection::TrainSimulationDetails;
 use core_client::AsCoreRequest;
 use core_client::CoreClient;
-use core_client::pathfinding::TrackRange;
+use core_client::pathfinding::CoreTrackRange;
 use core_client::signal_projection::SignalUpdate;
 use core_client::signal_projection::SignalUpdatesRequest;
 use core_client::signal_projection::TrainSimulation;
@@ -18,6 +17,7 @@ use crate::ValkeyClient;
 use crate::error::Result;
 use crate::models::infra::Infra;
 use crate::views::projection::ProjectPathInput;
+use crate::views::projection::TrainSimulationDetails;
 use crate::views::projection::extract_train_details;
 use crate::views::timetable::simulation::train_simulation_batch;
 
@@ -38,7 +38,7 @@ pub(in crate::views) struct OccupancyBlockForm {
 pub(super) async fn compute_batch_signal_updates<'a>(
     core: Arc<CoreClient>,
     infra: &Infra,
-    path_track_ranges: &'a [TrackRange],
+    path_track_ranges: &'a [CoreTrackRange],
     path_routes: &'a [Identifier],
     path_blocks: &'a [Identifier],
     trains_details: &'a [TrainSimulationDetails],

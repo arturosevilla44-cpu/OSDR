@@ -2,6 +2,7 @@ package fr.sncf.osrd.signaling
 
 import fr.sncf.osrd.sim_infra.api.*
 import fr.sncf.osrd.utils.indexing.StaticIdxList
+import kotlinx.serialization.Serializable
 
 /*
  * val signalingModuleManager = SignalingModuleManager()

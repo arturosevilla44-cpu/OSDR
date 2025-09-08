@@ -5,10 +5,12 @@ import com.google.common.collect.RangeMap
 import com.google.common.collect.TreeRangeMap
 import fr.sncf.osrd.utils.units.Distance
 import fr.sncf.osrd.utils.units.MutableDistanceArrayList
+import kotlinx.serialization.Serializable
 import java.util.PriorityQueue
 import java.util.function.BiFunction
 import kotlin.math.min
 
+@Serializable
 data class DistanceRangeMapImpl<T>(
     private val bounds: MutableDistanceArrayList,
     private val values: MutableList<T?>,

@@ -4,11 +4,11 @@ import {
   type HoveredItem,
   type SpaceTimeChartProps,
 } from '@osrd-project/ui-charts';
-import dayjs from 'dayjs';
 
 import type { TrainId } from 'reducers/osrdconf/types';
 import { updateSelectedTrainId } from 'reducers/simulationResults';
 import type { AppDispatch } from 'store';
+import { Duration, subtractDurationFromDate } from 'utils/duration';
 import {
   extractOccurrenceIndexFromOccurrenceId,
   extractPacedTrainIdFromOccurrenceId,
@@ -82,9 +82,10 @@ export function configureHandlePan({
           ({ id }) => isOccurrenceId(id) && extractPacedTrainIdFromOccurrenceId(id) === pacedTrainId
         );
         if (firstOccurrence && 'paced' in firstOccurrence) {
-          newDepartureTime = dayjs(newDepartureTime)
-            .add(occurrencesIndex * -firstOccurrence.paced.interval.ms, 'ms')
-            .toDate();
+          newDepartureTime = subtractDurationFromDate(
+            newDepartureTime,
+            new Duration({ milliseconds: occurrencesIndex * firstOccurrence.paced.interval.ms })
+          );
           if (isOccurrenceId(firstOccurrence.id)) {
             draggedTrainId = firstOccurrence.id;
           }

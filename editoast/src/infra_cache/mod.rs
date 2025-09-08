@@ -6,6 +6,7 @@ use std::borrow::Borrow;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::collections::hash_map::Entry;
+use std::sync::Arc;
 
 use dashmap::DashMap;
 use dashmap::mapref::one::Ref;
@@ -50,6 +51,7 @@ use serde::Serialize;
 use std::ops::DerefMut;
 use thiserror::Error;
 
+use crate::ValkeyClient;
 use crate::error::Result;
 use crate::infra_cache::object_cache::BufferStopCache;
 use crate::infra_cache::object_cache::DetectorCache;
@@ -60,6 +62,7 @@ use crate::infra_cache::object_cache::TrackSectionCache;
 use crate::infra_cache::operation::CacheOperation;
 use crate::models::Infra;
 use crate::models::railjson::find_all_schemas;
+use crate::valkey_utils::get_patch_key;
 use database::DbConnection;
 use schemas::infra::InfraObject;
 use schemas::primitives::BoundingBox;
@@ -550,14 +553,12 @@ impl InfraCache {
         conn: &mut DbConnection,
         infra_caches: &'a DashMap<i64, InfraCache>,
         infra: &Infra,
+        valkey: &Arc<ValkeyClient>,
+        app_version: Option<&str>,
     ) -> Result<Ref<'a, i64, InfraCache>> {
-        // Cache hit
-        if let Some(infra_cache) = infra_caches.get(&infra.id) {
-            return Ok(infra_cache);
-        }
-        // Cache miss
-        infra_caches.insert(infra.id, InfraCache::load(&mut conn.clone(), infra).await?);
-        Ok(infra_caches.get(&infra.id).unwrap())
+        Self::get_or_load_mut(conn, infra_caches, infra, valkey, app_version)
+            .await
+            .map(|ref_mut| ref_mut.downgrade())
     }
 
     /// This function tries to get the infra from the cache, if it fails, it loads it from the database
@@ -566,14 +567,45 @@ impl InfraCache {
         conn: &mut DbConnection,
         infra_caches: &'a DashMap<i64, InfraCache>,
         infra: &Infra,
+        valkey: &Arc<ValkeyClient>,
+        app_version: Option<&str>,
     ) -> Result<RefMut<'a, i64, InfraCache>> {
-        // Cache hit
-        if let Some(infra_cache) = infra_caches.get_mut(&infra.id) {
-            return Ok(infra_cache);
+        let Some(mut infra_cache_mut) = infra_caches.get_mut(&infra.id) else {
+            // Cache miss
+            let infra_cache = InfraCache::load(conn, infra).await?;
+            return Ok(infra_caches.entry(infra.id).insert(infra_cache));
+        };
+
+        // Cache hit and up to date
+        if infra.version <= infra_cache_mut.infra_version {
+            return Ok(infra_cache_mut);
         }
-        // Cache miss
-        infra_caches.insert(infra.id, InfraCache::load(&mut conn.clone(), infra).await?);
-        Ok(infra_caches.get_mut(&infra.id).unwrap())
+
+        // Cache hit but outdated, we need to update it
+        let expected_patch_count: usize = (infra.version - infra_cache_mut.infra_version)
+            .try_into()
+            .expect("infra.version should be greater than infra_cache_mut.infra_version");
+
+        let mut valkey_conn = valkey.get_connection().await?;
+        let cache_operations = valkey_conn
+            .json_zrangebyscore(
+                get_patch_key(infra.id, app_version),
+                infra_cache_mut.infra_version + 1,
+                infra.version,
+            )
+            .await?
+            .flatten()
+            .collect_vec();
+
+        if cache_operations.len() != expected_patch_count {
+            // Something went wrong, reload the cache from the database
+            *infra_cache_mut = InfraCache::load(conn, infra).await?;
+            return Ok(infra_cache_mut);
+        }
+
+        infra_cache_mut.apply_operations(&cache_operations)?;
+        infra_cache_mut.infra_version = infra.version;
+        Ok(infra_cache_mut)
     }
 
     /// Get all track sections references of a given track and type
@@ -954,6 +986,7 @@ pub mod tests {
     use crate::infra_cache::object_cache::TrackSectionCache;
     use crate::models::fixtures::create_empty_infra;
     use crate::models::fixtures::create_infra_object;
+    use crate::views::test_app::TestAppBuilder;
     use database::DbConnectionPoolV2;
     use schemas::infra::ApplicableDirections;
     use schemas::infra::ApplicableDirectionsTrackRange;
@@ -1430,31 +1463,57 @@ pub mod tests {
 
     #[rstest]
     async fn load_infra_cache() {
+        let app = TestAppBuilder::default_app();
         let db_pool = DbConnectionPoolV2::for_tests();
         let infra = create_empty_infra(&mut db_pool.get_ok()).await;
         let infra_caches = DashMap::new();
-        InfraCache::get_or_load(&mut db_pool.get_ok(), &infra_caches, &infra)
-            .await
-            .unwrap();
+        InfraCache::get_or_load(
+            &mut db_pool.get_ok(),
+            &infra_caches,
+            &infra,
+            &app.valkey_client(),
+            app.config().app_version.as_deref(),
+        )
+        .await
+        .unwrap();
         assert_eq!(infra_caches.len(), 1);
-        InfraCache::get_or_load(&mut db_pool.get_ok(), &infra_caches, &infra)
-            .await
-            .unwrap();
+        InfraCache::get_or_load(
+            &mut db_pool.get_ok(),
+            &infra_caches,
+            &infra,
+            &app.valkey_client(),
+            app.config().app_version.as_deref(),
+        )
+        .await
+        .unwrap();
         assert_eq!(infra_caches.len(), 1);
     }
 
     #[rstest]
     async fn load_infra_cache_mut() {
+        let app = TestAppBuilder::default_app();
         let db_pool = DbConnectionPoolV2::for_tests();
         let infra = create_empty_infra(&mut db_pool.get_ok()).await;
         let infra_caches = DashMap::new();
-        InfraCache::get_or_load_mut(&mut db_pool.get_ok(), &infra_caches, &infra)
-            .await
-            .unwrap();
+        InfraCache::get_or_load_mut(
+            &mut db_pool.get_ok(),
+            &infra_caches,
+            &infra,
+            &app.valkey_client(),
+            app.config().app_version.as_deref(),
+        )
+        .await
+        .unwrap();
         assert_eq!(infra_caches.len(), 1);
-        InfraCache::get_or_load_mut(&mut db_pool.get_ok(), &infra_caches, &infra)
-            .await
-            .unwrap();
+        InfraCache::get_or_load_mut(
+            &mut db_pool.get_ok(),
+            &infra_caches,
+            &infra,
+            &app.valkey_client(),
+            app.config().app_version.as_deref(),
+        )
+        .await
+        .unwrap();
         assert_eq!(infra_caches.len(), 1);
     }
 

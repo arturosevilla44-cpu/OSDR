@@ -26,7 +26,7 @@ pub mod work_schedules;
 mod worker_load;
 
 #[cfg(test)]
-mod test_app;
+pub(crate) mod test_app;
 use ::authz::Authorization;
 use ::authz::Infra;
 use ::authz::StorageDriver;

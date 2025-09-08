@@ -62,6 +62,11 @@ fn no_cache_cmd_handler(cmd: &Cmd) -> std::result::Result<Value, RedisError> {
     }
 }
 
+pub fn get_patch_key(infra_id: i64, app_version: Option<&str>) -> String {
+    let osrd_version = app_version.unwrap_or_default();
+    format!("infra_patches.{osrd_version}.{infra_id}")
+}
+
 impl ConnectionLike for ValkeyConnection {
     fn req_packed_command<'a>(&'a mut self, cmd: &'a Cmd) -> RedisFuture<'a, Value> {
         match self {
